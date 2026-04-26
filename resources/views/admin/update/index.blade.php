@@ -97,13 +97,16 @@
         </div>
         <form method="POST" action="{{ route('admin.update.upload') }}" enctype="multipart/form-data">
             @csrf
-            <div class="flex gap-3">
+            <div class="flex gap-3 mb-2">
                 <input type="file" name="zip_file" accept=".zip" required
                        class="flex-1 text-sm border border-gray-300 rounded-lg px-3 py-2 file:ml-3 file:py-1 file:px-3 file:rounded file:border-0 file:bg-primary/10 file:text-primary file:text-sm cursor-pointer">
+                <input type="text" name="version_hint" placeholder="نسخه (مثلاً 1.3.33)"
+                       class="w-36 text-sm border border-gray-300 rounded-lg px-3 py-2 text-center" dir="ltr">
                 <button type="submit" style="background:#1f2937;color:#fff;font-weight:600;padding:8px 24px;border-radius:8px;border:none;font-size:14px;cursor:pointer;white-space:nowrap;font-family:inherit">
                     نصب
                 </button>
             </div>
+            <p class="text-xs text-gray-400">اگر نسخه را وارد کنید، نیازی به manifest.json در zip نیست.</p>
         </form>
     </div>
 

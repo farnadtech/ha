@@ -268,8 +268,17 @@ class UpdateController extends Controller
                 }
             }
 
-            // روش ۳: از نام فایل آپلود شده
+            // روش ۳: از نام فایل آپلود شده یا version_hint
             $newVersion = $manifest['version'] ?? null;
+            if (!$newVersion) {
+                // اول version_hint رو چک کن
+                if ($request->filled('version_hint')) {
+                    $hint = trim($request->version_hint);
+                    if (preg_match('/^\d+\.\d+\.\d+/', $hint, $m)) {
+                        $newVersion = $m[0];
+                    }
+                }
+            }
             if (!$newVersion) {
                 $originalName = $request->file('zip_file') ? $request->file('zip_file')->getClientOriginalName() : '';
                 if (preg_match('/(\d+\.\d+\.\d+)/', $originalName, $m)) {
