@@ -174,6 +174,7 @@ class UpdateController extends Controller
             $json        = ltrim($json, "\xEF\xBB\xBF");
             $meta        = json_decode($json, true);
             $downloadUrl = $meta['download_url'] ?? null;
+            $manifestUrl = $meta['manifest_url'] ?? null;
             $newVersion  = $meta['version'] ?? null;
 
             if (!$downloadUrl || !$newVersion) {
@@ -184,6 +185,21 @@ class UpdateController extends Controller
                 return back()->with('info', 'شما از آخرین نسخه استفاده می‌کنید.');
             }
 
+            // دانلود manifest جداگانه اگه URL داشت
+            $remoteManifestFiles = [];
+            if ($manifestUrl) {
+                $manifestJson = $this->fetchUrl($manifestUrl, 15);
+                if ($manifestJson) {
+                    $manifestData = json_decode($manifestJson, true);
+                    if (is_array($manifestData) && isset($manifestData['files'])) {
+                        foreach ($manifestData['files'] as $f) {
+                            $remoteManifestFiles[] = ltrim(str_replace('\\', '/', $f), '/');
+                        }
+                        Log::info('Remote manifest files (' . count($remoteManifestFiles) . '): ' . implode(', ', array_slice($remoteManifestFiles, 0, 10)));
+                    }
+                }
+            }
+
             // دانلود zip
             $zipPath = $this->updatesDir() . "/update-v{$newVersion}.zip";
             $content = $this->fetchUrl($downloadUrl, 120);
@@ -191,7 +207,7 @@ class UpdateController extends Controller
             if (!$content) throw new \Exception('دانلود فایل آپدیت ناموفق بود.');
             file_put_contents($zipPath, $content);
 
-            $this->applyUpdate($zipPath, $newVersion);
+            $this->applyUpdateWithManifest($zipPath, $newVersion, $remoteManifestFiles);
 
             return back()->with('success', "آپدیت به نسخه {$newVersion} با موفقیت انجام شد.");
 
@@ -337,8 +353,16 @@ class UpdateController extends Controller
 
     private function applyUpdate(string $zipPath, string $newVersion): void
     {
-        // ۱. خواندن manifest — چند روش مختلف امتحان میکنیم
-        $manifestFiles = $this->readManifestFromZip($zipPath);
+        $this->applyUpdateWithManifest($zipPath, $newVersion, []);
+    }
+
+    private function applyUpdateWithManifest(string $zipPath, string $newVersion, array $remoteManifestFiles): void
+    {
+        // ۱. خواندن manifest — اول از remote، بعد از zip
+        $manifestFiles = $remoteManifestFiles;
+        if (empty($manifestFiles)) {
+            $manifestFiles = $this->readManifestFromZip($zipPath);
+        }
         Log::info('applyUpdate manifest files (' . count($manifestFiles) . '): ' . implode(', ', array_slice($manifestFiles, 0, 10)));
 
         // ۲. بکاپ کامل قبل از آپدیت
@@ -353,7 +377,7 @@ class UpdateController extends Controller
         $this->ensureMigrationsTable();
         $this->runPendingMigrations();
 
-        // ۵. پاک کردن cache — هم Artisan هم مستقیم PHP
+        // ۵. پاک کردن cache
         $this->clearAllCaches();
 
         // ۶. آپدیت version.json

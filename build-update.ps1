@@ -105,6 +105,11 @@ foreach ($file in (Get-ChildItem -Path $TempDir -Recurse -File)) {
 }
 
 $zipStream.Dispose()
+
+# ذخیره manifest جداگانه قبل از حذف TempDir
+$manifestContent = $manifest | ConvertTo-Json -Depth 5
+[System.IO.File]::WriteAllText("$OutputDir\$PackageName.manifest.json", $manifestContent, [System.Text.Encoding]::UTF8)
+
 Remove-Item -Recurse -Force $TempDir
 
 Write-Host ""
@@ -124,8 +129,24 @@ $serverVersion = [ordered]@{
     changelog    = "Update to version $Version"
     released_at  = (Get-Date -Format "yyyy-MM-dd")
     download_url = "https://iranbooklet.ir/harajino/$PackageName.zip"
+    manifest_url = "https://iranbooklet.ir/harajino/$PackageName.manifest.json"
 }
 $serverVersionJson = $serverVersion | ConvertTo-Json
 [System.IO.File]::WriteAllText("$OutputDir\version.json", $serverVersionJson, [System.Text.Encoding]::UTF8)
+
+# کپی manifest.json جداگانه برای آپلود
+$manifestSrc = "$TempDir\manifest.json"
+if (-not (Test-Path $manifestSrc)) {
+    # manifest قبلاً توی TempDir بود ولی حذف شد — از zip بخون
+    $manifestDest = "$OutputDir\$PackageName.manifest.json"
+    # manifest رو از محتوای $manifest بساز
+    $manifestContent = $manifest | ConvertTo-Json -Depth 5
+    [System.IO.File]::WriteAllText($manifestDest, $manifestContent, [System.Text.Encoding]::UTF8)
+} else {
+    Copy-Item $manifestSrc "$OutputDir\$PackageName.manifest.json" -Force
+}
+
 Write-Host ""
-Write-Host "Also upload $OutputDir\version.json to https://iranbooklet.ir/harajino/version.json" -ForegroundColor Cyan
+Write-Host "Also upload these files to https://iranbooklet.ir/harajino/:" -ForegroundColor Cyan
+Write-Host "  - $OutputDir\version.json"
+Write-Host "  - $OutputDir\$PackageName.manifest.json  (IMPORTANT for rollback!)"
