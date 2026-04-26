@@ -289,7 +289,7 @@
                     </svg>
                 </button>
             </div>
-            <form method="POST" action="{{ route('wallet.withdraw') }}">
+            <form method="POST" action="{{ route('wallet.withdraw') }}" novalidate>
                 @csrf
                 <div class="mb-4">
                     <label class="block text-sm font-medium text-gray-700 mb-2">مبلغ (تومان)</label>

@@ -120,7 +120,7 @@
                 </div>
                 <h2 class="text-xl font-bold text-gray-900">برداشت از حساب</h2>
             </div>
-            <form method="POST" action="{{ route('wallet.withdraw') }}" class="space-y-4">
+            <form method="POST" action="{{ route('wallet.withdraw') }}" novalidate class="space-y-4">
                 @csrf
                 <div>
                     <label class="block text-sm font-medium text-gray-700 mb-2">مبلغ (تومان)</label>

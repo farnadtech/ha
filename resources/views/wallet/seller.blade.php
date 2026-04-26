@@ -269,7 +269,7 @@
                     </div>
                 @endif
 
-                <form method="POST" action="{{ route('wallet.withdraw') }}" class="space-y-4">
+                <form method="POST" action="{{ route('wallet.withdraw') }}" novalidate class="space-y-4">
                     @csrf
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <div>

@@ -970,5 +970,103 @@
     </script>
     <script src="{{ asset('js/alpine.min.js') }}"></script>
     @stack('scripts')
+
+    {{-- Global Confirm Modal — جایگزین browser confirm() --}}
+    <div id="g-confirm-modal" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,0.45);align-items:center;justify-content:center">
+        <div style="background:#fff;border-radius:16px;padding:24px;width:100%;max-width:360px;margin:16px;box-shadow:0 20px 60px rgba(0,0,0,0.2)">
+            <div style="display:flex;align-items:center;gap:12px;margin-bottom:10px">
+                <div style="width:40px;height:40px;border-radius:12px;background:#fff3cd;display:flex;align-items:center;justify-content:center;flex-shrink:0">
+                    <span class="material-symbols-outlined" style="color:#f59e0b">warning</span>
+                </div>
+                <p id="g-confirm-msg" style="font-size:15px;font-weight:700;color:#111827;margin:0"></p>
+            </div>
+            <p id="g-confirm-sub" style="font-size:13px;color:#6b7280;margin:0 0 20px 52px"></p>
+            <div style="display:flex;gap:10px">
+                <button id="g-confirm-cancel" style="flex:1;padding:10px;border:1px solid #e5e7eb;border-radius:10px;background:#fff;color:#374151;font-size:14px;font-weight:600;cursor:pointer;font-family:inherit">انصراف</button>
+                <button id="g-confirm-ok" style="flex:1;padding:10px;border:none;border-radius:10px;background:#135bec;color:#fff;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit">تأیید</button>
+            </div>
+        </div>
+    </div>
+    <script>
+    (function() {
+        var modal = document.getElementById('g-confirm-modal');
+        var msgEl = document.getElementById('g-confirm-msg');
+        var subEl = document.getElementById('g-confirm-sub');
+        var okBtn = document.getElementById('g-confirm-ok');
+        var cancelBtn = document.getElementById('g-confirm-cancel');
+        var _resolve = null;
+
+        function showConfirm(msg, sub) {
+            msgEl.textContent = msg || 'آیا مطمئن هستید؟';
+            subEl.textContent = sub || '';
+            subEl.style.display = sub ? 'block' : 'none';
+            modal.style.display = 'flex';
+            return new Promise(function(resolve) { _resolve = resolve; });
+        }
+
+        okBtn.addEventListener('click', function() {
+            modal.style.display = 'none';
+            if (_resolve) { _resolve(true); _resolve = null; }
+        });
+        cancelBtn.addEventListener('click', function() {
+            modal.style.display = 'none';
+            if (_resolve) { _resolve(false); _resolve = null; }
+        });
+        modal.addEventListener('click', function(e) {
+            if (e.target === modal) {
+                modal.style.display = 'none';
+                if (_resolve) { _resolve(false); _resolve = null; }
+            }
+        });
+
+        // Override window.confirm
+        window.confirm = function(msg) {
+            console.warn('sync confirm() intercepted — use confirmAsync() instead');
+            return true; // fallback sync
+        };
+
+        // تبدیل همه onsubmit/onclick confirm به async
+        window.addEventListener('DOMContentLoaded', function() {
+            // فرم‌هایی که onsubmit دارن
+            document.querySelectorAll('form[onsubmit*="confirm"]').forEach(function(form) {
+                var orig = form.getAttribute('onsubmit');
+                var match = orig.match(/confirm\(['"]([^'"]+)['"]\)/);
+                var msg = match ? match[1] : 'آیا مطمئن هستید؟';
+                form.removeAttribute('onsubmit');
+                form.addEventListener('submit', function(e) {
+                    e.preventDefault();
+                    var f = this;
+                    showConfirm(msg).then(function(ok) { if (ok) f.submit(); });
+                });
+            });
+
+            // دکمه‌هایی که onclick دارن
+            document.querySelectorAll('[onclick*="confirm"]').forEach(function(el) {
+                var orig = el.getAttribute('onclick');
+                var match = orig.match(/confirm\(['"]([^'"]+)['"]\)/);
+                var msg = match ? match[1] : 'آیا مطمئن هستید؟';
+                // اگه داخل فرم هست
+                var form = el.closest('form');
+                if (form) {
+                    el.removeAttribute('onclick');
+                    el.addEventListener('click', function(e) {
+                        e.preventDefault();
+                        showConfirm(msg).then(function(ok) { if (ok) form.submit(); });
+                    });
+                } else {
+                    el.removeAttribute('onclick');
+                    el.addEventListener('click', function(e) {
+                        e.preventDefault();
+                        var origFn = new Function(orig.replace(/return confirm\([^)]+\)/, 'return true'));
+                        showConfirm(msg).then(function(ok) { if (ok) origFn.call(el); });
+                    });
+                }
+            });
+        });
+
+        // expose برای استفاده مستقیم
+        window.confirmAsync = showConfirm;
+    })();
+    </script>
 </body>
 </html>
