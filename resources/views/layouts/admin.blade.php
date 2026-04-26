@@ -1045,6 +1045,8 @@
             // دکمه‌هایی که onclick دارن
             document.querySelectorAll('[onclick*="confirm"]').forEach(function(el) {
                 if (el.hasAttribute('data-no-global-confirm') || el.closest('[data-no-global-confirm]')) return;
+                // confirmAction تابع سفارشی صفحه آپدیته — skip کن
+                if (el.getAttribute('onclick') && el.getAttribute('onclick').includes('confirmAction(')) return;
                 var orig = el.getAttribute('onclick');
                 var match = orig.match(/confirm\(['"]([^'"]+)['"]\)/);
                 var msg = match ? match[1] : 'آیا مطمئن هستید؟';
