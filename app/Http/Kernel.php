@@ -37,6 +37,7 @@ class Kernel extends HttpKernel
             \App\Http\Middleware\VerifyCsrfToken::class,
             \Illuminate\Routing\Middleware\SubstituteBindings::class,
             \App\Http\Middleware\SetUtf8Header::class,
+            \App\Http\Middleware\DemoMode::class,
         ],
 
         'api' => [
@@ -66,5 +67,6 @@ class Kernel extends HttpKernel
         'verified' => \Illuminate\Auth\Middleware\EnsureEmailIsVerified::class,
         'sanitize' => \App\Http\Middleware\SanitizeInput::class,
         'admin' => \App\Http\Middleware\EnsureAdmin::class,
+        'demo' => \App\Http\Middleware\DemoMode::class,
     ];
 }

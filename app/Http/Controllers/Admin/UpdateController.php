@@ -24,6 +24,15 @@ class UpdateController extends Controller
         return json_decode(file_get_contents($path), true)['version'] ?? '1.0.0';
     }
 
+    public function cronSetup()
+    {
+        $phpPath    = PHP_BINARY ?: '/usr/bin/php';
+        $artisanPath = base_path('artisan');
+        $rootPath   = base_path();
+
+        return view('admin.update.cron-setup', compact('phpPath', 'artisanPath', 'rootPath'));
+    }
+
     private function backupsDir(): string
     {
         $dir = storage_path('backups');

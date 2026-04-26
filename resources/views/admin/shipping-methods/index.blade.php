@@ -185,7 +185,7 @@ function confirmToggle(methodId, newStatus) {
     // حذف پاپ‌آپ
     document.querySelector('.fixed.inset-0').remove();
     
-    fetch(`/haraj/public/admin/shipping-methods/${methodId}/toggle`, {
+    fetch(`{{ url('admin/shipping-methods/') }}${methodId}/toggle`, {
         method: 'POST',
         headers: {
             'X-CSRF-TOKEN': '{{ csrf_token() }}',

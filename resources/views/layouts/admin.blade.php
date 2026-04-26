@@ -19,32 +19,7 @@
     
     <link href="{{ asset('css/app.css') }}" rel="stylesheet"/>
     <link href="{{ asset('css/vazirmatn-local.css') }}" rel="stylesheet"/>
-    <style>
-    @font-face {
-        font-family: 'Material Symbols Outlined';
-        font-style: normal;
-        font-weight: 100 700;
-        font-display: block;
-        src: url('{{ asset("fonts/MaterialSymbolsOutlined[FILL,GRAD,opsz,wght].woff2") }}') format('woff2');
-    }
-    .material-symbols-outlined {
-        font-family: 'Material Symbols Outlined';
-        font-weight: normal;
-        font-style: normal;
-        font-size: 24px;
-        line-height: 1;
-        letter-spacing: normal;
-        text-transform: none;
-        display: inline-block;
-        white-space: nowrap;
-        word-wrap: normal;
-        direction: ltr;
-        -webkit-font-feature-settings: 'liga';
-        font-feature-settings: 'liga';
-        -webkit-font-smoothing: antialiased;
-    }
-    </style>
-    
+    <link href="{{ asset('css/material-symbols-local.css') }}" rel="stylesheet"/>
     <style>
         body {
             font-family: 'Vazirmatn', 'Manrope', sans-serif;
@@ -446,6 +421,12 @@
                         <span class="material-symbols-outlined text-[18px]">system_update</span>
                         <span>آپدیت سیستم</span>
                     </a>
+                    <a href="{{ route('admin.cron-setup') }}"
+                       class="nav-item flex items-center gap-3 px-3 py-2.5 rounded-xl transition-colors text-sm
+                              {{ request()->routeIs('admin.cron-setup') ? 'bg-primary/10 text-primary font-bold' : 'text-gray-600 hover:bg-gray-100 hover:text-gray-900 font-medium' }}">
+                        <span class="material-symbols-outlined text-[18px]">schedule</span>
+                        <span>راه‌اندازی Cron Job</span>
+                    </a>
                 </div>
             </div>
 
@@ -642,6 +623,13 @@
 
         <!-- Page Content -->
         <div class="flex-1 overflow-y-auto p-4 sm:p-8">
+            @if(auth()->user()?->is_demo)
+                <div class="bg-amber-50 border border-amber-300 text-amber-800 px-4 py-3 rounded-xl mb-6 flex items-center gap-3">
+                    <span class="material-symbols-outlined text-amber-500">visibility</span>
+                    <span>شما با حساب <strong>نمایشی</strong> وارد شده‌اید. مشاهده اطلاعات آزاد است اما هیچ تغییری ذخیره نمی‌شود.</span>
+                </div>
+            @endif
+
             @if(session('success'))
                 <div class="bg-green-100 border border-green-400 text-green-700 px-4 py-3 rounded-xl mb-6">
                     {{ session('success') }}

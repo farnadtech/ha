@@ -28,6 +28,7 @@
     <meta property="og:site_name" content="{{ $siteName }}">
     <link href="{{ asset('css/app.css') }}" rel="stylesheet"/>
     <link href="{{ asset('css/vazirmatn-local.css') }}" rel="stylesheet"/>
+    <link href="{{ asset('css/material-symbols-local.css') }}" rel="stylesheet"/>
     <style>
     :root {
         --color-primary: {{ $colorPrimary }};
@@ -51,29 +52,6 @@
     .shadow-blue-500\/30 { box-shadow: 0 4px 14px color-mix(in srgb, var(--color-primary) 30%, transparent) !important; }
     body { color: var(--color-text); }
     .bg-background-light { background-color: var(--color-bg) !important; }
-    @font-face {
-        font-family: 'Material Symbols Outlined';
-        font-style: normal;
-        font-weight: 100 700;
-        font-display: block;
-        src: url('{{ asset("fonts/MaterialSymbolsOutlined[FILL,GRAD,opsz,wght].woff2") }}') format('woff2');
-    }
-    .material-symbols-outlined {
-        font-family: 'Material Symbols Outlined';
-        font-weight: normal;
-        font-style: normal;
-        font-size: 24px;
-        line-height: 1;
-        letter-spacing: normal;
-        text-transform: none;
-        display: inline-block;
-        white-space: nowrap;
-        word-wrap: normal;
-        direction: ltr;
-        -webkit-font-feature-settings: 'liga';
-        font-feature-settings: 'liga';
-        -webkit-font-smoothing: antialiased;
-    }
     </style>
     
     <style>
@@ -152,7 +130,7 @@
         $thHeight = \App\Models\SiteSetting::get('theme_header_height', '80');
         $thSticky = \App\Models\SiteSetting::get('theme_header_sticky', '1');
         $thLogo   = \App\Models\SiteSetting::get('theme_header_logo', '');
-        $thText   = \App\Models\SiteSetting::get('theme_header_logo_text', 'پرشینآکشن');
+        $thText   = \App\Models\SiteSetting::get('theme_header_logo_text', $siteName);
         $thIcon   = \App\Models\SiteSetting::get('theme_header_logo_icon', 'gavel');
         $thLogoSz = max(20, (int)\App\Models\SiteSetting::get('theme_header_logo_size', '40'));
         $thSearch = \App\Models\SiteSetting::get('theme_header_show_search', '1');
@@ -691,6 +669,12 @@
     </header>
 
     <main class="flex-grow">
+        @if(auth()->user()?->is_demo)
+            <div class="bg-amber-50 border-b border-amber-300 text-amber-800 px-4 py-2 text-sm text-center flex items-center justify-center gap-2">
+                <span class="material-symbols-outlined text-base">visibility</span>
+                حساب نمایشی — فقط مشاهده، بدون امکان تغییر
+            </div>
+        @endif
         @yield('content')
     </main>
 
@@ -700,7 +684,7 @@
         $tfBg     = \App\Models\SiteSetting::get('theme_footer_bg', '#ffffff');
         $tfColor  = \App\Models\SiteSetting::get('theme_footer_text_color', '#6b7280');
         $tfLogo   = \App\Models\SiteSetting::get('theme_footer_logo', '');
-        $tfText   = \App\Models\SiteSetting::get('theme_footer_logo_text', 'پرشینآکشن');
+        $tfText   = \App\Models\SiteSetting::get('theme_footer_logo_text', $siteName);
         $tfIcon   = \App\Models\SiteSetting::get('theme_footer_logo_icon', 'gavel');
         $tfLogoSz = max(16, (int)\App\Models\SiteSetting::get('theme_footer_logo_size', '32'));
         $tfDesc   = \App\Models\SiteSetting::get('theme_footer_description', 'اولین و بزرگترین پلتفرم برگزاری مزایدات آنلاین در ایران.');
@@ -770,21 +754,6 @@
                         </a>
                     </div>
                     @endif
-                </div>
-
-                {{-- Quick links --}}
-                <div>
-                    <h3 class="font-bold text-gray-900 mb-4">دسترسی سریع</h3>
-                    <ul class="space-y-2 text-sm" style="color:{{ $tfColor }};">
-                        <li><a class="hover:text-primary transition-colors" href="{{ route('listings.index') }}">خانه</a></li>
-                        <li><a class="hover:text-primary transition-colors" href="{{ route('listings.index') }}?type=auction">مزایده‌های جاری</a></li>
-                        <li><a class="hover:text-primary transition-colors" href="{{ route('listings.index') }}?type=direct_sale">فروش مستقیم</a></li>
-                        @auth
-                        <li><a class="hover:text-primary transition-colors" href="{{ route('dashboard') }}">داشبورد</a></li>
-                        @else
-                        <li><a class="hover:text-primary transition-colors" href="{{ route('login') }}">ورود / ثبت نام</a></li>
-                        @endauth
-                    </ul>
                 </div>
 
                 {{-- Custom columns or default guide --}}

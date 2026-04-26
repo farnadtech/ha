@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html dir="rtl" lang="fa">
 <head>
     <meta charset="utf-8"/>
@@ -19,8 +19,8 @@
     <link rel="icon" type="image/png" href="{{ $faviconUrl }}">
     <link rel="shortcut icon" href="{{ $faviconUrl }}">
     @endif
-    <link href="/haraj/public/css/app.css" rel="stylesheet"/>
-    <link href="/haraj/public/css/vazirmatn-local.css" rel="stylesheet"/>
+    <link href="{{ asset('css/app.css') }}" rel="stylesheet"/>
+    <link href="{{ asset('css/vazirmatn-local.css') }}" rel="stylesheet"/>
     <style>
     :root {
         --color-primary: {{ $colorPrimary }};
@@ -33,31 +33,7 @@
     .bg-primary\/10 { background-color: color-mix(in srgb, var(--color-primary) 10%, transparent) !important; }
     .hover\:bg-primary-hover:hover { background-color: var(--color-primary-hover) !important; }
     </style>
-    <style>
-    @font-face {
-        font-family: 'Material Symbols Outlined';
-        font-style: normal;
-        font-weight: 100 700;
-        font-display: block;
-        src: url('/haraj/public/fonts/MaterialSymbolsOutlined[FILL,GRAD,opsz,wght].woff2') format('woff2');
-    }
-    .material-symbols-outlined {
-        font-family: 'Material Symbols Outlined';
-        font-weight: normal;
-        font-style: normal;
-        font-size: 24px;
-        line-height: 1;
-        letter-spacing: normal;
-        text-transform: none;
-        display: inline-block;
-        white-space: nowrap;
-        word-wrap: normal;
-        direction: ltr;
-        -webkit-font-feature-settings: 'liga';
-        font-feature-settings: 'liga';
-        -webkit-font-smoothing: antialiased;
-    }
-    </style>
+    <link href="{{ asset('css/material-symbols-local.css') }}" rel="stylesheet"/>
     <style>
         body {
             font-family: 'Vazirmatn', sans-serif;
@@ -354,6 +330,12 @@
         <!-- Dashboard Content -->
         <div class="flex-1 overflow-y-auto p-4 sm:p-8">
             <x-verification-banner />
+            @if(auth()->user()?->is_demo)
+                <div class="bg-amber-50 border border-amber-300 text-amber-800 px-4 py-3 rounded-xl mb-6 flex items-center gap-3">
+                    <span class="material-symbols-outlined text-amber-500">visibility</span>
+                    <span>شما با حساب <strong>نمایشی</strong> وارد شده‌اید. مشاهده اطلاعات آزاد است اما هیچ تغییری ذخیره نمی‌شود.</span>
+                </div>
+            @endif
             @yield('content')
         </div>
     </main>
@@ -376,7 +358,7 @@
             }
         });
     </script>
-    <script src="/haraj/public/js/alpine.min.js"></script>
+    <script src="{{ asset('js/alpine.min.js') }}"></script>
     @stack('scripts')
 </body>
 </html>

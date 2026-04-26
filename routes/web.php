@@ -379,6 +379,9 @@ Route::middleware('auth')->group(function () {
         Route::post('/update/upload', [\App\Http\Controllers\Admin\UpdateController::class, 'upload'])->name('admin.update.upload');
         Route::post('/update/rollback', [\App\Http\Controllers\Admin\UpdateController::class, 'rollback'])->name('admin.update.rollback');
         Route::post('/update/backup/delete', [\App\Http\Controllers\Admin\UpdateController::class, 'deleteBackup'])->name('admin.update.backup.delete');
+
+        // Cron Job Setup Guide
+        Route::get('/cron-setup', [\App\Http\Controllers\Admin\UpdateController::class, 'cronSetup'])->name('admin.cron-setup');
     });
 });
 

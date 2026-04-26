@@ -296,7 +296,7 @@ function showRejectModal(sellerId, sellerName) {
     const form = document.getElementById('rejectForm');
     const nameSpan = document.getElementById('sellerName');
     
-    form.action = `/haraj/public/admin/sellers/${sellerId}/reject`;
+    form.action = `{{ url('admin/sellers') }}/${sellerId}/reject`;
     nameSpan.textContent = sellerName;
     modal.classList.remove('hidden');
 }

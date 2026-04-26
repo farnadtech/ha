@@ -21,8 +21,28 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        // Fix asset URL for subdirectory installations
-        \Illuminate\Support\Facades\URL::forceRootUrl(config('app.url'));
+        // Auto-detect APP_URL from request — works on any domain/subdirectory
+        $appUrl = config('app.url');
+        if (!$this->app->runningInConsole()) {
+            $request = $this->app['request'];
+            $scheme  = $request->getScheme();
+            $host    = $request->getHttpHost();
+
+            // SCRIPT_NAME مثلاً: /haraj/public/index.php یا /public/index.php یا /index.php
+            $scriptName = $_SERVER['SCRIPT_NAME'] ?? '/index.php';
+            // حذف /index.php از انتها
+            $basePath = rtrim(str_replace('/index.php', '', $scriptName), '/');
+            $appUrl = $scheme . '://' . $host . $basePath;
+
+            config(['app.url' => $appUrl]);
+            config(['app.asset_url' => $appUrl]);
+        }
+        \Illuminate\Support\Facades\URL::forceRootUrl($appUrl);
+
+        // اگه HTTPS هست، force کن
+        if (str_starts_with($appUrl, 'https://')) {
+            \Illuminate\Support\Facades\URL::forceScheme('https');
+        }
         // Register Jalali date Blade directive
         \Illuminate\Support\Facades\Blade::directive('jalali', function ($expression) {
             return "<?php echo app(\App\Services\JalaliDateService::class)->toJalali($expression); ?>";

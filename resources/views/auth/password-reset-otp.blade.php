@@ -1,11 +1,11 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html dir="rtl" lang="fa">
 <head>
     <meta charset="utf-8"/>
     <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
     <title>تایید کد - حراج استون</title>
-    <link href="/haraj/public/css/app.css" rel="stylesheet"/>
-    <link href="/haraj/public/css/vazirmatn-local.css" rel="stylesheet"/>
+    <link href="{{ asset('css/app.css') }}" rel="stylesheet"/>
+    <link href="{{ asset('css/vazirmatn-local.css') }}" rel="stylesheet"/>
     <style>body{font-family:Vazirmatn,sans-serif}.otp-input{letter-spacing:.5em;text-align:center;font-size:1.5rem;font-weight:bold}</style>
 </head>
 <body class="bg-gray-50 text-gray-900 antialiased min-h-screen flex items-center justify-center p-4">

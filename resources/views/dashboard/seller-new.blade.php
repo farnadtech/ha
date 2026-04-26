@@ -3,7 +3,7 @@
 @section('title', 'داشبورد فروشنده')
 
 @section('page-title', 'خوش آمدید، ' . (optional(auth()->user()->store)->store_name ?? auth()->user()->name) . ' 👋')
-@section('page-subtitle', 'خلاصه وضعیت فروشگاه من امروز')
+@section('page-subtitle', 'خلاصه وضعیت فروشگاه شما امروز')
 
 @section('content')
     <!-- Statistics Cards -->

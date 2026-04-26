@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html dir="rtl" lang="fa">
 <head>
     <meta charset="utf-8"/>
@@ -14,16 +14,16 @@
     <link rel="shortcut icon" href="{{ $faviconUrl }}">
     @endif
     <title>داشبورد خریدار - {{ $siteName }}</title>
-    <link href="/haraj/public/css/app.css" rel="stylesheet"/>
-    <link href="/haraj/public/css/vazirmatn-local.css" rel="stylesheet"/>
-    <link href="/haraj/public/css/vazirmatn-local.css" rel="stylesheet"/>
+    <link href="{{ asset('css/app.css') }}" rel="stylesheet"/>
+    <link href="{{ asset('css/vazirmatn-local.css') }}" rel="stylesheet"/>
+    <link href="{{ asset('css/vazirmatn-local.css') }}" rel="stylesheet"/>
     <style>
     @font-face {
         font-family: 'Material Symbols Outlined';
         font-style: normal;
         font-weight: 100 700;
         font-display: block;
-        src: url('/haraj/public/fonts/MaterialSymbolsOutlined[FILL,GRAD,opsz,wght].woff2') format('woff2');
+        src: url('{{ asset('fonts/MaterialSymbolsOutlined.woff2') }}') format('woff2');
     }
     .material-symbols-outlined {
         font-family: 'Material Symbols Outlined';
@@ -496,6 +496,6 @@
             }
         });
     </script>
-    <script src="/haraj/public/js/alpine.min.js"></script>
+    <script src="{{ asset('js/alpine.min.js') }}"></script>
 </body>
 </html>

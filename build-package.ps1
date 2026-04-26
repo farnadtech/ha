@@ -31,8 +31,23 @@ $Exclude = @(
     'build-update.ps1',
     'build-package.ps1',
     'UPDATE_GUIDE.md',
-    'convert-to-blade.py'
+    'convert-to-blade.py',
+    'DOCS',
+    'code.html',
+    'run-vite.ps1',
+    'run-scheduler.bat',
+    'phpunit.xml',
+    'vite.config.js',
+    'tailwind.config.js',
+    'postcss.config.js',
+    'package.json',
+    'package-lock.json',
+    'fix-server.php',
+    'public\fix.php'
 )
+
+# فایل‌های bootstrap/cache که نباید در پکیج باشن
+$ExcludeBootstrapCache = @('config.php', 'routes-v7.php', 'packages.php', 'services.php')
 
 Write-Host "Building installation package v$Version ..." -ForegroundColor Cyan
 
@@ -50,36 +65,33 @@ Get-ChildItem -Path "." -Recurse | ForEach-Object {
     $skip = $false
     foreach ($ex in $Exclude) {
         if ($relativePath.StartsWith($ex) -or $relativePath -eq $ex) {
-            $skip = $true
-            break
+            $skip = $true; break
         }
     }
     if ($skip) { return }
 
-    # فایل‌های storage رو فقط ساختار پوشه کپی کن
+    # حذف فایل‌های cached از bootstrap/cache
+    if ($relativePath.StartsWith('bootstrap\cache\') -and -not $_.PSIsContainer) {
+        if ($ExcludeBootstrapCache -contains $_.Name) { return }
+    }
+
+    # فایل‌های storage — فقط ساختار پوشه
     if ($relativePath.StartsWith('storage\') -and $_.PSIsContainer) {
         $dest = Join-Path $TempDir $relativePath
-        if (-not (Test-Path $dest)) {
-            New-Item -ItemType Directory -Path $dest -Force | Out-Null
-        }
+        if (-not (Test-Path $dest)) { New-Item -ItemType Directory -Path $dest -Force | Out-Null }
         return
     }
     if ($relativePath.StartsWith('storage\') -and -not $_.PSIsContainer) {
-        # فقط .gitignore های داخل storage رو کپی کن
         if ($_.Name -ne '.gitignore') { return }
     }
 
     if ($_.PSIsContainer) {
         $dest = Join-Path $TempDir $relativePath
-        if (-not (Test-Path $dest)) {
-            New-Item -ItemType Directory -Path $dest -Force | Out-Null
-        }
+        if (-not (Test-Path $dest)) { New-Item -ItemType Directory -Path $dest -Force | Out-Null }
     } else {
         $dest    = Join-Path $TempDir $relativePath
         $destDir = Split-Path $dest -Parent
-        if (-not (Test-Path $destDir)) {
-            New-Item -ItemType Directory -Path $destDir -Force | Out-Null
-        }
+        if (-not (Test-Path $destDir)) { New-Item -ItemType Directory -Path $destDir -Force | Out-Null }
         Copy-Item $_.FullName $dest -Force
     }
 }
@@ -97,42 +109,64 @@ $storageDirs = @(
 )
 foreach ($dir in $storageDirs) {
     $dest = Join-Path $TempDir $dir
-    if (-not (Test-Path $dest)) {
-        New-Item -ItemType Directory -Path $dest -Force | Out-Null
-    }
-    # .gitignore برای نگه داشتن پوشه خالی
+    if (-not (Test-Path $dest)) { New-Item -ItemType Directory -Path $dest -Force | Out-Null }
     $gi = Join-Path $dest '.gitignore'
-    if (-not (Test-Path $gi)) {
-        Set-Content $gi "*`n!.gitignore"
-    }
+    if (-not (Test-Path $gi)) { Set-Content $gi "*`n!.gitignore" }
 }
-
-# کپی install.php به root پکیج (کنار script.zip)
-Copy-Item "install.php" "$OutputDir\install.php" -Force
 
 Write-Host "Files copied." -ForegroundColor Green
 
-# ساخت zip با .NET
+# کپی install.php جداگانه
+Copy-Item "install.php" "$OutputDir\install.php" -Force
+
+# ساخت zip با Compress-Archive (از PowerShell 5+، بدون محدودیت path)
 Write-Host "Creating zip..." -ForegroundColor Gray
 if (-not (Test-Path $OutputDir)) { New-Item -ItemType Directory -Path $OutputDir | Out-Null }
 $ZipPath = "$OutputDir\$PackageName.zip"
 if (Test-Path $ZipPath) { Remove-Item $ZipPath }
 
+# فعال کردن long path support برای zip
+Add-Type -AssemblyName System.IO.Compression
 Add-Type -AssemblyName System.IO.Compression.FileSystem
-$zipStream = [System.IO.Compression.ZipFile]::Open($ZipPath, [System.IO.Compression.ZipArchiveMode]::Create)
-$TempDirFull = (Resolve-Path $TempDir).Path.TrimEnd('\') + '\'
 
-foreach ($file in (Get-ChildItem -Path $TempDir -Recurse -File)) {
-    $entryName = $file.FullName.Substring($TempDirFull.Length) -replace '\\', '/'
-    [System.IO.Compression.ZipFileExtensions]::CreateEntryFromFile($zipStream, $file.FullName, $entryName) | Out-Null
+$TempDirFull = (Resolve-Path $TempDir).Path.TrimEnd('\')
+
+# استفاده از ZipFile با long path — روش stream مستقیم
+$fs = [System.IO.File]::Open($ZipPath, [System.IO.FileMode]::Create)
+$archive = New-Object System.IO.Compression.ZipArchive($fs, [System.IO.Compression.ZipArchiveMode]::Create)
+
+$files = Get-ChildItem -Path $TempDirFull -Recurse -File
+$total = $files.Count
+$done  = 0
+
+foreach ($file in $files) {
+    $entryName = $file.FullName.Substring($TempDirFull.Length + 1) -replace '\\', '/'
+    try {
+        # CreateEntry با کاراکترهای خاص مثل [ و ] مشکل داره — از روش مستقیم استفاده کن
+        $entry = $archive.CreateEntry($entryName, [System.IO.Compression.CompressionLevel]::Optimal)
+        $entryStream = $entry.Open()
+        $fileBytes = [System.IO.File]::ReadAllBytes($file.FullName)
+        $entryStream.Write($fileBytes, 0, $fileBytes.Length)
+        $entryStream.Close()
+        $done++
+        if ($done % 500 -eq 0) {
+            Write-Host "  $done / $total files..." -ForegroundColor Gray
+        }
+    } catch {
+        Write-Host "  skip: $entryName ($($_.Exception.Message))" -ForegroundColor Yellow
+    }
 }
-$zipStream.Dispose()
+
+$archive.Dispose()
+$fs.Dispose()
 
 # پاک کردن temp
 Remove-Item -Recurse -Force $TempDir
 
+$zipSize = [math]::Round((Get-Item $ZipPath).Length / 1MB, 1)
+
 Write-Host ""
-Write-Host "Package ready!" -ForegroundColor Green
+Write-Host "Package ready! ($zipSize MB)" -ForegroundColor Green
 Write-Host ""
 Write-Host "Files in dist/:" -ForegroundColor Yellow
 Write-Host "  install.php        <- installer (upload to server root)"

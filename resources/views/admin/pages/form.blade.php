@@ -114,14 +114,14 @@
 </div>
 
 {{-- TinyMCE Editor - Offline --}}
-<script src="/haraj/public/js/tinymce/tinymce.min.js"></script>
+<script src="{{ asset('js/tinymce/tinymce.min.js') }}"></script>
 <script>
 tinymce.init({
     selector: '#content-editor',
     height: 500,
     directionality: 'rtl',
     language: 'fa',
-    language_url: '/haraj/public/js/tinymce/langs/fa.js',
+    language_url: '{{ asset('js/tinymce/langs/fa.js') }}',
     menubar: 'edit insert format table',
     plugins: 'link image code lists table wordcount',
     toolbar: 'undo redo | formatselect | bold italic underline strikethrough | alignright aligncenter alignleft alignjustify | bullist numlist | link image | table | code | wordcount',

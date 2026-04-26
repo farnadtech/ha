@@ -183,5 +183,17 @@
         </div>
     </div>
 
+    {{-- لینک Cron Setup --}}
+    <a href="{{ route('admin.cron-setup') }}" class="flex items-center gap-3 bg-white rounded-2xl border border-gray-200 shadow-sm p-5 hover:border-primary hover:shadow-md transition-all group">
+        <div class="w-10 h-10 rounded-xl bg-green-100 text-green-600 flex items-center justify-center group-hover:bg-green-200 transition-colors">
+            <span class="material-symbols-outlined text-xl">schedule</span>
+        </div>
+        <div class="flex-1">
+            <p class="font-bold text-gray-900">راه‌اندازی Cron Job</p>
+            <p class="text-xs text-gray-500">آموزش تنظیم زمان‌بندی خودکار در هاست</p>
+        </div>
+        <span class="material-symbols-outlined text-gray-400 group-hover:text-primary transition-colors">arrow_back_ios</span>
+    </a>
+
 </div>
 @endsection

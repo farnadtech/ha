@@ -676,6 +676,7 @@ CREATE TABLE `users` (
   `phone_verified_at` timestamp NULL DEFAULT NULL,
   `password` varchar(255) NOT NULL,
   `role` enum('buyer','seller','admin') NOT NULL DEFAULT 'buyer',
+  `is_demo` tinyint(1) NOT NULL DEFAULT 0,
   `seller_status` enum('none','pending','active','suspended','rejected') NOT NULL DEFAULT 'none',
   `seller_requested_at` timestamp NULL DEFAULT NULL,
   `seller_approved_at` timestamp NULL DEFAULT NULL,
