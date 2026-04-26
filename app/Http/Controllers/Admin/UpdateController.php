@@ -31,6 +31,27 @@ class UpdateController extends Controller
         return response()->json(['online' => $online]);
     }
 
+    public function backupContents(string $backupName): \Illuminate\Http\JsonResponse
+    {
+        $backupDir = $this->backupsDir() . '/' . $backupName;
+        if (!is_dir($backupDir)) {
+            return response()->json(['error' => 'not found']);
+        }
+
+        $files = [];
+        $iterator = new \RecursiveIteratorIterator(
+            new \RecursiveDirectoryIterator($backupDir, \RecursiveDirectoryIterator::SKIP_DOTS)
+        );
+        foreach ($iterator as $file) {
+            $fullPath = str_replace('\\', '/', $file->getPathname());
+            $backupDirNorm = str_replace('\\', '/', rtrim($backupDir, '/\\'));
+            $relativePath = ltrim(substr($fullPath, strlen($backupDirNorm)), '/');
+            $files[] = $relativePath;
+        }
+
+        return response()->json(['backup' => $backupName, 'files' => $files, 'count' => count($files)]);
+    }
+
     public function cronSetup()
     {
         // مسیر PHP برای لینوکس هاست — نه PHP_BINARY که مال محیط فعلیه

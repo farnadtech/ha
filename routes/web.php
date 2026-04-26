@@ -385,6 +385,9 @@ Route::middleware('auth')->group(function () {
 
         // Update server status check
         Route::get('/update/server-status', [\App\Http\Controllers\Admin\UpdateController::class, 'serverStatus'])->name('admin.update.server-status');
+
+        // Debug: backup contents
+        Route::get('/update/backup-contents/{backup}', [\App\Http\Controllers\Admin\UpdateController::class, 'backupContents'])->name('admin.update.backup-contents');
     });
 });
 
