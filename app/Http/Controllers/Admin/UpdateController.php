@@ -476,6 +476,7 @@ class UpdateController extends Controller
 
             if ($manifestJson) {
                 $manifest = json_decode($manifestJson, true);
+                Log::info('Backup manifest files: ' . implode(', ', $manifest['files'] ?? []));
                 foreach ($manifest['files'] ?? [] as $file) {
                     $filesToBackup[] = ltrim(str_replace('\\', '/', $file), '/');
                 }
@@ -500,7 +501,10 @@ class UpdateController extends Controller
         foreach ($filesToBackup as $file) {
             if (empty($file) || str_contains($file, '..')) continue;
             $src = base_path($file);
-            if (!file_exists($src) || is_dir($src)) continue;
+            if (!file_exists($src) || is_dir($src)) {
+                Log::warning("Backup: file not found or is dir: {$src}");
+                continue;
+            }
             $dest    = $backupDir . '/' . $file;
             $destDir = dirname($dest);
             if (!is_dir($destDir)) mkdir($destDir, 0755, true);
