@@ -235,9 +235,7 @@ class UpdateController extends Controller
                 copy($versionFile, base_path('version.json'));
             }
 
-            Artisan::call('config:clear');
-            Artisan::call('view:clear');
-            Artisan::call('cache:clear');
+            $this->clearAllCaches();
 
             $restoredVersion = $this->currentVersion();
             Log::info("Rollback to: {$backupName}, files restored: {$restoredFiles}");
@@ -292,10 +290,8 @@ class UpdateController extends Controller
         $this->ensureMigrationsTable();
         $this->runPendingMigrations();
 
-        // ۵. پاک کردن cache
-        Artisan::call('config:clear');
-        Artisan::call('view:clear');
-        Artisan::call('cache:clear');
+        // ۵. پاک کردن cache — هم Artisan هم مستقیم PHP
+        $this->clearAllCaches();
 
         // ۶. آپدیت version.json
         file_put_contents(base_path('version.json'), json_encode([
@@ -307,6 +303,37 @@ class UpdateController extends Controller
         @unlink($zipPath);
 
         Log::info("Update applied: v{$currentVersion} -> v{$newVersion}, backup: {$backupName}");
+    }
+
+    // ─────────────────────────────────────────
+    // پاک کردن همه cache ها — هم Artisan هم مستقیم PHP
+    // ─────────────────────────────────────────
+
+    private function clearAllCaches(): void
+    {
+        // Artisan commands
+        try { Artisan::call('config:clear'); } catch (\Throwable $e) {}
+        try { Artisan::call('view:clear');   } catch (\Throwable $e) {}
+        try { Artisan::call('cache:clear');  } catch (\Throwable $e) {}
+        try { Artisan::call('route:clear');  } catch (\Throwable $e) {}
+
+        // پاک کردن مستقیم فایل‌های view cache
+        $viewCacheDir = storage_path('framework/views');
+        if (is_dir($viewCacheDir)) {
+            foreach (glob($viewCacheDir . '/*.php') as $file) {
+                @unlink($file);
+            }
+        }
+
+        // پاک کردن bootstrap cache
+        foreach (['config.php', 'routes-v7.php', 'services.php', 'packages.php'] as $cf) {
+            @unlink(base_path('bootstrap/cache/' . $cf));
+        }
+
+        // پاک کردن opcache اگه فعال باشه
+        if (function_exists('opcache_reset')) {
+            @opcache_reset();
+        }
     }
 
     // ─────────────────────────────────────────
