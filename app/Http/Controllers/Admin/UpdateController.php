@@ -445,7 +445,9 @@ class UpdateController extends Controller
         $backupDir = $this->backupsDir() . '/' . $backupName;
         mkdir($backupDir, 0755, true);
 
-        // بکاپ فایل‌هایی که در zip هستن
+        $filesToBackup = [];
+
+        // ۱. فایل‌هایی که در zip آپدیت هستن
         $zip = new ZipArchive();
         if ($zip->open($zipPath) === true) {
             $manifestJson = $zip->getFromName('manifest.json');
@@ -454,16 +456,34 @@ class UpdateController extends Controller
             if ($manifestJson) {
                 $manifest = json_decode($manifestJson, true);
                 foreach ($manifest['files'] ?? [] as $file) {
-                    $file = ltrim(str_replace('\\', '/', $file), '/');
-                    if (empty($file) || str_contains($file, '..')) continue;
-                    $src = base_path($file);
-                    if (!file_exists($src) || is_dir($src)) continue;
-                    $dest    = $backupDir . '/' . $file;
-                    $destDir = dirname($dest);
-                    if (!is_dir($destDir)) mkdir($destDir, 0755, true);
-                    copy($src, $dest);
+                    $filesToBackup[] = ltrim(str_replace('\\', '/', $file), '/');
                 }
             }
+        }
+
+        // ۲. فایل‌های مهم سیستمی که همیشه باید بکاپ داشته باشن
+        $criticalFiles = [
+            'routes/web.php',
+            'routes/api.php',
+            'app/Http/Kernel.php',
+            'app/Providers/AppServiceProvider.php',
+            'version.json',
+        ];
+        foreach ($criticalFiles as $f) {
+            if (!in_array($f, $filesToBackup)) {
+                $filesToBackup[] = $f;
+            }
+        }
+
+        // کپی همه فایل‌ها
+        foreach ($filesToBackup as $file) {
+            if (empty($file) || str_contains($file, '..')) continue;
+            $src = base_path($file);
+            if (!file_exists($src) || is_dir($src)) continue;
+            $dest    = $backupDir . '/' . $file;
+            $destDir = dirname($dest);
+            if (!is_dir($destDir)) mkdir($destDir, 0755, true);
+            copy($src, $dest);
         }
 
         // بکاپ version.json فعلی
@@ -479,6 +499,7 @@ class UpdateController extends Controller
             'version'    => $this->currentVersion(),
             'created_at' => now()->toDateTimeString(),
             'name'       => $backupName,
+            'files'      => $filesToBackup,
         ], JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE));
     }
 

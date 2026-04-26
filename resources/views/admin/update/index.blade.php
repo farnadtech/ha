@@ -349,18 +349,24 @@ function closeModal() {
 }
 
 document.getElementById('modal-confirm-btn').addEventListener('click', function () {
-    if (_pendingFormId) {
-        const form = document.getElementById(_pendingFormId);
-        // تشخیص نوع عملیات
-        const action = form.action || '';
-        let type = 'update';
-        if (action.includes('rollback')) type = 'rollback';
-        else if (action.includes('upload')) type = 'upload';
+    if (!_pendingFormId) return;
 
-        showProgress(type);
-        form.submit();
-    }
+    const form = document.getElementById(_pendingFormId);
+    const action = form ? (form.action || '') : '';
+    let type = 'update';
+    if (action.includes('rollback')) type = 'rollback';
+    else if (action.includes('upload')) type = 'upload';
+
+    // اول modal رو ببند
     closeModal();
+
+    // بعد progress رو نشون بده
+    showProgress(type);
+
+    // کمی صبر کن تا overlay render بشه، بعد submit کن
+    setTimeout(function() {
+        if (form) form.submit();
+    }, 150);
 });
 
 document.getElementById('confirm-modal').addEventListener('click', function (e) {
