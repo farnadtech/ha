@@ -62,7 +62,7 @@
             </div>
             <div class="bg-yellow-50 border border-yellow-200 rounded-xl p-3 mb-4 flex items-start gap-2">
                 <span class="material-symbols-outlined text-yellow-600 text-[18px] mt-0.5">warning</span>
-                <p class="text-xs text-yellow-800">قبل از آپدیت، cache سیستم پاک و migration های جدید اجرا می‌شوند.</p>
+                <p class="text-xs text-yellow-800">قبل از آپدیت یک بکاپ کامل از فایل‌ها و دیتابیس گرفته می‌شود. در صورت بروز مشکل می‌توانید rollback کنید.</p>
             </div>
             <form method="POST" action="{{ route('admin.update.run') }}"
                   id="form-update-run">
@@ -107,7 +107,8 @@
         </form>
     </div>
 
-    {{-- بخش بکاپ‌ها حذف شد --}}
+    {{-- بکاپ‌ها و Rollback — موقتاً غیرفعال --}}
+    {{-- <div class="bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden"> ... </div> --}}
 
     {{-- اطلاعات سیستم --}}
     <div class="bg-white rounded-2xl border border-gray-200 shadow-sm p-6">
@@ -210,17 +211,26 @@ var _progressInterval = null;
 var progressSteps = {
     update: [
         { pct: 10, text: 'دانلود فایل آپدیت...' },
-        { pct: 40, text: 'اعمال فایل‌های جدید...' },
-        { pct: 70, text: 'اجرای migration های دیتابیس...' },
-        { pct: 90, text: 'پاک کردن cache...' },
+        { pct: 25, text: 'بکاپ‌گیری از فایل‌های فعلی...' },
+        { pct: 45, text: 'بکاپ دیتابیس...' },
+        { pct: 60, text: 'اعمال فایل‌های جدید...' },
+        { pct: 80, text: 'اجرای migration های دیتابیس...' },
+        { pct: 92, text: 'پاک کردن cache...' },
+        { pct: 98, text: 'در حال تکمیل...' },
+    ],
+    rollback: [
+        { pct: 15, text: 'بازگردانی فایل‌ها...' },
+        { pct: 50, text: 'بازگردانی دیتابیس...' },
+        { pct: 80, text: 'پاک کردن cache...' },
         { pct: 98, text: 'در حال تکمیل...' },
     ],
     upload: [
         { pct: 20, text: 'آپلود فایل...' },
-        { pct: 50, text: 'اعمال فایل‌های جدید...' },
-        { pct: 75, text: 'اجرای migration های دیتابیس...' },
-        { pct: 92, text: 'پاک کردن cache...' },
-        { pct: 98, text: 'در حال تکمیل...' },
+        { pct: 35, text: 'بکاپ‌گیری از فایل‌های فعلی...' },
+        { pct: 55, text: 'بکاپ دیتابیس...' },
+        { pct: 70, text: 'اعمال فایل‌های جدید...' },
+        { pct: 85, text: 'اجرای migration های دیتابیس...' },
+        { pct: 95, text: 'پاک کردن cache...' },
     ],
 };
 
@@ -287,11 +297,19 @@ document.getElementById('modal-confirm-btn').addEventListener('click', function 
 
     var form = document.getElementById(_pendingFormId);
     var action = form ? (form.action || '') : '';
-    var type = action.includes('upload') ? 'upload' : 'update';
+    var type = 'update';
+    if (action.includes('rollback')) type = 'rollback';
+    else if (action.includes('upload')) type = 'upload';
+    else if (action.includes('backup') && action.includes('delete')) type = 'delete';
 
     closeModal();
-    showProgress(type);
-    setTimeout(function() { if (form) form.submit(); }, 200);
+
+    if (type !== 'delete') {
+        showProgress(type);
+        setTimeout(function() { if (form) form.submit(); }, 200);
+    } else {
+        if (form) form.submit();
+    }
 });
 
 document.getElementById('modal-cancel-btn').addEventListener('click', closeModal);

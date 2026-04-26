@@ -31,12 +31,28 @@ class UpdateController extends Controller
         return response()->json(['online' => $online]);
     }
 
-    private function updatesDir(): string
+    public function backupContents(string $backupName): \Illuminate\Http\JsonResponse
     {
-        $dir = storage_path('updates');
-        if (!is_dir($dir)) mkdir($dir, 0755, true);
-        return $dir;
+        $backupDir = $this->backupsDir() . '/' . $backupName;
+        if (!is_dir($backupDir)) {
+            return response()->json(['error' => 'not found']);
+        }
+
+        $files = [];
+        $iterator = new \RecursiveIteratorIterator(
+            new \RecursiveDirectoryIterator($backupDir, \RecursiveDirectoryIterator::SKIP_DOTS)
+        );
+        foreach ($iterator as $file) {
+            $fullPath = str_replace('\\', '/', $file->getPathname());
+            $backupDirNorm = str_replace('\\', '/', rtrim($backupDir, '/\\'));
+            $relativePath = ltrim(substr($fullPath, strlen($backupDirNorm)), '/');
+            $files[] = $relativePath;
+        }
+
+        return response()->json(['backup' => $backupName, 'files' => $files, 'count' => count($files)]);
     }
+
+    public function cronSetup()
     {
         // مسیر PHP برای لینوکس هاست — نه PHP_BINARY که مال محیط فعلیه
         $phpPath = $this->detectLinuxPhpPath();
@@ -69,6 +85,13 @@ class UpdateController extends Controller
 
         // fallback برای نمایش به کاربر — مسیر لینوکس نشون بده چون روی هاست نصب میشه
         return '/usr/local/bin/php';
+    }
+
+    private function backupsDir(): string
+    {
+        $dir = storage_path('backups');
+        if (!is_dir($dir)) mkdir($dir, 0755, true);
+        return $dir;
     }
 
     private function updatesDir(): string
@@ -129,8 +152,10 @@ class UpdateController extends Controller
                 $error = 'خطا: ' . $e->getMessage();
             }
 
+            $backups = $this->listBackups();
+
             return view('admin.update.index', compact(
-                'current', 'latest', 'hasUpdate', 'changelog', 'error'
+                'current', 'latest', 'hasUpdate', 'changelog', 'error', 'backups'
             ));
         }
 
@@ -267,6 +292,64 @@ class UpdateController extends Controller
     }
 
     // ─────────────────────────────────────────
+    // Rollback به نسخه قبلی
+    // ─────────────────────────────────────────
+
+    public function rollback(Request $request)
+    {
+        $backupName = $request->input('backup');
+        $backupDir  = $this->backupsDir() . '/' . $backupName;
+
+        if (!$backupName || !is_dir($backupDir)) {
+            return back()->with('error', 'بکاپ انتخاب شده یافت نشد.');
+        }
+
+        try {
+            // بازگردانی فایل‌ها (فقط فایل‌هایی که در آن آپدیت تغییر کرده بودند)
+            $restoredFiles = $this->restoreFiles($backupDir);
+
+            // بازگردانی دیتابیس
+            $dbDump = $backupDir . '/database.sql';
+            if (file_exists($dbDump)) {
+                $this->restoreDatabase($dbDump);
+            }
+
+            // بازگردانی version.json
+            $versionFile = $backupDir . '/version.json';
+            if (file_exists($versionFile)) {
+                copy($versionFile, base_path('version.json'));
+            }
+
+            $this->clearAllCaches();
+
+            $restoredVersion = $this->currentVersion();
+            Log::info("Rollback to: {$backupName}, files restored: {$restoredFiles}");
+
+            return back()->with('success', "بازگردانی انجام شد — نسخه {$restoredVersion} — {$restoredFiles} فایل بازگردانی شد + دیتابیس.");
+
+        } catch (\Exception $e) {
+            Log::error('Rollback failed: ' . $e->getMessage());
+            return back()->with('error', 'خطا در بازگردانی: ' . $e->getMessage());
+        }
+    }
+
+    // ─────────────────────────────────────────
+    // حذف بکاپ
+    // ─────────────────────────────────────────
+
+    public function deleteBackup(Request $request)
+    {
+        $backupName = $request->input('backup');
+        $backupDir  = $this->backupsDir() . '/' . $backupName;
+
+        if ($backupName && is_dir($backupDir)) {
+            $this->deleteDir($backupDir);
+        }
+
+        return back()->with('success', 'بکاپ حذف شد.');
+    }
+
+    // ─────────────────────────────────────────
     // منطق اصلی آپدیت
     // ─────────────────────────────────────────
 
@@ -277,28 +360,38 @@ class UpdateController extends Controller
 
     private function applyUpdateWithManifest(string $zipPath, string $newVersion, array $remoteManifestFiles): void
     {
-        $currentVersion = $this->currentVersion();
+        // ۱. خواندن manifest — اول از remote، بعد از zip
+        $manifestFiles = $remoteManifestFiles;
+        if (empty($manifestFiles)) {
+            $manifestFiles = $this->readManifestFromZip($zipPath);
+        }
+        Log::info('applyUpdate manifest files (' . count($manifestFiles) . '): ' . implode(', ', array_slice($manifestFiles, 0, 10)));
 
-        // ۱. extract فایل‌ها
+        // ۲. بکاپ کامل قبل از آپدیت
+        $currentVersion = $this->currentVersion();
+        $backupName     = "backup-v{$currentVersion}-" . date('Ymd-His');
+        $this->createFullBackupWithFiles($backupName, $manifestFiles);
+
+        // ۳. extract فایل‌ها
         $this->extractUpdate($zipPath);
 
-        // ۲. اطمینان از وجود جدول migrations و اجرای migration های جدید
+        // ۴. اطمینان از وجود جدول migrations و اجرای migration های جدید
         $this->ensureMigrationsTable();
         $this->runPendingMigrations();
 
-        // ۳. پاک کردن cache
+        // ۵. پاک کردن cache
         $this->clearAllCaches();
 
-        // ۴. آپدیت version.json
+        // ۶. آپدیت version.json
         file_put_contents(base_path('version.json'), json_encode([
             'version'     => $newVersion,
             'released_at' => now()->toDateString(),
         ], JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE));
 
-        // ۵. پاک کردن zip دانلود شده
+        // ۷. پاک کردن zip دانلود شده
         @unlink($zipPath);
 
-        Log::info("Update applied: v{$currentVersion} -> v{$newVersion}");
+        Log::info("Update applied: v{$currentVersion} -> v{$newVersion}, backup: {$backupName}");
     }
 
     private function readManifestFromZip(string $zipPath): array
@@ -519,6 +612,208 @@ class UpdateController extends Controller
     }
 
     // ─────────────────────────────────────────
+    // بکاپ کامل با لیست فایل‌های مشخص
+    // ─────────────────────────────────────────
+
+    private function createFullBackupWithFiles(string $backupName, array $manifestFiles): void
+    {
+        $backupDir = $this->backupsDir() . '/' . $backupName;
+        mkdir($backupDir, 0755, true);
+
+        $filesToBackup = $manifestFiles;
+
+        // فایل‌های مهم سیستمی
+        $criticalFiles = [
+            'routes/web.php',
+            'routes/api.php',
+            'app/Http/Kernel.php',
+            'app/Providers/AppServiceProvider.php',
+            'version.json',
+        ];
+        foreach ($criticalFiles as $f) {
+            if (!in_array($f, $filesToBackup)) {
+                $filesToBackup[] = $f;
+            }
+        }
+
+        $backedUp = [];
+        foreach ($filesToBackup as $file) {
+            if (empty($file) || str_contains($file, '..')) continue;
+            $src = base_path($file);
+            if (!file_exists($src) || is_dir($src)) {
+                Log::warning("Backup: file not found: {$src}");
+                continue;
+            }
+            $dest    = $backupDir . '/' . $file;
+            $destDir = dirname($dest);
+            if (!is_dir($destDir)) mkdir($destDir, 0755, true);
+            copy($src, $dest);
+            $backedUp[] = $file;
+        }
+
+        Log::info('Backup files saved (' . count($backedUp) . '): ' . implode(', ', $backedUp));
+
+        // بکاپ دیتابیس
+        $this->backupDatabase($backupDir . '/database.sql');
+
+        // metadata
+        file_put_contents($backupDir . '/backup-info.json', json_encode([
+            'version'    => $this->currentVersion(),
+            'created_at' => now()->toDateTimeString(),
+            'name'       => $backupName,
+            'files'      => $filesToBackup,
+        ], JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE));
+
+        // نگه داشتن فقط ۵ بکاپ آخر
+        $this->pruneOldBackups(5);
+    }
+
+    // ─────────────────────────────────────────
+    // بکاپ کامل (فایل‌ها + دیتابیس) — legacy
+    // ─────────────────────────────────────────
+
+    private function createFullBackup(string $backupName, string $zipPath): void
+    {
+        $backupDir = $this->backupsDir() . '/' . $backupName;
+        mkdir($backupDir, 0755, true);
+
+        $filesToBackup = [];
+
+        // ۱. فایل‌هایی که در zip آپدیت هستن
+        $zip = new ZipArchive();
+        if ($zip->open($zipPath) === true) {
+            $manifestJson = $zip->getFromName('manifest.json');
+            $zip->close();
+
+            if ($manifestJson) {
+                $manifest = json_decode($manifestJson, true);
+                Log::info('Backup manifest files: ' . implode(', ', $manifest['files'] ?? []));
+                foreach ($manifest['files'] ?? [] as $file) {
+                    $filesToBackup[] = ltrim(str_replace('\\', '/', $file), '/');
+                }
+            }
+        }
+
+        // ۲. فایل‌های مهم سیستمی که همیشه باید بکاپ داشته باشن
+        $criticalFiles = [
+            'routes/web.php',
+            'routes/api.php',
+            'app/Http/Kernel.php',
+            'app/Providers/AppServiceProvider.php',
+            'version.json',
+        ];
+        foreach ($criticalFiles as $f) {
+            if (!in_array($f, $filesToBackup)) {
+                $filesToBackup[] = $f;
+            }
+        }
+
+        // کپی همه فایل‌ها
+        foreach ($filesToBackup as $file) {
+            if (empty($file) || str_contains($file, '..')) continue;
+            $src = base_path($file);
+            if (!file_exists($src) || is_dir($src)) {
+                Log::warning("Backup: file not found or is dir: {$src}");
+                continue;
+            }
+            $dest    = $backupDir . '/' . $file;
+            $destDir = dirname($dest);
+            if (!is_dir($destDir)) mkdir($destDir, 0755, true);
+            copy($src, $dest);
+        }
+
+        // بکاپ version.json فعلی
+        if (file_exists(base_path('version.json'))) {
+            copy(base_path('version.json'), $backupDir . '/version.json');
+        }
+
+        // بکاپ دیتابیس
+        $this->backupDatabase($backupDir . '/database.sql');
+
+        // ذخیره metadata بکاپ
+        file_put_contents($backupDir . '/backup-info.json', json_encode([
+            'version'    => $this->currentVersion(),
+            'created_at' => now()->toDateTimeString(),
+            'name'       => $backupName,
+            'files'      => $filesToBackup,
+        ], JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE));
+
+        // نگه داشتن فقط ۵ بکاپ آخر
+        $this->pruneOldBackups(5);
+    }
+
+    // ─────────────────────────────────────────
+    // بکاپ دیتابیس
+    // ─────────────────────────────────────────
+
+    private function backupDatabase(string $outputPath): void
+    {
+        try {
+            $db     = config('database.default');
+            $config = config("database.connections.{$db}");
+
+            if ($config['driver'] !== 'mysql') return;
+
+            $host     = $config['host'];
+            $port     = $config['port'] ?? 3306;
+            $database = $config['database'];
+            $username = $config['username'];
+            $password = $config['password'];
+
+            // بکاپ با PHP بدون نیاز به mysqldump
+            $tables = DB::select('SHOW TABLES');
+            $sql    = "-- Harajino Database Backup\n";
+            $sql   .= "-- Date: " . now()->toDateTimeString() . "\n\n";
+            $sql   .= "SET FOREIGN_KEY_CHECKS=0;\n\n";
+
+            foreach ($tables as $tableObj) {
+                $table = array_values((array)$tableObj)[0];
+
+                // ساختار جدول
+                $createTable = DB::select("SHOW CREATE TABLE `{$table}`");
+                $createSql   = array_values((array)$createTable[0])[1];
+                $sql .= "DROP TABLE IF EXISTS `{$table}`;\n";
+                $sql .= $createSql . ";\n\n";
+
+                // داده‌ها
+                $rows = DB::table($table)->get();
+                if ($rows->isEmpty()) continue;
+
+                $columns = array_keys((array)$rows->first());
+                $colList = '`' . implode('`, `', $columns) . '`';
+
+                $sql .= "INSERT INTO `{$table}` ({$colList}) VALUES\n";
+                $values = [];
+                foreach ($rows as $row) {
+                    $rowArr = (array)$row;
+                    $vals   = array_map(function ($v) {
+                        if ($v === null) return 'NULL';
+                        return "'" . addslashes((string)$v) . "'";
+                    }, $rowArr);
+                    $values[] = '(' . implode(', ', $vals) . ')';
+                }
+                $sql .= implode(",\n", $values) . ";\n\n";
+            }
+
+            $sql .= "SET FOREIGN_KEY_CHECKS=1;\n";
+            file_put_contents($outputPath, $sql);
+
+        } catch (\Exception $e) {
+            Log::warning('DB backup failed: ' . $e->getMessage());
+        }
+    }
+
+    // ─────────────────────────────────────────
+    // بازگردانی دیتابیس
+    // ─────────────────────────────────────────
+
+    private function restoreDatabase(string $sqlPath): void
+    {
+        $sql = file_get_contents($sqlPath);
+        DB::unprepared($sql);
+    }
+
+    // ─────────────────────────────────────────
     // Extract فایل‌های آپدیت
     // ─────────────────────────────────────────
 
@@ -562,4 +857,105 @@ class UpdateController extends Controller
         $zip->close();
     }
 
+    // ─────────────────────────────────────────
+    // بازگردانی فایل‌ها از بکاپ
+    // ─────────────────────────────────────────
+
+    private function restoreFiles(string $backupDir): int
+    {
+        $backupDir = rtrim($backupDir, '/\\');
+        $iterator = new \RecursiveIteratorIterator(
+            new \RecursiveDirectoryIterator($backupDir, \RecursiveDirectoryIterator::SKIP_DOTS)
+        );
+
+        $count = 0;
+        $restoredList = [];
+        foreach ($iterator as $file) {
+            // مسیر نسبی با forward slash
+            $fullPath = str_replace('\\', '/', $file->getPathname());
+            $backupDirNorm = str_replace('\\', '/', $backupDir);
+            $relativePath = ltrim(substr($fullPath, strlen($backupDirNorm)), '/');
+
+            // فایل‌های metadata بکاپ رو skip کن
+            if (in_array($relativePath, ['database.sql', 'backup-info.json', 'version.json'])) continue;
+            if (empty($relativePath)) continue;
+
+            $target    = base_path($relativePath);
+            $targetDir = dirname($target);
+            if (!is_dir($targetDir)) mkdir($targetDir, 0755, true);
+
+            if (copy($file->getPathname(), $target)) {
+                $count++;
+                $restoredList[] = $relativePath;
+            }
+        }
+
+        Log::info('Rollback restored files (' . $count . '): ' . implode(', ', $restoredList));
+        return $count;
+    }
+
+    // ─────────────────────────────────────────
+    // لیست بکاپ‌ها
+    // ─────────────────────────────────────────
+
+    private function pruneOldBackups(int $keep = 5): void
+    {
+        $backups = $this->listBackups();
+        // listBackups جدیدترین اول برمیگردونه
+        $toDelete = array_slice($backups, $keep);
+        foreach ($toDelete as $backup) {
+            $dir = $this->backupsDir() . '/' . $backup['name'];
+            if (is_dir($dir)) {
+                $this->deleteDir($dir);
+                Log::info("Old backup pruned: {$backup['name']}");
+            }
+        }
+    }
+
+    private function listBackups(): array
+    {
+        $backups = [];
+        $dir     = $this->backupsDir();
+
+        foreach (glob($dir . '/backup-*') as $path) {
+            if (!is_dir($path)) continue;
+            $infoFile = $path . '/backup-info.json';
+            $info     = file_exists($infoFile)
+                ? json_decode(file_get_contents($infoFile), true)
+                : [];
+
+            $backups[] = [
+                'name'       => basename($path),
+                'version'    => $info['version'] ?? '?',
+                'created_at' => $info['created_at'] ?? '',
+                'size'       => $this->dirSize($path),
+            ];
+        }
+
+        // جدیدترین اول
+        usort($backups, fn($a, $b) => strcmp($b['created_at'], $a['created_at']));
+        return $backups;
+    }
+
+    private function dirSize(string $dir): string
+    {
+        $size = 0;
+        foreach (new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator($dir, \RecursiveDirectoryIterator::SKIP_DOTS)) as $file) {
+            $size += $file->getSize();
+        }
+        if ($size < 1024) return $size . ' B';
+        if ($size < 1048576) return round($size / 1024, 1) . ' KB';
+        return round($size / 1048576, 1) . ' MB';
+    }
+
+    private function deleteDir(string $dir): void
+    {
+        foreach (new \RecursiveIteratorIterator(
+            new \RecursiveDirectoryIterator($dir, \RecursiveDirectoryIterator::SKIP_DOTS),
+            \RecursiveIteratorIterator::CHILD_FIRST
+        ) as $file) {
+            $file->isDir() ? rmdir($file->getPathname()) : unlink($file->getPathname());
+        }
+        rmdir($dir);
+    }
 }
