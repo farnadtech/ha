@@ -206,17 +206,6 @@ class HomepageController extends Controller
                 'count' => 8,
                 'style' => 'circle',
             ],
-            'listings_grid' => [
-                'title'      => 'مزایده‌های داغ',
-                'subtitle'   => '',
-                'icon'       => 'local_fire_department',
-                'icon_bg'    => 'bg-red-100',
-                'icon_color' => 'text-red-600',
-                'count'      => 8,
-                'columns'    => 4,
-                'filter'     => 'active',
-                'sort'       => 'ending_soon',
-            ],
             'auction_list' => [
                 'title'       => 'لیست حراجی‌ها',
                 'subtitle'    => '',

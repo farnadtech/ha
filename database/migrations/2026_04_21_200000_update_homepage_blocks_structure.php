@@ -33,17 +33,12 @@ return new class extends Migration
             ],
             [
                 'id'     => 'block_3',
-                'type'   => 'listings_grid',
+                'type'   => 'auction_list',
                 'config' => [
-                    'title'    => 'مزایده‌های داغ',
-                    'subtitle' => 'فرصت‌های استثنایی با زمان محدود',
-                    'icon'     => 'local_fire_department',
-                    'icon_bg'  => 'bg-red-100',
-                    'icon_color' => 'text-red-600',
-                    'count'    => 8,
-                    'columns'  => 4,
-                    'filter'   => 'active',
-                    'sort'     => 'ending_soon',
+                    'title'   => 'آخرین حراجی‌ها',
+                    'filter'  => 'ending_soon',
+                    'count'   => 8,
+                    'columns' => 4,
                 ],
             ],
             [

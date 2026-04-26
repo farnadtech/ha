@@ -685,37 +685,6 @@ function buildEditForm(id, type, config) {
                 </select>
             </div>
         </div>`;
-    } else if (type === 'listings_grid') {
-        fields = `
-        <div style="display:flex; flex-direction:column; gap:12px;">
-            <div><label class="label">عنوان</label>
-                <input type="text" name="config[title]" value="${esc(config.title||'')}" class="input"></div>
-            <div><label class="label">زیرعنوان (اختیاری)</label>
-                <input type="text" name="config[subtitle]" value="${esc(config.subtitle||'')}" class="input"></div>
-            <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
-                <div><label class="label">تعداد آگهی</label>
-                    <input type="number" name="config[count]" value="${config.count||8}" min="2" max="24" class="input"></div>
-                <div><label class="label">تعداد ستون</label>
-                    <select name="config[columns]" class="input">
-                        <option value="2" ${config.columns==2?'selected':''}>۲ ستون</option>
-                        <option value="3" ${config.columns==3?'selected':''}>۳ ستون</option>
-                        <option value="4" ${config.columns==4?'selected':''}>۴ ستون</option>
-                    </select>
-                </div>
-            </div>
-            <div><label class="label">نوع آگهی‌ها</label>
-                <select name="config[filter]" class="input">
-                    <option value="active"       ${config.filter==='active'?'selected':''}>فعال (در حال مزایده)</option>
-                    <option value="latest"       ${config.filter==='latest'?'selected':''}>جدیدترین</option>
-                    <option value="ending"       ${config.filter==='ending'?'selected':''}>در حال اتمام</option>
-                    <option value="most_bids"    ${config.filter==='most_bids'?'selected':''}>بیشترین پیشنهاد</option>
-                    <option value="ending_soon"  ${config.filter==='ending_soon'?'selected':''}>لحظه آخری</option>
-                </select>
-            </div>
-            <div><label class="label">آیکون بخش (Material Symbol)</label>
-                <input type="text" name="config[icon]" value="${esc(config.icon||'grid_view')}" class="input" placeholder="local_fire_department">
-            </div>
-        </div>`;
     } else if (type === 'auction_list') {
         const allCats = @json(\App\Models\Category::whereNull('parent_id')->orderBy('name')->with(['children' => fn($q) => $q->orderBy('name')->with(['children' => fn($q2) => $q2->orderBy('name')])])->get(['id','name','parent_id']));
         const selectedCats = (config.category_ids || []).map(String);
