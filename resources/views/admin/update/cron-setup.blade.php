@@ -7,7 +7,7 @@
 
 @section('content')
 @php
-    $cronCommand = "* * * * * {$phpPath} {$artisanPath} schedule:run >> /dev/null 2>&1";
+    $cronCommand = "{$phpPath} {$artisanPath} schedule:run >> /dev/null 2>&1";
 @endphp
 <div class="max-w-3xl mx-auto space-y-6">
 
@@ -32,9 +32,9 @@
             </div>
         </div>
 
-        <div class="bg-gray-900 rounded-xl p-4 mb-3 relative group">
-            <code id="cron-cmd" class="text-green-400 text-sm font-mono break-all leading-relaxed">{{ $cronCommand }}</code>
-            <button onclick="copyCron()" class="absolute top-3 left-3 opacity-0 group-hover:opacity-100 transition-opacity bg-gray-700 hover:bg-gray-600 text-white text-xs px-3 py-1.5 rounded-lg flex items-center gap-1">
+        <div class="relative group rounded-xl overflow-hidden mb-3" style="background:#1e1e2e">
+            <pre id="cron-cmd" class="p-4 text-sm font-mono leading-relaxed overflow-x-auto whitespace-pre-wrap break-all" style="color:#a6e3a1;margin:0">{{ $cronCommand }}</pre>
+            <button onclick="copyCron()" class="absolute top-3 left-3 opacity-0 group-hover:opacity-100 transition-opacity text-white text-xs px-3 py-1.5 rounded-lg flex items-center gap-1" style="background:rgba(255,255,255,0.15)">
                 <span class="material-symbols-outlined text-[14px]">content_copy</span>
                 کپی
             </button>
@@ -84,8 +84,8 @@
                 <div class="w-7 h-7 rounded-full bg-primary text-white text-sm font-bold flex items-center justify-center shrink-0">۴</div>
                 <div>
                     <p class="font-medium text-gray-800">در فیلد <strong>Command</strong> دستور زیر را وارد کنید:</p>
-                    <div class="mt-2 bg-gray-900 rounded-lg p-3">
-                        <code class="text-green-400 text-xs font-mono break-all">{{ $cronCommand }}</code>
+                    <div class="mt-2 rounded-lg overflow-hidden" style="background:#1e1e2e">
+                        <pre class="p-3 text-xs font-mono overflow-x-auto whitespace-pre-wrap break-all" style="color:#a6e3a1;margin:0">{{ $cronCommand }}</pre>
                     </div>
                 </div>
             </div>
@@ -132,7 +132,11 @@
                 <code class="font-mono text-gray-800 break-all">{{ $rootPath }}</code>
             </div>
         </div>
-        <p class="text-xs text-gray-400 mt-3">اگر مسیر PHP روی هاست متفاوت است، از هاستینگ خود بپرسید یا <code class="bg-gray-100 px-1 rounded">/usr/local/bin/php</code> را امتحان کنید.</p>
+        <div class="mt-4 p-3 bg-amber-50 border border-amber-200 rounded-lg text-xs text-amber-800">
+            <strong>نکته:</strong> اگر مسیر PHP روی هاست متفاوت است، از پشتیبانی هاستینگ بپرسید یا
+            <code class="bg-amber-100 px-1 rounded">/usr/local/bin/php</code> را امتحان کنید.
+            مسیر artisan باید مسیر کامل پوشه نصب سایت + <code class="bg-amber-100 px-1 rounded">/artisan</code> باشد.
+        </div>
     </div>
 
     <a href="{{ route('admin.update.index') }}" class="flex items-center gap-2 text-sm text-gray-500 hover:text-gray-700">
@@ -144,13 +148,12 @@
 
 <script>
 function copyCron() {
-    const text = document.getElementById('cron-cmd').textContent;
+    const text = document.getElementById('cron-cmd').textContent.trim();
     navigator.clipboard.writeText(text).then(() => {
         const btn = event.target.closest('button');
+        const orig = btn.innerHTML;
         btn.innerHTML = '<span class="material-symbols-outlined text-[14px]">check</span> کپی شد';
-        setTimeout(() => {
-            btn.innerHTML = '<span class="material-symbols-outlined text-[14px]">content_copy</span> کپی';
-        }, 2000);
+        setTimeout(() => { btn.innerHTML = orig; }, 2000);
     });
 }
 </script>

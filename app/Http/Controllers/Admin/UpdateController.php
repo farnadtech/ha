@@ -26,11 +26,37 @@ class UpdateController extends Controller
 
     public function cronSetup()
     {
-        $phpPath    = PHP_BINARY ?: '/usr/bin/php';
+        // مسیر PHP برای لینوکس هاست — نه PHP_BINARY که مال محیط فعلیه
+        $phpPath = $this->detectLinuxPhpPath();
         $artisanPath = base_path('artisan');
         $rootPath   = base_path();
 
         return view('admin.update.cron-setup', compact('phpPath', 'artisanPath', 'rootPath'));
+    }
+
+    private function detectLinuxPhpPath(): string
+    {
+        // اگه روی لینوکس هستیم، مسیر واقعی رو پیدا کن
+        if (PHP_OS_FAMILY === 'Linux' || PHP_OS_FAMILY === 'Darwin') {
+            // اول PHP_BINARY چک کن — اگه معتبر بود استفاده کن
+            if (PHP_BINARY && str_contains(PHP_BINARY, 'php') && !str_contains(PHP_BINARY, 'apache')) {
+                return PHP_BINARY;
+            }
+            // مسیرهای رایج لینوکس
+            $candidates = ['/usr/local/bin/php', '/usr/bin/php', '/usr/bin/php8.1', '/usr/bin/php8.2', '/usr/bin/php8.0'];
+            foreach ($candidates as $path) {
+                if (file_exists($path)) return $path;
+            }
+            return '/usr/local/bin/php';
+        }
+
+        // روی ویندوز (لوکال) — مسیر واقعی php.exe رو پیدا کن
+        if (PHP_BINARY && str_contains(strtolower(PHP_BINARY), 'php') && !str_contains(strtolower(PHP_BINARY), 'apache') && !str_contains(strtolower(PHP_BINARY), 'httpd')) {
+            return PHP_BINARY;
+        }
+
+        // fallback برای نمایش به کاربر — مسیر لینوکس نشون بده چون روی هاست نصب میشه
+        return '/usr/local/bin/php';
     }
 
     private function backupsDir(): string
@@ -309,8 +335,13 @@ class UpdateController extends Controller
 
     private function runPendingMigrations(): void
     {
-        // migration هایی که قبلاً اجرا شدن
+        // migration هایی که قبلاً اجرا شدن (از جدول migrations)
         $ran = DB::table('migrations')->pluck('migration')->toArray();
+
+        // جداول موجود در دیتابیس — برای تشخیص migration های قبلاً اجرا شده بدون ثبت
+        $existingTables = collect(DB::select('SHOW TABLES'))->map(function ($t) {
+            return array_values((array)$t)[0];
+        })->toArray();
 
         $migrationPath = database_path('migrations');
         $files = glob($migrationPath . '/*.php');
@@ -321,34 +352,54 @@ class UpdateController extends Controller
 
         foreach ($files as $file) {
             $name = pathinfo($file, PATHINFO_FILENAME);
+
+            // اگه قبلاً در جدول migrations ثبت شده، skip
             if (in_array($name, $ran)) continue;
+
+            // اگه migration یه جدول میسازه که قبلاً وجود داره،
+            // فقط ثبتش کن بدون اجرا
+            $tableInName = $this->guessTableFromMigrationName($name);
+            if ($tableInName && in_array($tableInName, $existingTables)) {
+                DB::table('migrations')->insert(['migration' => $name, 'batch' => $batch]);
+                Log::info("Migration registered (table exists): {$name}");
+                continue;
+            }
 
             try {
                 $migration = require $file;
                 $migration->up();
-                DB::table('migrations')->insert([
-                    'migration' => $name,
-                    'batch'     => $batch,
-                ]);
+                DB::table('migrations')->insert(['migration' => $name, 'batch' => $batch]);
                 $ran_count++;
                 Log::info("Migration ran: {$name}");
             } catch (\Exception $e) {
-                // اگه خطا "already exists" بود، فقط ثبت کن و ادامه بده
                 $msg = $e->getMessage();
-                if (str_contains($msg, 'already exists') || str_contains($msg, '1050') || str_contains($msg, '1060')) {
-                    DB::table('migrations')->insert([
-                        'migration' => $name,
-                        'batch'     => $batch,
-                    ]);
+                // خطای "already exists" یا "duplicate column" — ثبت کن و ادامه بده
+                if (str_contains($msg, 'already exists') || str_contains($msg, '1050')
+                    || str_contains($msg, '1060') || str_contains($msg, 'Duplicate column')) {
+                    DB::table('migrations')->insert(['migration' => $name, 'batch' => $batch]);
                     Log::warning("Migration skipped (already exists): {$name}");
                 } else {
                     Log::error("Migration failed: {$name} — {$msg}");
-                    throw $e;
+                    // خطا رو throw نکن — فقط log کن تا بقیه migration ها اجرا بشن
+                    Log::error("Continuing despite error in: {$name}");
                 }
             }
         }
 
         Log::info("Migrations complete: {$ran_count} new migrations ran");
+    }
+
+    /**
+     * از اسم migration حدس بزن چه جدولی میسازه
+     * مثال: 2024_01_01_create_users_table -> users
+     */
+    private function guessTableFromMigrationName(string $name): ?string
+    {
+        // فقط migration هایی که "create_X_table" دارن
+        if (preg_match('/create_(\w+)_table/', $name, $m)) {
+            return $m[1];
+        }
+        return null;
     }
 
     // ─────────────────────────────────────────
