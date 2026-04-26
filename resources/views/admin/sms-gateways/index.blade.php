@@ -76,7 +76,7 @@
 
             {{-- Body ID پترن --}}
             <div class="bg-green-50 border border-green-200 rounded-lg p-4">
-                <label class="block text-sm font-bold text-green-800 mb-1">
+                <label class="block text-sm font-bold text-green-800 mb-2">
                     شناسه پترن (Body ID)
                     <span class="font-normal text-green-600 mr-1">— برای ارسال از خط خدماتی اشتراکی</span>
                 </label>
@@ -84,12 +84,18 @@
                        value="{{ $settings?->body_id ?? '' }}"
                        placeholder="مثال: 123456"
                        class="w-full px-4 py-2 border border-green-300 rounded-lg focus:ring-2 focus:ring-green-500 text-sm bg-white" dir="ltr"/>
-                <p class="text-xs text-green-700 mt-1">
-                    از پنل ملی پیامک → ارسال پیامک → پیامک پترن، یک پترن با متغیر کد بسازید و شناسه آن را اینجا وارد کنید.
-                    اگر خالی باشد، از متد SendOtp2 استفاده می‌شود.
-                </p>
+                <div class="mt-2 text-xs text-green-700 space-y-1">
+                    <p>برای استفاده از پترن:</p>
+                    <ol class="list-decimal list-inside space-y-0.5 mr-2">
+                        <li>وارد پنل ملی پیامک شوید</li>
+                        <li>از منو: <strong>ارسال پیامک → پیامک پترن</strong></li>
+                        <li>یک پترن جدید بسازید با متن مثلاً: <code class="bg-green-100 px-1 rounded">کد تایید شما: #code#</code></li>
+                        <li>شناسه عددی پترن (Body ID) را کپی کرده اینجا وارد کنید</li>
+                    </ol>
+                    <p class="text-green-600 mt-1">اگر خالی باشد، از متد SendOtp2 استفاده می‌شود.</p>
+                </div>
             </div>
-            </div>
+
             <div class="pt-2">
                 <button type="submit" class="bg-blue-600 hover:bg-blue-700 text-white font-bold px-6 py-2.5 rounded-lg transition-colors text-sm">
                     ذخیره تنظیمات
@@ -139,8 +145,9 @@
                    class="flex-1 px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 text-sm" dir="ltr"
                    {{ !$settings?->isConfigured() ? 'disabled' : '' }}/>
             <button type="submit"
-                    class="{{ $settings?->isConfigured() ? 'bg-gray-700 hover:bg-gray-800' : 'bg-gray-300 cursor-not-allowed' }} text-white font-bold px-5 py-2 rounded-lg transition-colors text-sm whitespace-nowrap"
+                    class="{{ $settings?->isConfigured() ? 'bg-gray-700 hover:bg-gray-800' : 'bg-gray-300 cursor-not-allowed' }} text-white font-bold px-5 py-2 rounded-lg transition-colors text-sm whitespace-nowrap flex items-center gap-2"
                     {{ !$settings?->isConfigured() ? 'disabled' : '' }}>
+                <span class="material-symbols-outlined text-[18px]">send</span>
                 ارسال تست
             </button>
         </form>
