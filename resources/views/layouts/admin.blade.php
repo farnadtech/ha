@@ -415,12 +415,14 @@
                         <span class="material-symbols-outlined text-[18px]">sms</span>
                         <span>درگاه‌های پیامک</span>
                     </a>
+                    @if(Route::has('admin.email-settings.index'))
                     <a href="{{ route('admin.email-settings.index') }}"
                        class="nav-item flex items-center gap-3 px-3 py-2.5 rounded-xl transition-colors text-sm
                               {{ request()->routeIs('admin.email-settings.*') ? 'bg-primary/10 text-primary font-bold' : 'text-gray-600 hover:bg-gray-100 hover:text-gray-900 font-medium' }}">
                         <span class="material-symbols-outlined text-[18px]">mail</span>
                         <span>تنظیمات ایمیل</span>
                     </a>
+                    @endif
                     <a href="{{ route('admin.update.index') }}"
                        class="nav-item flex items-center gap-3 px-3 py-2.5 rounded-xl transition-colors text-sm
                               {{ request()->routeIs('admin.update.*') ? 'bg-primary/10 text-primary font-bold' : 'text-gray-600 hover:bg-gray-100 hover:text-gray-900 font-medium' }}">
@@ -949,7 +951,7 @@
                 { label: 'مدیریت صفحات', url: '{{ route("admin.pages.index") }}', icon: 'article', group: 'تنظیمات', keywords: 'page درباره ما تماس' },
                 { label: 'تنظیمات اعلان‌ها', url: '{{ route("admin.notification-settings.index") }}', icon: 'notifications_active', group: 'تنظیمات', keywords: 'notification email اعلان' },
                 { label: 'درگاه‌های پیامک', url: '{{ route("admin.sms-gateways.index") }}', icon: 'sms', group: 'تنظیمات', keywords: 'sms gateway kavenegar melipayamak' },
-                { label: 'تنظیمات ایمیل', url: '{{ route("admin.email-settings.index") }}', icon: 'mail', group: 'تنظیمات', keywords: 'email smtp mail ایمیل' },
+                { label: 'تنظیمات ایمیل', url: '{{ Route::has("admin.email-settings.index") ? route("admin.email-settings.index") : "#" }}', icon: 'mail', group: 'تنظیمات', keywords: 'email smtp mail ایمیل' },
             ],
             search() {
                 const q = this.query.trim().toLowerCase();
