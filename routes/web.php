@@ -377,17 +377,12 @@ Route::middleware('auth')->group(function () {
         Route::get('/update', [\App\Http\Controllers\Admin\UpdateController::class, 'index'])->name('admin.update.index');
         Route::post('/update/run', [\App\Http\Controllers\Admin\UpdateController::class, 'run'])->name('admin.update.run');
         Route::post('/update/upload', [\App\Http\Controllers\Admin\UpdateController::class, 'upload'])->name('admin.update.upload');
-        Route::post('/update/rollback', [\App\Http\Controllers\Admin\UpdateController::class, 'rollback'])->name('admin.update.rollback');
-        Route::post('/update/backup/delete', [\App\Http\Controllers\Admin\UpdateController::class, 'deleteBackup'])->name('admin.update.backup.delete');
 
         // Cron Job Setup Guide
         Route::get('/cron-setup', [\App\Http\Controllers\Admin\UpdateController::class, 'cronSetup'])->name('admin.cron-setup');
 
         // Update server status check
         Route::get('/update/server-status', [\App\Http\Controllers\Admin\UpdateController::class, 'serverStatus'])->name('admin.update.server-status');
-
-        // Debug: backup contents
-        Route::get('/update/backup-contents/{backup}', [\App\Http\Controllers\Admin\UpdateController::class, 'backupContents'])->name('admin.update.backup-contents');
     });
 });
 

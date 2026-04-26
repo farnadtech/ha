@@ -62,7 +62,7 @@
             </div>
             <div class="bg-yellow-50 border border-yellow-200 rounded-xl p-3 mb-4 flex items-start gap-2">
                 <span class="material-symbols-outlined text-yellow-600 text-[18px] mt-0.5">warning</span>
-                <p class="text-xs text-yellow-800">قبل از آپدیت یک بکاپ کامل از فایل‌ها و دیتابیس گرفته می‌شود. در صورت بروز مشکل می‌توانید rollback کنید.</p>
+                <p class="text-xs text-yellow-800">قبل از آپدیت، cache سیستم پاک و migration های جدید اجرا می‌شوند.</p>
             </div>
             <form method="POST" action="{{ route('admin.update.run') }}"
                   id="form-update-run">
@@ -107,71 +107,7 @@
         </form>
     </div>
 
-    {{-- بکاپ‌ها و Rollback --}}
-    <div class="bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden">
-        <div class="p-6 border-b border-gray-100 flex items-center gap-3">
-            <div class="w-9 h-9 rounded-lg bg-orange-100 text-orange-600 flex items-center justify-center">
-                <span class="material-symbols-outlined text-[18px]">history</span>
-            </div>
-            <div>
-                <h3 class="font-bold text-gray-900">بکاپ‌ها و بازگردانی</h3>
-                <p class="text-xs text-gray-500">قبل از هر آپدیت یک بکاپ کامل ذخیره می‌شود</p>
-            </div>
-        </div>
-
-        <div class="mx-4 mt-4 bg-amber-50 border border-amber-200 rounded-xl p-3 flex items-start gap-2">
-            <span class="material-symbols-outlined text-amber-500 text-[18px] shrink-0 mt-0.5">info</span>
-            <p class="text-xs text-amber-800">
-                بازگردانی فقط <strong>دیتابیس</strong> و <strong>فایل‌هایی که در همان آپدیت تغییر کرده بودند</strong> را برمی‌گرداند.
-                سایر فایل‌های سایت تغییری نمی‌کنند. برای بازگردانی کامل، از بکاپ دستی هاست استفاده کنید.
-            </p>
-        </div>
-
-        @if(count($backups) > 0)
-            <div class="divide-y divide-gray-100">
-                @foreach($backups as $backup)
-                    <div class="p-4 flex items-center gap-4">
-                        <div class="w-9 h-9 rounded-lg bg-gray-100 flex items-center justify-center shrink-0">
-                            <span class="material-symbols-outlined text-gray-500 text-[18px]">folder_zip</span>
-                        </div>
-                        <div class="flex-1 min-w-0">
-                            <p class="text-sm font-bold text-gray-900">نسخه {{ $backup['version'] }}</p>
-                            <p class="text-xs text-gray-400">{{ $backup['created_at'] }} — {{ $backup['size'] }}</p>
-                        </div>
-                        <div class="flex gap-2 shrink-0">
-                            <form method="POST" action="{{ route('admin.update.rollback') }}"
-                                  id="form-rollback-{{ $loop->index }}">
-                                @csrf
-                                <input type="hidden" name="backup" value="{{ $backup['name'] }}">
-                                <button type="button"
-                                        onclick="confirmAction('form-rollback-{{ $loop->index }}', 'بازگردانی به نسخه {{ $backup['version'] }}؟', 'دیتابیس و فایل‌ها به این نسخه برگردانده می‌شوند.')"
-                                        class="px-3 py-1.5 text-xs font-medium bg-orange-100 text-orange-700 rounded-lg hover:bg-orange-200 transition-colors flex items-center gap-1">
-                                    <span class="material-symbols-outlined text-[14px]">restore</span>
-                                    بازگردانی
-                                </button>
-                            </form>
-                            <form method="POST" action="{{ route('admin.update.backup.delete') }}"
-                                  id="form-delete-{{ $loop->index }}">
-                                @csrf
-                                <input type="hidden" name="backup" value="{{ $backup['name'] }}">
-                                <button type="button"
-                                        onclick="confirmAction('form-delete-{{ $loop->index }}', 'حذف این بکاپ؟', 'این عملیات قابل بازگشت نیست.')"
-                                        class="p-1.5 text-gray-400 hover:text-red-500 hover:bg-red-50 rounded-lg transition-colors">
-                                    <span class="material-symbols-outlined text-[18px]">delete</span>
-                                </button>
-                            </form>
-                        </div>
-                    </div>
-                @endforeach
-            </div>
-        @else
-            <div class="p-8 text-center text-gray-400">
-                <span class="material-symbols-outlined text-4xl mb-2">folder_open</span>
-                <p class="text-sm">هنوز بکاپی وجود ندارد</p>
-                <p class="text-xs mt-1">بکاپ‌ها قبل از هر آپدیت به صورت خودکار ساخته می‌شوند</p>
-            </div>
-        @endif
-    </div>
+    {{-- بخش بکاپ‌ها حذف شد --}}
 
     {{-- اطلاعات سیستم --}}
     <div class="bg-white rounded-2xl border border-gray-200 shadow-sm p-6">
@@ -274,26 +210,17 @@ var _progressInterval = null;
 var progressSteps = {
     update: [
         { pct: 10, text: 'دانلود فایل آپدیت...' },
-        { pct: 25, text: 'بکاپ‌گیری از فایل‌های فعلی...' },
-        { pct: 45, text: 'بکاپ دیتابیس...' },
-        { pct: 60, text: 'اعمال فایل‌های جدید...' },
-        { pct: 80, text: 'اجرای migration های دیتابیس...' },
-        { pct: 92, text: 'پاک کردن cache...' },
-        { pct: 98, text: 'در حال تکمیل...' },
-    ],
-    rollback: [
-        { pct: 15, text: 'بازگردانی فایل‌ها...' },
-        { pct: 50, text: 'بازگردانی دیتابیس...' },
-        { pct: 80, text: 'پاک کردن cache...' },
+        { pct: 40, text: 'اعمال فایل‌های جدید...' },
+        { pct: 70, text: 'اجرای migration های دیتابیس...' },
+        { pct: 90, text: 'پاک کردن cache...' },
         { pct: 98, text: 'در حال تکمیل...' },
     ],
     upload: [
         { pct: 20, text: 'آپلود فایل...' },
-        { pct: 35, text: 'بکاپ‌گیری از فایل‌های فعلی...' },
-        { pct: 55, text: 'بکاپ دیتابیس...' },
-        { pct: 70, text: 'اعمال فایل‌های جدید...' },
-        { pct: 85, text: 'اجرای migration های دیتابیس...' },
-        { pct: 95, text: 'پاک کردن cache...' },
+        { pct: 50, text: 'اعمال فایل‌های جدید...' },
+        { pct: 75, text: 'اجرای migration های دیتابیس...' },
+        { pct: 92, text: 'پاک کردن cache...' },
+        { pct: 98, text: 'در حال تکمیل...' },
     ],
 };
 
@@ -360,19 +287,11 @@ document.getElementById('modal-confirm-btn').addEventListener('click', function 
 
     var form = document.getElementById(_pendingFormId);
     var action = form ? (form.action || '') : '';
-    var type = 'update';
-    if (action.includes('rollback')) type = 'rollback';
-    else if (action.includes('upload')) type = 'upload';
-    else if (action.includes('backup') && action.includes('delete')) type = 'delete';
+    var type = action.includes('upload') ? 'upload' : 'update';
 
     closeModal();
-
-    if (type !== 'delete') {
-        showProgress(type);
-        setTimeout(function() { if (form) form.submit(); }, 200);
-    } else {
-        if (form) form.submit();
-    }
+    showProgress(type);
+    setTimeout(function() { if (form) form.submit(); }, 200);
 });
 
 document.getElementById('modal-cancel-btn').addEventListener('click', closeModal);
