@@ -298,18 +298,27 @@ class UpdateController extends Controller
 
     private function applyUpdate(string $zipPath, string $newVersion): void
     {
-        // ۱. اعتبارسنجی zip
+        // ۱. اعتبارسنجی zip و خواندن manifest یک بار
         $zip = new ZipArchive();
         $result = $zip->open($zipPath);
         if ($result !== true) {
             throw new \Exception("فایل zip معتبر نیست. کد خطا: {$result}");
         }
+        $manifestJson = $zip->getFromName('manifest.json');
         $zip->close();
+
+        $manifest = $manifestJson ? (json_decode($manifestJson, true) ?? []) : [];
+        $rawFiles = $manifest['files'] ?? [];
+        $manifestFiles = [];
+        foreach ($rawFiles as $f) {
+            $manifestFiles[] = ltrim(str_replace('\\', '/', $f), '/');
+        }
+        Log::info('applyUpdate manifest files (' . count($manifestFiles) . '): ' . implode(', ', array_slice($manifestFiles, 0, 10)));
 
         // ۲. بکاپ کامل قبل از آپدیت
         $currentVersion = $this->currentVersion();
         $backupName     = "backup-v{$currentVersion}-" . date('Ymd-His');
-        $this->createFullBackup($backupName, $zipPath);
+        $this->createFullBackupWithFiles($backupName, $manifestFiles);
 
         // ۳. extract فایل‌ها
         $this->extractUpdate($zipPath);
@@ -458,7 +467,64 @@ class UpdateController extends Controller
     }
 
     // ─────────────────────────────────────────
-    // بکاپ کامل (فایل‌ها + دیتابیس)
+    // بکاپ کامل با لیست فایل‌های مشخص
+    // ─────────────────────────────────────────
+
+    private function createFullBackupWithFiles(string $backupName, array $manifestFiles): void
+    {
+        $backupDir = $this->backupsDir() . '/' . $backupName;
+        mkdir($backupDir, 0755, true);
+
+        $filesToBackup = $manifestFiles;
+
+        // فایل‌های مهم سیستمی
+        $criticalFiles = [
+            'routes/web.php',
+            'routes/api.php',
+            'app/Http/Kernel.php',
+            'app/Providers/AppServiceProvider.php',
+            'version.json',
+        ];
+        foreach ($criticalFiles as $f) {
+            if (!in_array($f, $filesToBackup)) {
+                $filesToBackup[] = $f;
+            }
+        }
+
+        $backedUp = [];
+        foreach ($filesToBackup as $file) {
+            if (empty($file) || str_contains($file, '..')) continue;
+            $src = base_path($file);
+            if (!file_exists($src) || is_dir($src)) {
+                Log::warning("Backup: file not found: {$src}");
+                continue;
+            }
+            $dest    = $backupDir . '/' . $file;
+            $destDir = dirname($dest);
+            if (!is_dir($destDir)) mkdir($destDir, 0755, true);
+            copy($src, $dest);
+            $backedUp[] = $file;
+        }
+
+        Log::info('Backup files saved (' . count($backedUp) . '): ' . implode(', ', $backedUp));
+
+        // بکاپ دیتابیس
+        $this->backupDatabase($backupDir . '/database.sql');
+
+        // metadata
+        file_put_contents($backupDir . '/backup-info.json', json_encode([
+            'version'    => $this->currentVersion(),
+            'created_at' => now()->toDateTimeString(),
+            'name'       => $backupName,
+            'files'      => $filesToBackup,
+        ], JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE));
+
+        // نگه داشتن فقط ۵ بکاپ آخر
+        $this->pruneOldBackups(5);
+    }
+
+    // ─────────────────────────────────────────
+    // بکاپ کامل (فایل‌ها + دیتابیس) — legacy
     // ─────────────────────────────────────────
 
     private function createFullBackup(string $backupName, string $zipPath): void
