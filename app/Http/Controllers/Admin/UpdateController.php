@@ -298,21 +298,8 @@ class UpdateController extends Controller
 
     private function applyUpdate(string $zipPath, string $newVersion): void
     {
-        // ۱. اعتبارسنجی zip و خواندن manifest یک بار
-        $zip = new ZipArchive();
-        $result = $zip->open($zipPath);
-        if ($result !== true) {
-            throw new \Exception("فایل zip معتبر نیست. کد خطا: {$result}");
-        }
-        $manifestJson = $zip->getFromName('manifest.json');
-        $zip->close();
-
-        $manifest = $manifestJson ? (json_decode($manifestJson, true) ?? []) : [];
-        $rawFiles = $manifest['files'] ?? [];
-        $manifestFiles = [];
-        foreach ($rawFiles as $f) {
-            $manifestFiles[] = ltrim(str_replace('\\', '/', $f), '/');
-        }
+        // ۱. خواندن manifest — چند روش مختلف امتحان میکنیم
+        $manifestFiles = $this->readManifestFromZip($zipPath);
         Log::info('applyUpdate manifest files (' . count($manifestFiles) . '): ' . implode(', ', array_slice($manifestFiles, 0, 10)));
 
         // ۲. بکاپ کامل قبل از آپدیت
@@ -340,6 +327,99 @@ class UpdateController extends Controller
         @unlink($zipPath);
 
         Log::info("Update applied: v{$currentVersion} -> v{$newVersion}, backup: {$backupName}");
+    }
+
+    private function readManifestFromZip(string $zipPath): array
+    {
+        $manifestJson = null;
+
+        // روش ۱: ZipArchive
+        if (class_exists('ZipArchive')) {
+            $zip = new ZipArchive();
+            if ($zip->open($zipPath) === true) {
+                // امتحان با نام‌های مختلف
+                foreach (['manifest.json', 'MANIFEST.JSON', './manifest.json'] as $name) {
+                    $content = $zip->getFromName($name);
+                    if ($content !== false && !empty($content)) {
+                        $manifestJson = $content;
+                        break;
+                    }
+                }
+                // اگه پیدا نشد، همه فایل‌ها رو بگرد
+                if (!$manifestJson) {
+                    for ($i = 0; $i < $zip->numFiles; $i++) {
+                        $stat = $zip->statIndex($i);
+                        if ($stat && strtolower(basename($stat['name'])) === 'manifest.json') {
+                            $manifestJson = $zip->getFromIndex($i);
+                            break;
+                        }
+                    }
+                }
+                $zip->close();
+            }
+        }
+
+        // روش ۲: unzip command
+        if (!$manifestJson && function_exists('shell_exec')) {
+            $escaped = escapeshellarg($zipPath);
+            $out = @shell_exec("unzip -p {$escaped} manifest.json 2>/dev/null");
+            if ($out && str_contains($out, '"files"')) {
+                $manifestJson = $out;
+            }
+        }
+
+        // روش ۳: خواندن مستقیم از zip binary
+        if (!$manifestJson) {
+            $manifestJson = $this->extractManifestFromZipBinary($zipPath);
+        }
+
+        if ($manifestJson) {
+            $manifest = json_decode($manifestJson, true);
+            if (is_array($manifest) && isset($manifest['files'])) {
+                $files = [];
+                foreach ($manifest['files'] as $f) {
+                    $files[] = ltrim(str_replace('\\', '/', $f), '/');
+                }
+                return $files;
+            }
+        }
+
+        Log::warning('Could not read manifest from zip: ' . $zipPath);
+        return [];
+    }
+
+    private function extractManifestFromZipBinary(string $zipPath): ?string
+    {
+        try {
+            $content = file_get_contents($zipPath);
+            if (!$content) return null;
+
+            // پیدا کردن manifest.json در binary zip
+            $pos = strpos($content, 'manifest.json');
+            if ($pos === false) return null;
+
+            // پیدا کردن شروع JSON بعد از نام فایل
+            $jsonStart = strpos($content, '{', $pos);
+            if ($jsonStart === false) return null;
+
+            // پیدا کردن پایان JSON
+            $depth = 0;
+            $jsonEnd = $jsonStart;
+            for ($i = $jsonStart; $i < strlen($content); $i++) {
+                if ($content[$i] === '{') $depth++;
+                elseif ($content[$i] === '}') {
+                    $depth--;
+                    if ($depth === 0) { $jsonEnd = $i; break; }
+                }
+            }
+
+            $json = substr($content, $jsonStart, $jsonEnd - $jsonStart + 1);
+            $decoded = json_decode($json, true);
+            if (is_array($decoded) && isset($decoded['files'])) {
+                return $json;
+            }
+        } catch (\Throwable $e) {}
+        return null;
     }
 
     // ─────────────────────────────────────────
