@@ -119,6 +119,14 @@
             </div>
         </div>
 
+        <div class="mx-4 mt-4 bg-amber-50 border border-amber-200 rounded-xl p-3 flex items-start gap-2">
+            <span class="material-symbols-outlined text-amber-500 text-[18px] shrink-0 mt-0.5">info</span>
+            <p class="text-xs text-amber-800">
+                بازگردانی فقط <strong>دیتابیس</strong> و <strong>فایل‌هایی که در همان آپدیت تغییر کرده بودند</strong> را برمی‌گرداند.
+                سایر فایل‌های سایت تغییری نمی‌کنند. برای بازگردانی کامل، از بکاپ دستی هاست استفاده کنید.
+            </p>
+        </div>
+
         @if(count($backups) > 0)
             <div class="divide-y divide-gray-100">
                 @foreach($backups as $backup)

@@ -220,8 +220,8 @@ class UpdateController extends Controller
         }
 
         try {
-            // بازگردانی فایل‌ها
-            $this->restoreFiles($backupDir);
+            // بازگردانی فایل‌ها (فقط فایل‌هایی که در آن آپدیت تغییر کرده بودند)
+            $restoredFiles = $this->restoreFiles($backupDir);
 
             // بازگردانی دیتابیس
             $dbDump = $backupDir . '/database.sql';
@@ -240,9 +240,9 @@ class UpdateController extends Controller
             Artisan::call('cache:clear');
 
             $restoredVersion = $this->currentVersion();
-            Log::info("Rollback to: {$backupName}");
+            Log::info("Rollback to: {$backupName}, files restored: {$restoredFiles}");
 
-            return back()->with('success', "بازگردانی به نسخه {$restoredVersion} با موفقیت انجام شد.");
+            return back()->with('success', "بازگردانی دیتابیس و {$restoredFiles} فایل به نسخه {$restoredVersion} انجام شد.");
 
         } catch (\Exception $e) {
             Log::error('Rollback failed: ' . $e->getMessage());
@@ -567,12 +567,13 @@ class UpdateController extends Controller
     // بازگردانی فایل‌ها از بکاپ
     // ─────────────────────────────────────────
 
-    private function restoreFiles(string $backupDir): void
+    private function restoreFiles(string $backupDir): int
     {
         $iterator = new \RecursiveIteratorIterator(
             new \RecursiveDirectoryIterator($backupDir, \RecursiveDirectoryIterator::SKIP_DOTS)
         );
 
+        $count = 0;
         foreach ($iterator as $file) {
             $relativePath = str_replace($backupDir . DIRECTORY_SEPARATOR, '', $file->getPathname());
             $relativePath = str_replace('\\', '/', $relativePath);
@@ -584,7 +585,9 @@ class UpdateController extends Controller
             $targetDir = dirname($target);
             if (!is_dir($targetDir)) mkdir($targetDir, 0755, true);
             copy($file->getPathname(), $target);
+            $count++;
         }
+        return $count;
     }
 
     // ─────────────────────────────────────────
