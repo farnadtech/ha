@@ -190,10 +190,6 @@
                 <span class="font-mono">{{ app()->version() }}</span>
             </div>
             <div class="flex justify-between py-1.5 border-b border-gray-50">
-                <span class="text-gray-500">دامنه نصب</span>
-                <span class="font-mono text-xs text-gray-700">{{ request()->getHost() }}</span>
-            </div>
-            <div class="flex justify-between py-1.5 border-b border-gray-50">
                 <span class="text-gray-500">سرور آپدیت</span>
                 <span id="update-server-status" class="text-xs font-medium text-gray-400">در حال بررسی...</span>
             </div>
