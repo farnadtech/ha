@@ -150,6 +150,13 @@ class WalletController extends Controller
         $wallet = $user->wallet;
         $minWithdraw = \App\Models\SiteSetting::get('wallet_min_withdraw', 50000);
 
+        // اگه موجودی کمتر از حداقل برداشت بود، اجازه نده
+        if ($wallet->balance < $minWithdraw) {
+            return redirect()
+                ->route('wallet.show')
+                ->with('error', 'موجودی کیف پول شما برای برداشت کافی نیست. حداقل موجودی لازم: ' . number_format($minWithdraw) . ' تومان');
+        }
+
         $request->validate([
             'amount'       => "required|numeric|min:{$minWithdraw}|max:{$wallet->balance}",
             'full_name'    => 'required|string|max:100',
