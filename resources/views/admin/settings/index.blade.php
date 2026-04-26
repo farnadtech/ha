@@ -170,9 +170,16 @@
                                     <span class="text-sm">درصد از قیمت نهایی</span>
                                 </label>
                                 <label class="flex items-center gap-2 cursor-pointer">
-                                    <input type="radio" name="commission_type" value="category" {{ $commissionSettings['type'] === 'category' ? 'checked' : '' }} class="text-primary">
+                                    <input type="radio" name="commission_type" value="category" {{ $commissionSettings['type'] === 'category' ? 'checked' : '' }} class="text-primary" id="commission_category">
                                     <span class="text-sm">بر اساس دسته‌بندی</span>
                                 </label>
+                                <div id="category-commission-hint" style="display:{{ $commissionSettings['type'] === 'category' ? 'flex' : 'none' }}" class="items-start gap-2 bg-blue-50 border border-blue-200 rounded-lg p-3 mt-2">
+                                    <span class="material-symbols-outlined text-blue-500 text-[18px] shrink-0 mt-0.5">info</span>
+                                    <div class="text-xs text-blue-800">
+                                        برای این حالت باید میزان کمیسیون هر دسته‌بندی را جداگانه تعریف کنید.
+                                        <a href="{{ route('admin.category-commissions.index') }}" class="font-bold underline mr-1">→ مدیریت کمیسیون دسته‌بندی‌ها</a>
+                                    </div>
+                                </div>
                             </div>
                         </div>
                         <div class="space-y-3">
@@ -563,6 +570,14 @@
 </div>
 
 <script>
+// نمایش hint کمیسیون دسته‌بندی
+document.querySelectorAll('input[name="commission_type"]').forEach(function(radio) {
+    radio.addEventListener('change', function() {
+        var hint = document.getElementById('category-commission-hint');
+        if (hint) hint.style.display = this.value === 'category' ? 'flex' : 'none';
+    });
+});
+
 function switchTab(tabId) {
     document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
     document.querySelectorAll('.tab-btn').forEach(b => {
