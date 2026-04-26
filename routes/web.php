@@ -218,6 +218,11 @@ Route::middleware('auth')->group(function () {
         Route::post('/sms-gateways', [\App\Http\Controllers\Admin\SmsGatewayController::class, 'save'])->name('admin.sms-gateways.save');
         Route::post('/sms-gateways/test', [\App\Http\Controllers\Admin\SmsGatewayController::class, 'test'])->name('admin.sms-gateways.test');
 
+        // Email Settings
+        Route::get('/email-settings', [\App\Http\Controllers\Admin\EmailSettingsController::class, 'index'])->name('admin.email-settings.index');
+        Route::post('/email-settings', [\App\Http\Controllers\Admin\EmailSettingsController::class, 'save'])->name('admin.email-settings.save');
+        Route::post('/email-settings/test', [\App\Http\Controllers\Admin\EmailSettingsController::class, 'test'])->name('admin.email-settings.test');
+
         // Category Commissions
         Route::get('/category-commissions', [\App\Http\Controllers\Admin\CategoryCommissionController::class, 'index'])->name('admin.category-commissions.index');
         Route::post('/category-commissions', [\App\Http\Controllers\Admin\CategoryCommissionController::class, 'store'])->name('admin.category-commissions.store');

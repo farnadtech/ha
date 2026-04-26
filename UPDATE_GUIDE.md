@@ -5,7 +5,7 @@
 ```
 تغییر بده → commit → build-update.ps1 → آپلود 2 فایل → git tag → push
 ```
-
+git add -A ; git commit -m "hide backup/rollback section temporarily" ; git tag v1.3.32 ; .\build-update.ps1 -Version "1.3.32" -FromTag "v1.3.31" 2>&1 | Select-Object -Last 10
 ---
 
 ## گام به گام کامل
