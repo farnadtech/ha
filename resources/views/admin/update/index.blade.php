@@ -210,6 +210,28 @@
 
 </div>
 
+{{-- Progress Overlay --}}
+<div id="progress-overlay" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,0.6);align-items:center;justify-content:center">
+    <div style="background:#fff;border-radius:20px;padding:32px 40px;width:100%;max-width:400px;margin:16px;text-align:center;box-shadow:0 25px 60px rgba(0,0,0,0.3)">
+        <div id="progress-icon" style="width:56px;height:56px;border-radius:16px;background:#eff6ff;display:flex;align-items:center;justify-content:center;margin:0 auto 16px">
+            <span class="material-symbols-outlined" style="color:#135bec;font-size:28px" id="progress-icon-sym">system_update</span>
+        </div>
+        <h3 id="progress-title" style="font-size:17px;font-weight:700;color:#111827;margin:0 0 6px">در حال پردازش...</h3>
+        <p id="progress-step" style="font-size:13px;color:#6b7280;margin:0 0 20px">لطفاً صبر کنید</p>
+
+        {{-- Progress Bar --}}
+        <div style="background:#f3f4f6;border-radius:99px;height:8px;overflow:hidden;margin-bottom:12px">
+            <div id="progress-bar" style="height:100%;border-radius:99px;background:linear-gradient(90deg,#135bec,#3b82f6);width:0%;transition:width 0.4s ease"></div>
+        </div>
+        <p id="progress-pct" style="font-size:12px;color:#9ca3af;margin:0 0 16px">۰٪</p>
+
+        {{-- Steps --}}
+        <div id="progress-steps" style="text-align:right;space-y:4px"></div>
+
+        <p style="font-size:11px;color:#d1d5db;margin-top:16px">صفحه را نبندید و به چیزی کلیک نکنید</p>
+    </div>
+</div>
+
 {{-- Confirm Modal --}}
 <div id="confirm-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/40 backdrop-blur-sm">
     <div class="bg-white rounded-2xl shadow-xl p-6 w-full max-w-sm mx-4">
@@ -234,7 +256,82 @@
 @push('scripts')
 <script>
 let _pendingFormId = null;
+let _progressInterval = null;
 
+// ─── Progress Overlay ─────────────────────────────────────────────────────
+const progressSteps = {
+    update: [
+        { pct: 10, text: 'دانلود فایل آپدیت...' },
+        { pct: 25, text: 'بکاپ‌گیری از فایل‌های فعلی...' },
+        { pct: 45, text: 'بکاپ دیتابیس...' },
+        { pct: 60, text: 'اعمال فایل‌های جدید...' },
+        { pct: 80, text: 'اجرای migration های دیتابیس...' },
+        { pct: 92, text: 'پاک کردن cache...' },
+        { pct: 98, text: 'در حال تکمیل...' },
+    ],
+    rollback: [
+        { pct: 15, text: 'بازگردانی فایل‌ها...' },
+        { pct: 50, text: 'بازگردانی دیتابیس...' },
+        { pct: 80, text: 'پاک کردن cache...' },
+        { pct: 98, text: 'در حال تکمیل...' },
+    ],
+    upload: [
+        { pct: 20, text: 'آپلود فایل...' },
+        { pct: 35, text: 'بکاپ‌گیری از فایل‌های فعلی...' },
+        { pct: 55, text: 'بکاپ دیتابیس...' },
+        { pct: 70, text: 'اعمال فایل‌های جدید...' },
+        { pct: 85, text: 'اجرای migration های دیتابیس...' },
+        { pct: 95, text: 'پاک کردن cache...' },
+    ],
+};
+
+function showProgress(type) {
+    const overlay = document.getElementById('progress-overlay');
+    const bar     = document.getElementById('progress-bar');
+    const pct     = document.getElementById('progress-pct');
+    const step    = document.getElementById('progress-step');
+    const title   = document.getElementById('progress-title');
+    const icon    = document.getElementById('progress-icon-sym');
+    const stepsEl = document.getElementById('progress-steps');
+
+    const titles = { update: 'در حال آپدیت سیستم', rollback: 'در حال بازگردانی', upload: 'در حال نصب آپدیت' };
+    const icons  = { update: 'system_update', rollback: 'restore', upload: 'upload_file' };
+
+    title.textContent = titles[type] || 'در حال پردازش...';
+    icon.textContent  = icons[type] || 'settings';
+    stepsEl.innerHTML = '';
+
+    overlay.style.display = 'flex';
+
+    const steps = progressSteps[type] || progressSteps.update;
+    let stepIdx = 0;
+
+    function tick() {
+        if (stepIdx >= steps.length) return;
+        const s = steps[stepIdx];
+        bar.style.width = s.pct + '%';
+        pct.textContent = s.pct + '٪';
+        step.textContent = s.text;
+
+        // اضافه کردن به لیست steps
+        const li = document.createElement('div');
+        li.style.cssText = 'display:flex;align-items:center;gap:6px;padding:3px 0;font-size:12px;color:#374151';
+        li.innerHTML = '<span class="material-symbols-outlined" style="font-size:14px;color:#10b981">check_circle</span>' + s.text;
+        stepsEl.appendChild(li);
+
+        stepIdx++;
+    }
+
+    tick();
+    _progressInterval = setInterval(tick, 1800);
+}
+
+function hideProgress() {
+    clearInterval(_progressInterval);
+    document.getElementById('progress-overlay').style.display = 'none';
+}
+
+// ─── Confirm Modal ────────────────────────────────────────────────────────
 function confirmAction(formId, title, desc) {
     _pendingFormId = formId;
     document.getElementById('modal-title').textContent = title;
@@ -253,13 +350,26 @@ function closeModal() {
 
 document.getElementById('modal-confirm-btn').addEventListener('click', function () {
     if (_pendingFormId) {
-        document.getElementById(_pendingFormId).submit();
+        const form = document.getElementById(_pendingFormId);
+        // تشخیص نوع عملیات
+        const action = form.action || '';
+        let type = 'update';
+        if (action.includes('rollback')) type = 'rollback';
+        else if (action.includes('upload')) type = 'upload';
+
+        showProgress(type);
+        form.submit();
     }
     closeModal();
 });
 
 document.getElementById('confirm-modal').addEventListener('click', function (e) {
     if (e.target === this) closeModal();
+});
+
+// فرم آپلود دستی هم progress داره
+document.querySelector('form[action*="upload"]')?.addEventListener('submit', function() {
+    showProgress('upload');
 });
 </script>
 @endpush
