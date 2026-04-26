@@ -177,6 +177,8 @@ class UpdateController extends Controller
             $manifestUrl = $meta['manifest_url'] ?? null;
             $newVersion  = $meta['version'] ?? null;
 
+            Log::info("Update check: version={$newVersion}, manifest_url=" . ($manifestUrl ?? 'none'));
+
             if (!$downloadUrl || !$newVersion) {
                 return back()->with('error', 'اطلاعات آپدیت ناقص است.');
             }
