@@ -247,7 +247,7 @@
         </div>
         <p id="modal-desc" class="text-sm text-gray-500 mb-5"></p>
         <div class="flex gap-3">
-            <button onclick="closeModal()" class="flex-1 py-2.5 border border-gray-200 text-gray-600 rounded-xl text-sm font-medium hover:bg-gray-50 transition-colors">
+            <button id="modal-cancel-btn" class="flex-1 py-2.5 border border-gray-200 text-gray-600 rounded-xl text-sm font-medium hover:bg-gray-50 transition-colors">
                 انصراف
             </button>
             <button id="modal-confirm-btn" class="flex-1 py-2.5 bg-primary text-white rounded-xl text-sm font-bold hover:bg-blue-600 transition-colors">
@@ -259,11 +259,19 @@
 
 @push('scripts')
 <script>
-let _pendingFormId = null;
-let _progressInterval = null;
+// این صفحه modal و progress خودش رو داره — global confirm رو override میکنیم
+</script>
+@endpush
+
+<script>
+// inline script — بعد از DOM لود میشه
+document.addEventListener('DOMContentLoaded', function() {
+
+var _pendingFormId = null;
+var _progressInterval = null;
 
 // ─── Progress Overlay ─────────────────────────────────────────────────────
-const progressSteps = {
+var progressSteps = {
     update: [
         { pct: 10, text: 'دانلود فایل آپدیت...' },
         { pct: 25, text: 'بکاپ‌گیری از فایل‌های فعلی...' },
@@ -290,39 +298,39 @@ const progressSteps = {
 };
 
 function showProgress(type) {
-    const overlay = document.getElementById('progress-overlay');
-    const bar     = document.getElementById('progress-bar');
-    const pct     = document.getElementById('progress-pct');
-    const step    = document.getElementById('progress-step');
-    const title   = document.getElementById('progress-title');
-    const icon    = document.getElementById('progress-icon-sym');
-    const stepsEl = document.getElementById('progress-steps');
+    var overlay = document.getElementById('progress-overlay');
+    var bar     = document.getElementById('progress-bar');
+    var pct     = document.getElementById('progress-pct');
+    var step    = document.getElementById('progress-step');
+    var title   = document.getElementById('progress-title');
+    var icon    = document.getElementById('progress-icon-sym');
+    var stepsEl = document.getElementById('progress-steps');
 
-    const titles = { update: 'در حال آپدیت سیستم', rollback: 'در حال بازگردانی', upload: 'در حال نصب آپدیت' };
-    const icons  = { update: 'system_update', rollback: 'restore', upload: 'upload_file' };
+    var titles = { update: 'در حال آپدیت سیستم', rollback: 'در حال بازگردانی', upload: 'در حال نصب آپدیت' };
+    var icons  = { update: 'system_update', rollback: 'restore', upload: 'upload_file' };
 
     title.textContent = titles[type] || 'در حال پردازش...';
     icon.textContent  = icons[type] || 'settings';
     stepsEl.innerHTML = '';
+    bar.style.width   = '5%';
+    pct.textContent   = '۵٪';
 
     overlay.style.display = 'flex';
 
-    const steps = progressSteps[type] || progressSteps.update;
-    let stepIdx = 0;
+    var steps = progressSteps[type] || progressSteps.update;
+    var stepIdx = 0;
 
     function tick() {
         if (stepIdx >= steps.length) return;
-        const s = steps[stepIdx];
+        var s = steps[stepIdx];
         bar.style.width = s.pct + '%';
         pct.textContent = s.pct + '٪';
         step.textContent = s.text;
 
-        // اضافه کردن به لیست steps
-        const li = document.createElement('div');
+        var li = document.createElement('div');
         li.style.cssText = 'display:flex;align-items:center;gap:6px;padding:3px 0;font-size:12px;color:#374151';
         li.innerHTML = '<span class="material-symbols-outlined" style="font-size:14px;color:#10b981">check_circle</span>' + s.text;
         stepsEl.appendChild(li);
-
         stepIdx++;
     }
 
@@ -330,23 +338,18 @@ function showProgress(type) {
     _progressInterval = setInterval(tick, 1800);
 }
 
-function hideProgress() {
-    clearInterval(_progressInterval);
-    document.getElementById('progress-overlay').style.display = 'none';
-}
-
 // ─── Confirm Modal ────────────────────────────────────────────────────────
-function confirmAction(formId, title, desc) {
+window.confirmAction = function(formId, title, desc) {
     _pendingFormId = formId;
     document.getElementById('modal-title').textContent = title;
     document.getElementById('modal-desc').textContent  = desc;
-    const modal = document.getElementById('confirm-modal');
+    var modal = document.getElementById('confirm-modal');
     modal.classList.remove('hidden');
     modal.classList.add('flex');
-}
+};
 
 function closeModal() {
-    const modal = document.getElementById('confirm-modal');
+    var modal = document.getElementById('confirm-modal');
     modal.classList.add('hidden');
     modal.classList.remove('flex');
     _pendingFormId = null;
@@ -355,51 +358,55 @@ function closeModal() {
 document.getElementById('modal-confirm-btn').addEventListener('click', function () {
     if (!_pendingFormId) return;
 
-    const form = document.getElementById(_pendingFormId);
-    const action = form ? (form.action || '') : '';
-    let type = 'update';
+    var form = document.getElementById(_pendingFormId);
+    var action = form ? (form.action || '') : '';
+    var type = 'update';
     if (action.includes('rollback')) type = 'rollback';
     else if (action.includes('upload')) type = 'upload';
+    else if (action.includes('backup') && action.includes('delete')) type = 'delete';
 
-    // اول modal رو ببند
     closeModal();
 
-    // بعد progress رو نشون بده
-    showProgress(type);
-
-    // کمی صبر کن تا overlay render بشه، بعد submit کن
-    setTimeout(function() {
+    if (type !== 'delete') {
+        showProgress(type);
+        setTimeout(function() { if (form) form.submit(); }, 200);
+    } else {
         if (form) form.submit();
-    }, 150);
+    }
 });
+
+document.getElementById('modal-cancel-btn').addEventListener('click', closeModal);
 
 document.getElementById('confirm-modal').addEventListener('click', function (e) {
     if (e.target === this) closeModal();
 });
 
-// فرم آپلود دستی هم progress داره
-document.querySelector('form[action*="upload"]')?.addEventListener('submit', function() {
-    showProgress('upload');
-});
+// فرم آپلود دستی
+var uploadForm = document.querySelector('form[action*="upload"]');
+if (uploadForm) {
+    uploadForm.addEventListener('submit', function() {
+        showProgress('upload');
+    });
+}
 
 // ─── بررسی وضعیت سرور آپدیت ──────────────────────────────────────────────
-(function checkServerStatus() {
-    const el = document.getElementById('update-server-status');
-    if (!el) return;
+var statusEl = document.getElementById('update-server-status');
+if (statusEl) {
     fetch('{{ route("admin.update.server-status") }}')
-        .then(r => r.json())
-        .then(data => {
+        .then(function(r) { return r.json(); })
+        .then(function(data) {
             if (data.online) {
-                el.innerHTML = '<span style="display:inline-flex;align-items:center;gap:4px;color:#16a34a"><span style="width:8px;height:8px;border-radius:50%;background:#16a34a;display:inline-block"></span>در دسترس</span>';
+                statusEl.innerHTML = '<span style="display:inline-flex;align-items:center;gap:4px;color:#16a34a"><span style="width:8px;height:8px;border-radius:50%;background:#16a34a;display:inline-block"></span>در دسترس</span>';
             } else {
-                el.innerHTML = '<span style="display:inline-flex;align-items:center;gap:4px;color:#dc2626"><span style="width:8px;height:8px;border-radius:50%;background:#dc2626;display:inline-block"></span>در دسترس نیست</span>';
+                statusEl.innerHTML = '<span style="display:inline-flex;align-items:center;gap:4px;color:#dc2626"><span style="width:8px;height:8px;border-radius:50%;background:#dc2626;display:inline-block"></span>در دسترس نیست</span>';
             }
         })
-        .catch(() => {
-            el.innerHTML = '<span style="color:#9ca3af">نامشخص</span>';
+        .catch(function() {
+            statusEl.innerHTML = '<span style="color:#9ca3af">نامشخص</span>';
         });
-})();
+}
+
+}); // end DOMContentLoaded
 </script>
-@endpush
 
 @endsection

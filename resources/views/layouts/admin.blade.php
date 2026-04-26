@@ -1026,9 +1026,11 @@
         };
 
         // تبدیل همه onsubmit/onclick confirm به async
+        // فرم‌هایی که data-no-global-confirm دارن skip میشن (مثل صفحه آپدیت)
         window.addEventListener('DOMContentLoaded', function() {
             // فرم‌هایی که onsubmit دارن
             document.querySelectorAll('form[onsubmit*="confirm"]').forEach(function(form) {
+                if (form.hasAttribute('data-no-global-confirm')) return;
                 var orig = form.getAttribute('onsubmit');
                 var match = orig.match(/confirm\(['"]([^'"]+)['"]\)/);
                 var msg = match ? match[1] : 'آیا مطمئن هستید؟';
@@ -1042,10 +1044,10 @@
 
             // دکمه‌هایی که onclick دارن
             document.querySelectorAll('[onclick*="confirm"]').forEach(function(el) {
+                if (el.hasAttribute('data-no-global-confirm') || el.closest('[data-no-global-confirm]')) return;
                 var orig = el.getAttribute('onclick');
                 var match = orig.match(/confirm\(['"]([^'"]+)['"]\)/);
                 var msg = match ? match[1] : 'آیا مطمئن هستید؟';
-                // اگه داخل فرم هست
                 var form = el.closest('form');
                 if (form) {
                     el.removeAttribute('onclick');
