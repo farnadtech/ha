@@ -10,8 +10,7 @@ class MelipayamakSetting extends Model
 
     protected $fillable = ['username', 'password', 'api_key', 'from_number', 'body_id', 'is_active'];
 
-    protected $hidden = ['password', 'api_key'];
-
+    // حذف hidden — باعث مشکل در save شدن روی بعضی سرورها میشه
     protected $casts = ['is_active' => 'boolean'];
 
     public static function get(): ?self

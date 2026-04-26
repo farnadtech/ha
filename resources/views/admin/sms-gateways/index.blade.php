@@ -77,22 +77,24 @@
             {{-- Body ID پترن --}}
             <div class="bg-green-50 border border-green-200 rounded-lg p-4">
                 <label class="block text-sm font-bold text-green-800 mb-2">
-                    شناسه پترن (Body ID)
-                    <span class="font-normal text-green-600 mr-1">— برای ارسال از خط خدماتی اشتراکی</span>
+                    شناسه پترن (Body ID) <span class="text-red-500">*</span>
+                    <span class="font-normal text-green-600 mr-1">— کد OTP ورود به سایت از این پترن ارسال می‌شود</span>
                 </label>
                 <input type="text" name="body_id"
                        value="{{ $settings?->body_id ?? '' }}"
                        placeholder="مثال: 123456"
+                       required
                        class="w-full px-4 py-2 border border-green-300 rounded-lg focus:ring-2 focus:ring-green-500 text-sm bg-white" dir="ltr"/>
+                @error('body_id')<p class="text-xs text-red-600 mt-1">{{ $message }}</p>@enderror
                 <div class="mt-2 text-xs text-green-700 space-y-1">
-                    <p>برای استفاده از پترن:</p>
+                    <p class="font-medium">نحوه ساخت پترن در ملی پیامک:</p>
                     <ol class="list-decimal list-inside space-y-0.5 mr-2">
                         <li>وارد پنل ملی پیامک شوید</li>
                         <li>از منو: <strong>ارسال پیامک → پیامک پترن</strong></li>
-                        <li>یک پترن جدید بسازید با متن مثلاً: <code class="bg-green-100 px-1 rounded">کد تایید شما: #code#</code></li>
+                        <li>پترن جدید بسازید با متن: <code class="bg-green-100 px-1 rounded font-mono">کد تایید شما: #code#</code></li>
                         <li>شناسه عددی پترن (Body ID) را کپی کرده اینجا وارد کنید</li>
                     </ol>
-                    <p class="text-green-600 mt-1">اگر خالی باشد، از متد SendOtp2 استفاده می‌شود.</p>
+                    <p class="text-green-600 mt-1">این شناسه برای ارسال کد ورود (OTP) به کاربران استفاده می‌شود.</p>
                 </div>
             </div>
 
@@ -145,9 +147,9 @@
                    class="flex-1 px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 text-sm" dir="ltr"
                    {{ !$settings?->isConfigured() ? 'disabled' : '' }}/>
             <button type="submit"
-                    class="{{ $settings?->isConfigured() ? 'bg-gray-700 hover:bg-gray-800' : 'bg-gray-300 cursor-not-allowed' }} text-white font-bold px-5 py-2 rounded-lg transition-colors text-sm whitespace-nowrap flex items-center gap-2"
+                    style="{{ $settings?->isConfigured() ? 'background:#374151' : 'background:#d1d5db;cursor:not-allowed' }};color:#fff;font-weight:700;padding:8px 20px;border-radius:8px;border:none;font-size:14px;display:flex;align-items:center;gap:6px;white-space:nowrap;font-family:inherit"
                     {{ !$settings?->isConfigured() ? 'disabled' : '' }}>
-                <span class="material-symbols-outlined text-[18px]">send</span>
+                <span class="material-symbols-outlined" style="font-size:18px">send</span>
                 ارسال تست
             </button>
         </form>

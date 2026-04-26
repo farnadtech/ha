@@ -19,21 +19,40 @@ class SmsGatewayController extends Controller
     {
         $request->validate([
             'username' => 'required|string|max:100',
+            'body_id'  => 'required|string|max:50',
         ], [
             'username.required' => 'نام کاربری الزامی است.',
+            'body_id.required'  => 'شناسه پترن (Body ID) برای ارسال کد OTP الزامی است.',
         ]);
 
-        MelipayamakSetting::updateOrCreate(
-            ['id' => 1],
-            [
-                'username'    => $request->username,
-                'password'    => $request->filled('password') ? $request->password : (MelipayamakSetting::get()?->password ?? ''),
-                'api_key'     => $request->filled('api_key') ? $request->api_key : (MelipayamakSetting::get()?->api_key ?? ''),
-                'from_number' => $request->from_number ?? '',
-                'body_id'     => $request->body_id ?? '',
-                'is_active'   => true,
-            ]
-        );
+        $existing = MelipayamakSetting::first();
+
+        $data = [
+            'username'    => $request->username,
+            'from_number' => $request->from_number ?? '',
+            'body_id'     => $request->body_id,
+            'is_active'   => true,
+        ];
+
+        // رمز عبور — فقط اگه وارد شده آپدیت کن
+        if ($request->filled('password')) {
+            $data['password'] = $request->password;
+        } elseif (!$existing) {
+            $data['password'] = '';
+        }
+
+        // api_key — فقط اگه وارد شده آپدیت کن
+        if ($request->filled('api_key')) {
+            $data['api_key'] = $request->api_key;
+        } elseif (!$existing) {
+            $data['api_key'] = '';
+        }
+
+        if ($existing) {
+            $existing->fill($data)->save();
+        } else {
+            MelipayamakSetting::create($data);
+        }
 
         app()->forgetInstance(SmsService::class);
 
