@@ -382,6 +382,9 @@ Route::middleware('auth')->group(function () {
 
         // Cron Job Setup Guide
         Route::get('/cron-setup', [\App\Http\Controllers\Admin\UpdateController::class, 'cronSetup'])->name('admin.cron-setup');
+
+        // Update server status check
+        Route::get('/update/server-status', [\App\Http\Controllers\Admin\UpdateController::class, 'serverStatus'])->name('admin.update.server-status');
     });
 });
 

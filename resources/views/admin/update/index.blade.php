@@ -191,7 +191,7 @@
             </div>
             <div class="flex justify-between py-1.5 border-b border-gray-50">
                 <span class="text-gray-500">سرور آپدیت</span>
-                <span class="font-mono text-xs text-gray-400">iranbooklet.ir/harajino</span>
+                <span id="update-server-status" class="text-xs font-medium text-gray-400">در حال بررسی...</span>
             </div>
         </div>
     </div>
@@ -371,6 +371,24 @@ document.getElementById('confirm-modal').addEventListener('click', function (e) 
 document.querySelector('form[action*="upload"]')?.addEventListener('submit', function() {
     showProgress('upload');
 });
+
+// ─── بررسی وضعیت سرور آپدیت ──────────────────────────────────────────────
+(function checkServerStatus() {
+    const el = document.getElementById('update-server-status');
+    if (!el) return;
+    fetch('{{ route("admin.update.server-status") }}')
+        .then(r => r.json())
+        .then(data => {
+            if (data.online) {
+                el.innerHTML = '<span style="display:inline-flex;align-items:center;gap:4px;color:#16a34a"><span style="width:8px;height:8px;border-radius:50%;background:#16a34a;display:inline-block"></span>در دسترس</span>';
+            } else {
+                el.innerHTML = '<span style="display:inline-flex;align-items:center;gap:4px;color:#dc2626"><span style="width:8px;height:8px;border-radius:50%;background:#dc2626;display:inline-block"></span>در دسترس نیست</span>';
+            }
+        })
+        .catch(() => {
+            el.innerHTML = '<span style="color:#9ca3af">نامشخص</span>';
+        });
+})();
 </script>
 @endpush
 

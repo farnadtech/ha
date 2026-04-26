@@ -24,6 +24,13 @@ class UpdateController extends Controller
         return json_decode(file_get_contents($path), true)['version'] ?? '1.0.0';
     }
 
+    public function serverStatus(): \Illuminate\Http\JsonResponse
+    {
+        $result = $this->fetchUrl(self::UPDATE_SERVER . '/version.json', 5);
+        $online = $result !== null;
+        return response()->json(['online' => $online]);
+    }
+
     public function cronSetup()
     {
         // مسیر PHP برای لینوکس هاست — نه PHP_BINARY که مال محیط فعلیه
