@@ -262,8 +262,9 @@ class UpdateController extends Controller
         // ۳. extract فایل‌ها
         $this->extractUpdate($zipPath);
 
-        // ۴. اجرای migration
-        Artisan::call('migrate', ['--force' => true]);
+        // ۴. اطمینان از وجود جدول migrations و اجرای migration های جدید
+        $this->ensureMigrationsTable();
+        $this->runPendingMigrations();
 
         // ۵. پاک کردن cache
         Artisan::call('config:clear');
@@ -280,6 +281,74 @@ class UpdateController extends Controller
         @unlink($zipPath);
 
         Log::info("Update applied: v{$currentVersion} -> v{$newVersion}, backup: {$backupName}");
+    }
+
+    // ─────────────────────────────────────────
+    // اطمینان از وجود جدول migrations
+    // ─────────────────────────────────────────
+
+    private function ensureMigrationsTable(): void
+    {
+        try {
+            DB::select("SELECT 1 FROM migrations LIMIT 1");
+        } catch (\Exception $e) {
+            // جدول وجود نداره — بسازش
+            DB::statement("CREATE TABLE IF NOT EXISTS `migrations` (
+                `id` int UNSIGNED NOT NULL AUTO_INCREMENT,
+                `migration` varchar(255) NOT NULL,
+                `batch` int NOT NULL,
+                PRIMARY KEY (`id`)
+            ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
+            Log::info('migrations table created during update');
+        }
+    }
+
+    // ─────────────────────────────────────────
+    // اجرای فقط migration های جدید (نه همه)
+    // ─────────────────────────────────────────
+
+    private function runPendingMigrations(): void
+    {
+        // migration هایی که قبلاً اجرا شدن
+        $ran = DB::table('migrations')->pluck('migration')->toArray();
+
+        $migrationPath = database_path('migrations');
+        $files = glob($migrationPath . '/*.php');
+        sort($files);
+
+        $batch = (DB::table('migrations')->max('batch') ?? 0) + 1;
+        $ran_count = 0;
+
+        foreach ($files as $file) {
+            $name = pathinfo($file, PATHINFO_FILENAME);
+            if (in_array($name, $ran)) continue;
+
+            try {
+                $migration = require $file;
+                $migration->up();
+                DB::table('migrations')->insert([
+                    'migration' => $name,
+                    'batch'     => $batch,
+                ]);
+                $ran_count++;
+                Log::info("Migration ran: {$name}");
+            } catch (\Exception $e) {
+                // اگه خطا "already exists" بود، فقط ثبت کن و ادامه بده
+                $msg = $e->getMessage();
+                if (str_contains($msg, 'already exists') || str_contains($msg, '1050') || str_contains($msg, '1060')) {
+                    DB::table('migrations')->insert([
+                        'migration' => $name,
+                        'batch'     => $batch,
+                    ]);
+                    Log::warning("Migration skipped (already exists): {$name}");
+                } else {
+                    Log::error("Migration failed: {$name} — {$msg}");
+                    throw $e;
+                }
+            }
+        }
+
+        Log::info("Migrations complete: {$ran_count} new migrations ran");
     }
 
     // ─────────────────────────────────────────

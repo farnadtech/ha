@@ -65,9 +65,10 @@
                 <p class="text-xs text-yellow-800">قبل از آپدیت یک بکاپ کامل از فایل‌ها و دیتابیس گرفته می‌شود. در صورت بروز مشکل می‌توانید rollback کنید.</p>
             </div>
             <form method="POST" action="{{ route('admin.update.run') }}"
-                  onsubmit="return confirm('آیا از نصب آپدیت مطمئن هستید؟')">
+                  id="form-update-run">
                 @csrf
-                <button type="submit" class="w-full py-3 bg-primary text-white font-bold rounded-xl hover:bg-blue-600 transition-colors flex items-center justify-center gap-2">
+                <button type="button" onclick="confirmAction('form-update-run', 'نصب آپدیت {{ $latest }}؟', 'قبل از آپدیت یک بکاپ کامل گرفته می‌شود.')"
+                        class="w-full py-3 bg-primary text-white font-bold rounded-xl hover:bg-blue-600 transition-colors flex items-center justify-center gap-2">
                     <span class="material-symbols-outlined">download</span>
                     نصب آپدیت {{ $latest }}
                 </button>
@@ -131,19 +132,23 @@
                         </div>
                         <div class="flex gap-2 shrink-0">
                             <form method="POST" action="{{ route('admin.update.rollback') }}"
-                                  onsubmit="return confirm('بازگردانی به این نسخه؟ دیتابیس و فایل‌ها برگردانده می‌شوند.')">
+                                  id="form-rollback-{{ $loop->index }}">
                                 @csrf
                                 <input type="hidden" name="backup" value="{{ $backup['name'] }}">
-                                <button type="submit" class="px-3 py-1.5 text-xs font-medium bg-orange-100 text-orange-700 rounded-lg hover:bg-orange-200 transition-colors flex items-center gap-1">
+                                <button type="button"
+                                        onclick="confirmAction('form-rollback-{{ $loop->index }}', 'بازگردانی به نسخه {{ $backup['version'] }}؟', 'دیتابیس و فایل‌ها به این نسخه برگردانده می‌شوند.')"
+                                        class="px-3 py-1.5 text-xs font-medium bg-orange-100 text-orange-700 rounded-lg hover:bg-orange-200 transition-colors flex items-center gap-1">
                                     <span class="material-symbols-outlined text-[14px]">restore</span>
                                     بازگردانی
                                 </button>
                             </form>
                             <form method="POST" action="{{ route('admin.update.backup.delete') }}"
-                                  onsubmit="return confirm('حذف این بکاپ؟')">
+                                  id="form-delete-{{ $loop->index }}">
                                 @csrf
                                 <input type="hidden" name="backup" value="{{ $backup['name'] }}">
-                                <button type="submit" class="p-1.5 text-gray-400 hover:text-red-500 hover:bg-red-50 rounded-lg transition-colors">
+                                <button type="button"
+                                        onclick="confirmAction('form-delete-{{ $loop->index }}', 'حذف این بکاپ؟', 'این عملیات قابل بازگشت نیست.')"
+                                        class="p-1.5 text-gray-400 hover:text-red-500 hover:bg-red-50 rounded-lg transition-colors">
                                     <span class="material-symbols-outlined text-[18px]">delete</span>
                                 </button>
                             </form>
@@ -196,4 +201,59 @@
     </a>
 
 </div>
+
+{{-- Confirm Modal --}}
+<div id="confirm-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/40 backdrop-blur-sm">
+    <div class="bg-white rounded-2xl shadow-xl p-6 w-full max-w-sm mx-4">
+        <div class="flex items-center gap-3 mb-3">
+            <div class="w-10 h-10 rounded-xl bg-orange-100 text-orange-600 flex items-center justify-center">
+                <span class="material-symbols-outlined">warning</span>
+            </div>
+            <h3 id="modal-title" class="font-bold text-gray-900 text-base"></h3>
+        </div>
+        <p id="modal-desc" class="text-sm text-gray-500 mb-5"></p>
+        <div class="flex gap-3">
+            <button onclick="closeModal()" class="flex-1 py-2.5 border border-gray-200 text-gray-600 rounded-xl text-sm font-medium hover:bg-gray-50 transition-colors">
+                انصراف
+            </button>
+            <button id="modal-confirm-btn" class="flex-1 py-2.5 bg-primary text-white rounded-xl text-sm font-bold hover:bg-blue-600 transition-colors">
+                تأیید
+            </button>
+        </div>
+    </div>
+</div>
+
+@push('scripts')
+<script>
+let _pendingFormId = null;
+
+function confirmAction(formId, title, desc) {
+    _pendingFormId = formId;
+    document.getElementById('modal-title').textContent = title;
+    document.getElementById('modal-desc').textContent  = desc;
+    const modal = document.getElementById('confirm-modal');
+    modal.classList.remove('hidden');
+    modal.classList.add('flex');
+}
+
+function closeModal() {
+    const modal = document.getElementById('confirm-modal');
+    modal.classList.add('hidden');
+    modal.classList.remove('flex');
+    _pendingFormId = null;
+}
+
+document.getElementById('modal-confirm-btn').addEventListener('click', function () {
+    if (_pendingFormId) {
+        document.getElementById(_pendingFormId).submit();
+    }
+    closeModal();
+});
+
+document.getElementById('confirm-modal').addEventListener('click', function (e) {
+    if (e.target === this) closeModal();
+});
+</script>
+@endpush
+
 @endsection
