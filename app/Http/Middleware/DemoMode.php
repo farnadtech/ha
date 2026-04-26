@@ -16,6 +16,11 @@ class DemoMode
         $user = $request->user();
 
         if ($user && $user->is_demo && !$request->isMethod('GET') && !$request->isMethod('HEAD')) {
+            // logout همیشه مجاز است
+            if ($request->is('logout') || $request->routeIs('logout')) {
+                return $next($request);
+            }
+
             if ($request->expectsJson() || $request->ajax()) {
                 return response()->json([
                     'message' => 'در حساب دمو امکان تغییر وجود ندارد.',

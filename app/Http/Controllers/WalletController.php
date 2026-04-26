@@ -19,7 +19,12 @@ class WalletController extends Controller
     public function show(Request $request)
     {
         $user = auth()->user();
-        $wallet = $user->wallet;
+
+        // اگه wallet نداشت، بساز
+        $wallet = $user->wallet ?? \App\Models\Wallet::firstOrCreate(
+            ['user_id' => $user->id],
+            ['balance' => 0, 'frozen' => 0]
+        );
         
         // فقط تراکنش‌های موفق نمایش داده شوند
         $query = $wallet->transactions()->where('status', 'completed');
