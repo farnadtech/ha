@@ -501,6 +501,9 @@ class UpdateController extends Controller
             'name'       => $backupName,
             'files'      => $filesToBackup,
         ], JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE));
+
+        // نگه داشتن فقط ۵ بکاپ آخر
+        $this->pruneOldBackups(5);
     }
 
     // ─────────────────────────────────────────
@@ -648,6 +651,20 @@ class UpdateController extends Controller
     // ─────────────────────────────────────────
     // لیست بکاپ‌ها
     // ─────────────────────────────────────────
+
+    private function pruneOldBackups(int $keep = 5): void
+    {
+        $backups = $this->listBackups();
+        // listBackups جدیدترین اول برمیگردونه
+        $toDelete = array_slice($backups, $keep);
+        foreach ($toDelete as $backup) {
+            $dir = $this->backupsDir() . '/' . $backup['name'];
+            if (is_dir($dir)) {
+                $this->deleteDir($dir);
+                Log::info("Old backup pruned: {$backup['name']}");
+            }
+        }
+    }
 
     private function listBackups(): array
     {
