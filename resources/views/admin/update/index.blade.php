@@ -100,7 +100,7 @@
             <div class="flex gap-3">
                 <input type="file" name="zip_file" accept=".zip" required
                        class="flex-1 text-sm border border-gray-300 rounded-lg px-3 py-2 file:ml-3 file:py-1 file:px-3 file:rounded file:border-0 file:bg-primary/10 file:text-primary file:text-sm cursor-pointer">
-                <button type="submit" class="px-6 py-2 bg-gray-800 text-white text-sm font-medium rounded-lg hover:bg-gray-900 transition-colors whitespace-nowrap">
+                <button type="submit" style="background:#1f2937;color:#fff;font-weight:600;padding:8px 24px;border-radius:8px;border:none;font-size:14px;cursor:pointer;white-space:nowrap;font-family:inherit">
                     نصب
                 </button>
             </div>

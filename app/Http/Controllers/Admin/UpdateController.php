@@ -213,16 +213,55 @@ class UpdateController extends Controller
             $zipPath = $this->updatesDir() . '/manual-update.zip';
             $request->file('zip_file')->move($this->updatesDir(), 'manual-update.zip');
 
-            // خواندن نسخه از manifest
-            $zip = new ZipArchive();
-            if ($zip->open($zipPath) !== true) throw new \Exception('فایل zip معتبر نیست.');
-            $manifestJson = $zip->getFromName('manifest.json');
-            $zip->close();
+            // خواندن نسخه از manifest با روش‌های مختلف
+            $manifestFiles = $this->readManifestFromZip($zipPath);
+            $manifest = null;
 
-            if (!$manifestJson) throw new \Exception('manifest.json در zip یافت نشد.');
-            $manifest   = json_decode($manifestJson, true);
+            // روش ۱: ZipArchive
+            if (class_exists('ZipArchive')) {
+                $zip = new ZipArchive();
+                if ($zip->open($zipPath) === true) {
+                    foreach (['manifest.json', 'MANIFEST.JSON', './manifest.json'] as $name) {
+                        $content = $zip->getFromName($name);
+                        if ($content !== false && !empty($content)) {
+                            $manifest = json_decode($content, true);
+                            break;
+                        }
+                    }
+                    if (!$manifest) {
+                        for ($i = 0; $i < $zip->numFiles; $i++) {
+                            $stat = $zip->statIndex($i);
+                            if ($stat && strtolower(basename($stat['name'])) === 'manifest.json') {
+                                $manifest = json_decode($zip->getFromIndex($i), true);
+                                break;
+                            }
+                        }
+                    }
+                    $zip->close();
+                }
+            }
+
+            // روش ۲: unzip
+            if (!$manifest && function_exists('shell_exec')) {
+                $escaped = escapeshellarg($zipPath);
+                $out = @shell_exec("unzip -p {$escaped} manifest.json 2>/dev/null");
+                if ($out && str_contains($out, '"version"')) {
+                    $manifest = json_decode($out, true);
+                }
+            }
+
+            // روش ۳: از نام فایل آپلود شده
             $newVersion = $manifest['version'] ?? null;
-            if (!$newVersion) throw new \Exception('نسخه در manifest مشخص نشده.');
+            if (!$newVersion) {
+                $originalName = $request->file('zip_file') ? $request->file('zip_file')->getClientOriginalName() : '';
+                if (preg_match('/(\d+\.\d+\.\d+)/', $originalName, $m)) {
+                    $newVersion = $m[1];
+                }
+            }
+
+            if (!$newVersion) {
+                throw new \Exception('نسخه در manifest مشخص نشده. لطفاً فایل zip معتبر آپلود کنید.');
+            }
 
             $this->applyUpdate($zipPath, $newVersion);
 
