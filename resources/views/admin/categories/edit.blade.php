@@ -73,13 +73,25 @@
                 <!-- آیکون -->
                 <div>
                     <label class="block text-sm font-bold text-gray-700 mb-2">آیکون (Material Icons)</label>
-                    <input type="text" 
-                           name="icon" 
-                           class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary @error('icon') border-red-500 @enderror" 
-                           value="{{ old('icon', $category->icon) }}">
-                    <p class="text-xs text-gray-500 mt-1">
-                        <a href="https://fonts.google.com/icons" target="_blank" class="text-primary hover:underline">جستجوی آیکون</a>
-                    </p>
+                    <div class="flex gap-2 items-center mb-2">
+                        <input type="text" 
+                               name="icon" 
+                               id="iconInput"
+                               class="flex-1 px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary @error('icon') border-red-500 @enderror" 
+                               value="{{ old('icon', $category->icon) }}"
+                               oninput="updateIconPreview(this.value)">
+                        <div class="w-10 h-10 bg-gray-100 rounded-lg flex items-center justify-center border border-gray-200">
+                            <span class="material-symbols-outlined text-gray-600" id="iconPreviewCat">{{ old('icon', $category->icon) ?: 'category' }}</span>
+                        </div>
+                    </div>
+                    <div class="flex flex-wrap gap-1.5 p-3 bg-gray-50 rounded-lg border border-gray-200 max-h-32 overflow-y-auto">
+                        @foreach(['category','devices','directions_car','home','checkroom','menu_book','sports_soccer','gavel','sell','storefront','shopping_bag','favorite','star','local_offer','inventory_2','diamond','watch','camera_alt','headphones','laptop','phone_android','tv','kitchen','chair','bed','local_florist','pets','toys','sports','fitness_center','restaurant','coffee','cake','local_pizza','wine_bar','spa','brush','palette','music_note','movie','book','school','work','business','account_balance','local_hospital','local_pharmacy','directions_bike','flight','hotel','beach_access','park','forest','agriculture','construction','engineering','science','biotech','recycling'] as $ico)
+                        <button type="button" onclick="selectIcon('{{ $ico }}')" title="{{ $ico }}"
+                                class="w-8 h-8 flex items-center justify-center rounded hover:bg-primary/10 hover:text-primary transition-colors text-gray-600 icon-btn {{ old('icon', $category->icon) === $ico ? 'bg-primary/20 text-primary' : '' }}">
+                            <span class="material-symbols-outlined text-[18px]">{{ $ico }}</span>
+                        </button>
+                        @endforeach
+                    </div>
                     @error('icon')
                         <p class="text-red-500 text-xs mt-1">{{ $message }}</p>
                     @enderror
@@ -122,3 +134,17 @@
     </div>
 </div>
 @endsection
+
+@push('scripts')
+<script>
+function selectIcon(icon) {
+    document.getElementById('iconInput').value = icon;
+    document.getElementById('iconPreviewCat').textContent = icon;
+    document.querySelectorAll('.icon-btn').forEach(b => b.classList.remove('bg-primary/20','text-primary'));
+    event.currentTarget.classList.add('bg-primary/20','text-primary');
+}
+function updateIconPreview(val) {
+    document.getElementById('iconPreviewCat').textContent = val || 'category';
+}
+</script>
+@endpush

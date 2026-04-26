@@ -12,6 +12,10 @@
             <span class="material-symbols-outlined text-[18px]">add</span>
             افزودن دسته‌بندی
         </a>
+        <a href="{{ route('admin.category-commissions.index') }}" class="px-4 py-2 bg-orange-100 text-orange-700 rounded-lg hover:bg-orange-200 flex items-center gap-2 text-sm font-medium transition-colors">
+            <span class="material-symbols-outlined text-[18px]">percent</span>
+            کمیسیون دسته‌بندی‌ها
+        </a>
     </div>
 
     @if(session('success'))
