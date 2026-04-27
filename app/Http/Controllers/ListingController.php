@@ -504,6 +504,7 @@ class ListingController extends Controller
         }
         
         $listing->load([
+            'category.parent.parent', // Load full category hierarchy
             'seller' => function($query) {
                 $query->withCount(['sellerOrders as successful_sales' => function($q) {
                     $q->where('status', 'delivered');
