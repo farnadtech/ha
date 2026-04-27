@@ -176,6 +176,7 @@ class UpdateController extends Controller
             $downloadUrl = $meta['download_url'] ?? null;
             $manifestUrl = $meta['manifest_url'] ?? null;
             $newVersion  = $meta['version'] ?? null;
+            $minVersion  = $meta['min_version'] ?? null;
 
             Log::info("Update check: version={$newVersion}, manifest_url=" . ($manifestUrl ?? 'none'));
 
@@ -185,6 +186,11 @@ class UpdateController extends Controller
 
             if (!version_compare($newVersion, $this->currentVersion(), '>')) {
                 return back()->with('info', 'شما از آخرین نسخه استفاده می‌کنید.');
+            }
+
+            // چک کردن min_version
+            if ($minVersion && version_compare($this->currentVersion(), $minVersion, '<')) {
+                return back()->with('error', "این آپدیت نیاز به نسخه {$minVersion} یا بالاتر دارد. نسخه فعلی شما {$this->currentVersion()} است. لطفاً ابتدا آپدیت‌های میانی را نصب کنید یا با پشتیبانی تماس بگیرید.");
             }
 
             // دانلود manifest جداگانه اگه URL داشت

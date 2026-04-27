@@ -1,5 +1,7 @@
 # build-update.ps1
 # Usage: .\build-update.ps1 -Version "1.1.0" -FromTag "v1.0.0"
+# برای آپدیت cumulative (همه تغییرات از یه نسخه پایه):
+# .\build-update.ps1 -Version "1.3.40" -FromTag "v1.0.0"
 param(
     [Parameter(Mandatory=$true)] [string]$Version,
     [Parameter(Mandatory=$true)] [string]$FromTag
@@ -124,8 +126,12 @@ Write-Host "     git tag v$Version"
 Write-Host "     git push origin main --tags"
 
 # ساخت version.json برای سرور
+# min_version = حداقل نسخه‌ای که این آپدیت روش کار میکنه
+# اگه FromTag = v1.0.0 باشه، یعنی همه نسخه‌ها میتونن آپدیت کنن
+$minVersion = ($FromTag -replace '^v', '')
 $serverVersion = [ordered]@{
     version      = $Version
+    min_version  = $minVersion
     changelog    = "Update to version $Version"
     released_at  = (Get-Date -Format "yyyy-MM-dd")
     download_url = "https://iranbooklet.ir/harajino/$PackageName.zip"
