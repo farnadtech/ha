@@ -57,6 +57,23 @@
             </div>
             <p class="text-xs text-amber-700 mt-2">این نسخه بدون ریدایرکت خروجی است و با همه هاست‌ها سازگار است.</p>
         </div>
+
+        {{-- نسخه پارس‌پک که فقط PHP file اجازه داره --}}
+        <div class="bg-red-50 border border-red-200 rounded-xl p-4 mt-3">
+            <p class="text-xs font-bold text-red-800 mb-2 flex items-center gap-1">
+                <span class="material-symbols-outlined text-sm">error</span>
+                اگر هاست شما خطای "Only PHP scripts are allowed" داد (پارس‌پک):
+            </p>
+            <p class="text-xs text-red-700 mb-2">فایل <code class="bg-red-100 px-1 rounded font-mono">cron.php</code> در root پروژه وجود دارد. از این دستور استفاده کنید:</p>
+            <div class="relative group rounded-lg overflow-hidden" style="background:#1e1e2e">
+                <pre id="cron-cmd-parsapack" class="p-3 text-sm font-mono overflow-x-auto whitespace-pre-wrap break-all" style="color:#a6e3a1;margin:0">{{ $phpPath }} {{ $rootPath }}/cron.php</pre>
+                <button onclick="copyCron('cron-cmd-parsapack')" class="absolute top-2 left-2 opacity-0 group-hover:opacity-100 transition-opacity text-white text-xs px-2 py-1 rounded flex items-center gap-1" style="background:rgba(255,255,255,0.15)">
+                    <span class="material-symbols-outlined text-[14px]">content_copy</span>
+                    کپی
+                </button>
+            </div>
+            <p class="text-xs text-red-700 mt-2">این فایل PHP مستقیماً Laravel schedule را اجرا می‌کند.</p>
+        </div>
     </div>
 
     {{-- آموزش cPanel --}}
