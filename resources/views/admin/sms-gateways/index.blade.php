@@ -1,5 +1,6 @@
 ﻿@extends('layouts.admin')
 @section('title', 'تنظیمات ملی پیامک')
+{{-- v1.3.39 --}}
 @section('content')
 <div class="container mx-auto px-4 py-8 max-w-3xl">
     <div class="flex items-center justify-between mb-8">
