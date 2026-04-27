@@ -191,7 +191,8 @@
                     </button>
 
                     <div id="sellerNotifPanel"
-                         class="hidden absolute left-0 mt-2 w-80 bg-white rounded-xl shadow-xl border border-gray-100 z-50 overflow-hidden">
+                         class="hidden bg-white rounded-xl shadow-xl border border-gray-100 z-50 overflow-hidden"
+                         style="position:fixed; top:64px; left:8px; right:8px; width:auto; max-width:100%;">
                         <div class="px-4 py-3 border-b border-gray-100 flex items-center justify-between">
                             <h3 class="font-bold text-gray-800 text-sm">اعلان‌ها</h3>
                             <a href="{{ route('user.notifications.index') }}" class="text-xs text-primary hover:underline">همه</a>
@@ -212,20 +213,14 @@
                     var panel = document.getElementById('sellerNotifPanel');
                     if (sellerNotifOpen) {
                         panel.classList.remove('hidden');
-                        if (window.innerWidth < 640) {
-                            panel.style.position = 'fixed';
-                            panel.style.top = '60px';
+                        if (window.innerWidth >= 640) {
+                            panel.style.left = 'auto';
+                            panel.style.right = '16px';
+                            panel.style.width = '320px';
+                        } else {
                             panel.style.left = '8px';
                             panel.style.right = '8px';
                             panel.style.width = 'auto';
-                            panel.style.maxWidth = '100%';
-                            panel.style.zIndex = '9999';
-                        } else {
-                            panel.style.position = '';
-                            panel.style.top = '';
-                            panel.style.left = '';
-                            panel.style.right = '';
-                            panel.style.width = '';
                         }
                         loadSellerNotifs();
                     } else {
