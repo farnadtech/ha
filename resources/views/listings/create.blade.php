@@ -290,7 +290,7 @@
             </div>
         </div>
 
-        <div class="flex gap-3 mt-6">
+        <div class="flex gap-3 mt-6" style="padding-bottom: env(safe-area-inset-bottom, 16px); margin-bottom: 16px;">
             <button type="submit" class="px-6 py-3 bg-primary text-white rounded-lg hover:bg-blue-600 transition-colors font-medium">
                 ایجاد آگهی
             </button>
