@@ -36,7 +36,7 @@
     <div class="bg-white rounded-3xl shadow-2xl overflow-hidden w-full max-w-md p-8 sm:p-12">
 
         {{-- لوگو و نام سایت --}}
-        <div class="flex items-center gap-3 mb-8">
+        <div class="flex items-center justify-center sm:justify-start gap-3 mb-8">
             @if($siteLogo)
                 <img src="{{ url('storage/' . $siteLogo) }}" alt="{{ $siteName }}" class="h-10 w-auto object-contain">
             @else

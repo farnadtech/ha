@@ -8,6 +8,9 @@
 git add -A ; git commit -m "hide backup/rollback section temporarily" ; git tag v1.3.32 ; .\build-update.ps1 -Version "1.3.32" -FromTag "v1.3.31" 2>&1 | Select-Object -Last 10
 ---
 
+.\build-update.ps1 -Version "1.3.42" -FromTag "v1.0.0"
+
+
 ## گام به گام کامل
 
 ### گام ۱ — تغییرات رو commit کن
@@ -53,6 +56,7 @@ Laravel یه سیستم داره به اسم **Migration** که مثل تاری�
 اگه بخوای چیزی تغییر بدی، همیشه یه فایل migration جدید می‌سازی.
 
 ---
+
 
 ### من (Kiro) این کار رو برات انجام میدم
 
