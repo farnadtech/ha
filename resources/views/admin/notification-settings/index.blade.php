@@ -82,7 +82,8 @@
         @csrf @method('PUT')
 
         <div class="bg-white border border-gray-200 rounded-xl overflow-hidden">
-            <div class="p-4 bg-gray-50 border-b border-gray-200 grid grid-cols-12 gap-2 text-xs font-semibold text-gray-600">
+            {{-- Desktop header --}}
+            <div class="p-4 bg-gray-50 border-b border-gray-200 grid grid-cols-12 gap-2 text-xs font-semibold text-gray-600 hidden lg:grid">
                 <div class="col-span-3">رویداد</div>
                 <div class="col-span-1 text-center">گیرنده</div>
                 <div class="col-span-1 text-center">داخل سایت</div>
@@ -96,8 +97,8 @@
 
             @foreach($settings as $setting)
             <div class="border-b border-gray-100 hover:bg-gray-50 transition-colors">
-                {{-- Main Row --}}
-                <div class="p-4 grid grid-cols-12 gap-2 items-center">
+                {{-- Desktop Row --}}
+                <div class="p-4 hidden lg:grid grid-cols-12 gap-2 items-center">
                     <div class="col-span-3">
                         <p class="text-sm font-medium text-gray-800">{{ $setting->event_label }}</p>
                         <p class="text-xs text-gray-400 font-mono">{{ $setting->event_key }}</p>
@@ -153,6 +154,69 @@
                                 title="ویرایش قالب ایمیل">
                             <span class="material-symbols-outlined text-sm">edit</span>
                             قالب
+                        </button>
+                    </div>
+                </div>
+
+                {{-- Mobile Card --}}
+                <div class="p-4 lg:hidden">
+                    <div class="flex items-start justify-between mb-3">
+                        <div>
+                            <p class="text-sm font-medium text-gray-800">{{ $setting->event_label }}</p>
+                            <p class="text-xs text-gray-400 font-mono mt-0.5">{{ $setting->event_key }}</p>
+                        </div>
+                        <span class="text-xs px-2 py-0.5 rounded-full {{ $setting->recipient === 'buyer' ? 'bg-blue-100 text-blue-700' : 'bg-green-100 text-green-700' }} flex-shrink-0 mr-2">
+                            {{ $setting->recipient === 'buyer' ? 'خریدار' : 'فروشنده' }}
+                        </span>
+                    </div>
+                    {{-- Checkboxes --}}
+                    <div class="flex items-center gap-4 mb-3">
+                        <label class="flex items-center gap-1.5 text-xs text-gray-600 cursor-pointer">
+                            <input type="checkbox" name="settings[{{ $setting->id }}][via_database]" value="1"
+                                   {{ $setting->via_database ? 'checked' : '' }}
+                                   class="w-4 h-4 text-primary rounded focus:ring-primary">
+                            داخل سایت
+                        </label>
+                        <label class="flex items-center gap-1.5 text-xs text-gray-600 cursor-pointer">
+                            <input type="checkbox" name="settings[{{ $setting->id }}][via_sms]" value="1"
+                                   {{ $setting->via_sms ? 'checked' : '' }}
+                                   class="w-4 h-4 text-primary rounded focus:ring-primary">
+                            پیامک
+                        </label>
+                        <label class="flex items-center gap-1.5 text-xs text-gray-600 cursor-pointer">
+                            <input type="checkbox" name="settings[{{ $setting->id }}][via_email]" value="1"
+                                   {{ $setting->via_email ? 'checked' : '' }}
+                                   class="w-4 h-4 text-primary rounded focus:ring-primary">
+                            ایمیل
+                        </label>
+                    </div>
+                    {{-- Pattern ID --}}
+                    <div class="mb-3">
+                        <label class="block text-xs text-gray-500 mb-1">شناسه پترن پیامک</label>
+                        <input type="text" name="settings[{{ $setting->id }}][sms_pattern_id]"
+                               value="{{ $setting->sms_pattern_id }}"
+                               class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm font-mono focus:ring-1 focus:ring-primary focus:border-primary"
+                               placeholder="123456" dir="ltr">
+                    </div>
+                    {{-- Action Buttons --}}
+                    <div class="flex gap-2">
+                        <button type="button"
+                                onclick="testSms({{ $setting->id }}, '{{ route('admin.notification-settings.test', $setting) }}')"
+                                class="flex-1 inline-flex items-center justify-center gap-1 px-3 py-2 text-xs bg-orange-50 border border-orange-200 text-orange-600 rounded-lg hover:bg-orange-100 transition-colors">
+                            <span class="material-symbols-outlined text-sm">sms</span>
+                            تست پیامک
+                        </button>
+                        <button type="button"
+                                onclick="testEmail({{ $setting->id }}, '{{ route('admin.notification-settings.test-email', $setting) }}')"
+                                class="flex-1 inline-flex items-center justify-center gap-1 px-3 py-2 text-xs bg-blue-50 border border-blue-200 text-blue-600 rounded-lg hover:bg-blue-100 transition-colors">
+                            <span class="material-symbols-outlined text-sm">mail</span>
+                            تست ایمیل
+                        </button>
+                        <button type="button"
+                                onclick="toggleEmailEditor({{ $setting->id }})"
+                                class="flex-1 inline-flex items-center justify-center gap-1 px-3 py-2 text-xs bg-gray-50 border border-gray-200 text-gray-600 rounded-lg hover:bg-gray-100 transition-colors">
+                            <span class="material-symbols-outlined text-sm">edit</span>
+                            قالب ایمیل
                         </button>
                     </div>
                 </div>
