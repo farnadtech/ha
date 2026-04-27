@@ -24,9 +24,9 @@
                     {{ $ticket->status === 'open' ? 'bg-blue-100 text-blue-600' : ($ticket->status === 'answered' ? 'bg-green-100 text-green-600' : 'bg-gray-100 text-gray-500') }}">
                     <span class="material-symbols-outlined text-xl">support_agent</span>
                 </div>
-                <div class="flex-1 min-w-0">
-                    <div class="flex items-center gap-2 min-w-0">
-                        <p class="font-{{ $unread > 0 ? 'bold' : 'medium' }} text-gray-900 truncate min-w-0 flex-1">{{ $ticket->subject }}</p>
+                <div class="flex-1 min-w-0" style="min-width:0; overflow:hidden;">
+                    <div class="flex items-center gap-2" style="min-width:0;">
+                        <p class="font-{{ $unread > 0 ? 'bold' : 'medium' }} text-gray-900" style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap; min-width:0; flex:1;">{{ $ticket->subject }}</p>
                         @if($unread > 0)
                             <span class="bg-red-500 text-white text-[10px] px-1.5 py-0.5 rounded-full shrink-0">{{ $unread }}</span>
                         @endif
