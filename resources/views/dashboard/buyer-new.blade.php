@@ -64,32 +64,32 @@
         }
         .dropdown-menu {
             display: none;
-            position: absolute;
-            left: 0;
-            top: 100%;
-            margin-top: 0.5rem;
+            position: fixed;
+            top: 64px;
+            left: 8px;
+            right: 8px;
+            width: auto;
+            max-width: 100%;
             background: white;
             border-radius: 0.75rem;
             box-shadow: 0 10px 25px rgba(0,0,0,0.1);
-            min-width: 320px;
             max-height: 400px;
             overflow-y: auto;
-            z-index: 50;
+            z-index: 9999;
+        }
+        @media (min-width: 640px) {
+            .dropdown-menu {
+                position: absolute;
+                top: 100%;
+                left: 0;
+                right: auto;
+                width: 320px;
+                max-width: 320px;
+                margin-top: 0.5rem;
+            }
         }
         .dropdown.active .dropdown-menu {
             display: block;
-        }
-        @media (max-width: 640px) {
-            .dropdown-menu {
-                position: fixed !important;
-                top: 60px !important;
-                left: 8px !important;
-                right: 8px !important;
-                width: auto !important;
-                min-width: 0 !important;
-                max-width: 100% !important;
-                z-index: 9999 !important;
-            }
         }
     </style>
     <script>
