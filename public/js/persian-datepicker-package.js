@@ -471,51 +471,46 @@ class PersianDatePicker {
     }
 
     jalaliToGregorian(jy, jm, jd) {
-        // Well-tested Jalali to Gregorian conversion
-        // Based on Kazimierz M. Borkowski algorithm
-        let epyear = jy - 474;
-        let cycle = Math.floor(epyear / 2820) + 1;
-        let cyear = epyear - 2820 * (cycle - 1);
-        let aux1, aux2;
+        // الگوریتم معتبر تبدیل جلالی به میلادی
+        let jy1 = jy - 979;
+        let jm1 = jm - 1;
+        let jd1 = jd - 1;
         
-        if (cyear < 1029) {
-            aux1 = cyear;
-            aux2 = cyear - 29;
-        } else {
-            aux1 = cyear - 1029;
-            aux2 = cyear - 1030;
+        let j_day_no = 365 * jy1 + Math.floor(jy1 / 33) * 8 + Math.floor((jy1 % 33 + 3) / 4);
+        for (let i = 0; i < jm1; ++i)
+            j_day_no += (i < 6) ? 31 : 30;
+        j_day_no += jd1;
+        
+        let g_day_no = j_day_no + 79;
+        
+        let gy = 1600 + 400 * Math.floor(g_day_no / 146097);
+        g_day_no = g_day_no % 146097;
+        
+        let leap = true;
+        if (g_day_no >= 36525) {
+            g_day_no--;
+            gy += 100 * Math.floor(g_day_no / 36524);
+            g_day_no = g_day_no % 36524;
+            if (g_day_no >= 365) g_day_no++;
+            else leap = false;
         }
         
-        let ycycle = Math.floor(aux1 / 128) * 128 + 
-                     Math.floor((aux1 % 128) / 33) * 33 + 
-                     ((aux1 % 128) % 33);
+        gy += 4 * Math.floor(g_day_no / 1461);
+        g_day_no %= 1461;
         
-        let jdn = 1948321 + 1029983 * (cycle - 1) + 365 * cyear + 
-                  Math.floor(aux2 / 128) * 31 + 
-                  Math.floor((aux2 % 128) / 33) * 8 + 
-                  Math.floor(((aux2 % 128) % 33 + 3) / 4);
-        
-        if (jm <= 7) {
-            jdn += (jm - 1) * 31;
-        } else {
-            jdn += (jm - 7) * 30 + 186;
+        if (g_day_no >= 366) {
+            leap = false;
+            g_day_no--;
+            gy += Math.floor(g_day_no / 365);
+            g_day_no = g_day_no % 365;
         }
         
-        jdn += jd;
+        const g_days_in_month = [31, (leap ? 29 : 28), 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+        let gm;
+        for (gm = 0; gm < 12 && g_day_no >= g_days_in_month[gm]; gm++)
+            g_day_no -= g_days_in_month[gm];
         
-        // Convert JDN to Gregorian
-        let l = jdn + 68569;
-        let n = Math.floor((4 * l) / 146097);
-        l = l - Math.floor((146097 * n + 3) / 4);
-        let i = Math.floor((4000 * (l + 1)) / 1461001);
-        l = l - Math.floor((1461 * i) / 4) + 31;
-        let j = Math.floor((80 * l) / 2447);
-        let gd = l - Math.floor((2447 * j) / 80);
-        l = Math.floor(j / 11);
-        let gm = j + 2 - (12 * l);
-        let gy = 100 * (n - 49) + i + l;
-        
-        return new Date(gy, gm - 1, gd);
+        return new Date(gy, gm, g_day_no + 1);
     }
 
     getDaysInMonth(year, month) {

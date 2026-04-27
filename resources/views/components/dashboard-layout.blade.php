@@ -248,7 +248,7 @@
     </aside>
 
     <!-- Main Content -->
-    <main class="flex-1 lg:mr-64 flex flex-col h-screen overflow-hidden relative w-full">
+    <main class="flex-1 lg:mr-64 flex flex-col h-screen overflow-x-hidden relative w-full">
         <!-- Header -->
         <header class="h-20 bg-white border-b border-gray-200 flex items-center justify-between px-4 sm:px-8 shrink-0">
             <div class="flex items-center gap-3">
