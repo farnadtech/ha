@@ -4,6 +4,10 @@
 @section('header-title', 'تراکنش‌های پرداخت')
 @section('header-subtitle', 'مدیریت و پیگیری تمام تراکنش‌های واریز کیف پول')
 
+@push('styles')
+<link href="{{ asset('css/persian-datepicker.css') }}" rel="stylesheet"/>
+@endpush
+
 @section('content')
 <div class="p-4 sm:p-8 space-y-6">
 
@@ -154,14 +158,16 @@
 
             <div>
                 <label class="block text-sm font-medium text-gray-700 mb-2">از تاریخ</label>
-                <input type="date" name="from_date" value="{{ request('from_date') }}"
-                       class="w-full px-4 py-2 border border-gray-300 rounded-xl focus:ring-2 focus:ring-primary focus:border-transparent">
+                <input type="text" id="from_date" name="from_date" value="{{ request('from_date') }}" readonly
+                       placeholder="انتخاب تاریخ"
+                       class="w-full px-4 py-2 border border-gray-300 rounded-xl focus:ring-2 focus:ring-primary focus:border-transparent cursor-pointer">
             </div>
 
             <div>
                 <label class="block text-sm font-medium text-gray-700 mb-2">تا تاریخ</label>
-                <input type="date" name="to_date" value="{{ request('to_date') }}"
-                       class="w-full px-4 py-2 border border-gray-300 rounded-xl focus:ring-2 focus:ring-primary focus:border-transparent">
+                <input type="text" id="to_date" name="to_date" value="{{ request('to_date') }}" readonly
+                       placeholder="انتخاب تاریخ"
+                       class="w-full px-4 py-2 border border-gray-300 rounded-xl focus:ring-2 focus:ring-primary focus:border-transparent cursor-pointer">
             </div>
 
             <div class="sm:col-span-2 lg:col-span-5 flex gap-2">
@@ -274,3 +280,36 @@
 
 </div>
 @endsection
+
+@push('scripts')
+<script src="{{ asset('js/persian-datepicker.js') }}"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // تقویم شمسی برای فیلد "از تاریخ"
+    new PersianDatePicker('#from_date', {
+        format: 'YYYY-MM-DD',
+        autoClose: true,
+        initialValue: false,
+        persianDigit: false,
+        calendar: {
+            persian: {
+                locale: 'fa'
+            }
+        }
+    });
+
+    // تقویم شمسی برای فیلد "تا تاریخ"
+    new PersianDatePicker('#to_date', {
+        format: 'YYYY-MM-DD',
+        autoClose: true,
+        initialValue: false,
+        persianDigit: false,
+        calendar: {
+            persian: {
+                locale: 'fa'
+            }
+        }
+    });
+});
+</script>
+@endpush
