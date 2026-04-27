@@ -879,6 +879,10 @@
         if (!overlay || !bar) return;
         var isHidden = bar.style.display === 'none' || bar.style.display === '';
         if (isHidden) {
+            // ارتفاع header رو بگیر
+            var header = document.querySelector('header');
+            var headerH = header ? header.offsetHeight : 64;
+            bar.style.top = headerH + 'px';
             overlay.style.display = 'block';
             bar.style.display = 'block';
             setTimeout(function() {
@@ -918,9 +922,15 @@
                         var a = document.createElement('a');
                         a.href = item.url || ('/listings?search=' + encodeURIComponent(item.title || item.name || ''));
                         a.className = 'flex items-center gap-3 px-4 py-3 hover:bg-gray-50 border-b border-gray-100 transition-colors';
-                        a.innerHTML = '<span class="material-symbols-outlined text-gray-400 text-lg flex-shrink-0">search</span>' +
-                            '<div class="flex-1 min-w-0"><p class="text-sm font-medium text-gray-800 truncate">' + (item.title || item.name || '') + '</p>' +
-                            (item.category ? '<p class="text-xs text-gray-400">' + item.category + '</p>' : '') + '</div>';
+                        var imgHtml = item.image_url
+                            ? '<div class="w-12 h-12 rounded-lg bg-gray-100 overflow-hidden flex-shrink-0"><img src="' + item.image_url + '" alt="" class="w-full h-full object-cover"></div>'
+                            : '<div class="w-12 h-12 rounded-lg bg-gray-100 flex items-center justify-center flex-shrink-0"><span class="material-symbols-outlined text-gray-400 text-lg">image</span></div>';
+                        var priceHtml = item.price
+                            ? '<p class="text-xs font-bold mt-0.5" style="color:var(--color-primary)">' + Number(item.price).toLocaleString('fa-IR') + ' تومان</p>'
+                            : '';
+                        a.innerHTML = imgHtml +
+                            '<div class="flex-1 min-w-0"><p class="text-sm font-medium text-gray-900 truncate">' + (item.title || item.name || '') + '</p>' + priceHtml + '</div>' +
+                            '<span class="material-symbols-outlined text-gray-400 text-sm">arrow_back</span>';
                         a.addEventListener('click', function() { toggleMobileSearch(); });
                         mobileSuggestionsList.appendChild(a);
                     });
