@@ -28,13 +28,14 @@
             <p>هنوز صفحه‌ای ایجاد نشده است.</p>
         </div>
         @else
-        <table class="w-full text-sm">
+        <div style="overflow-x: auto;">
+        <table class="w-full text-sm" style="min-width: 500px;">
             <thead class="bg-gray-50 border-b border-gray-200">
                 <tr>
                     <th class="text-right px-4 py-3 font-semibold text-gray-600">عنوان</th>
-                    <th class="text-right px-4 py-3 font-semibold text-gray-600">آدرس (Slug)</th>
+                    <th class="text-right px-4 py-3 font-semibold text-gray-600 hidden sm:table-cell">آدرس (Slug)</th>
                     <th class="text-right px-4 py-3 font-semibold text-gray-600">وضعیت</th>
-                    <th class="text-right px-4 py-3 font-semibold text-gray-600">تاریخ</th>
+                    <th class="text-right px-4 py-3 font-semibold text-gray-600 hidden sm:table-cell">تاریخ</th>
                     <th class="px-4 py-3"></th>
                 </tr>
             </thead>
@@ -42,7 +43,7 @@
                 @foreach($pages as $page)
                 <tr class="hover:bg-gray-50 transition-colors">
                     <td class="px-4 py-3 font-medium text-gray-800">{{ $page->title }}</td>
-                    <td class="px-4 py-3 text-gray-500 font-mono text-xs">
+                    <td class="px-4 py-3 text-gray-500 font-mono text-xs hidden sm:table-cell">
                         <a href="{{ url('/page/' . $page->slug) }}" target="_blank"
                            class="hover:text-primary transition-colors flex items-center gap-1">
                             /page/{{ $page->slug }}
@@ -62,7 +63,7 @@
                             </span>
                         @endif
                     </td>
-                    <td class="px-4 py-3 text-gray-400 text-xs">{{ $page->created_at->format('Y/m/d') }}</td>
+                    <td class="px-4 py-3 text-gray-400 text-xs hidden sm:table-cell">{{ $page->created_at->format('Y/m/d') }}</td>
                     <td class="px-4 py-3">
                         <div class="flex items-center gap-2 justify-end">
                             <a href="{{ route('admin.pages.edit', $page) }}"
@@ -83,6 +84,7 @@
                 @endforeach
             </tbody>
         </table>
+        </div>
         @endif
     </div>
 </div>
