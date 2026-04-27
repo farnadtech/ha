@@ -912,7 +912,7 @@
                 .then(function(r) { return r.json(); })
                 .then(function(data) {
                     mobileSuggestionsList.innerHTML = '';
-                    var items = data.suggestions || data.results || [];
+                    var items = Array.isArray(data) ? data : (data.suggestions || data.results || []);
                     if (!items.length) { mobileSuggestions.classList.add('hidden'); return; }
                     items.forEach(function(item) {
                         var a = document.createElement('a');
