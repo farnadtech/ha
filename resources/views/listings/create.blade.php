@@ -17,11 +17,30 @@
     
     /* اضافه کردن فلش سفارشی در سمت چپ */
     select {
-        background: white url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3E%3Cpath stroke='%236b7280' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='M6 8l4 4 4-4'/%3E%3C/svg%3E") no-repeat !important;
-        background-size: 1.5em 1.5em !important;
-        background-position: 0.5rem center !important;
-        padding-left: 2.5rem !important;
-        padding-right: 0.75rem !important;
+        background: white url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3E%3Cpath stroke='%236b7280' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='M6 8l4 4 4-4'/%3E%3C/svg%3E") no-repeat;
+        background-size: 1.5em 1.5em;
+        background-position: left 0.5rem center;
+        padding-left: 2.5rem;
+        padding-right: 0.75rem;
+        color: #374151;
+        text-align: right;
+        direction: rtl;
+    }
+    
+    /* اطمینان از نمایش صحیح گزینه‌ها */
+    select option {
+        color: #374151;
+        background: white;
+        padding: 8px 12px;
+        direction: rtl;
+        text-align: right;
+    }
+    
+    /* رفع مشکل در مرورگرهای مختلف */
+    @media screen and (-webkit-min-device-pixel-ratio: 0) {
+        select {
+            background-position: left 0.5rem center;
+        }
     }
 
     /* responsive grid for auction settings */
@@ -42,7 +61,16 @@
 @endpush
 
 @section('content')
-<div class="max-w-4xl mx-auto">
+<!-- Page Loading Overlay -->
+<div id="pageLoadingOverlay" class="fixed inset-0 bg-white bg-opacity-90 flex items-center justify-center z-50" style="display: none;">
+    <div class="text-center">
+        <div class="inline-block animate-spin rounded-full h-12 w-12 border-4 border-primary border-t-transparent mb-4"></div>
+        <p class="text-lg font-medium text-gray-700">در حال بارگذاری اطلاعات...</p>
+        <p class="text-sm text-gray-500 mt-1">لطفاً صبر کنید</p>
+    </div>
+</div>
+
+<div class="max-w-4xl mx-auto" id="mainContent">
 
     {{-- نمایش خطاهای validation --}}
     @if ($errors->any())
@@ -320,6 +348,33 @@
 @push('scripts')
 <script src="{{ url('js/persian-datepicker-package.js') }}?v={{ now()->timestamp }}"></script>
 <script>
+// Page Loading Management
+const pageLoadingOverlay = document.getElementById('pageLoadingOverlay');
+const mainContent = document.getElementById('mainContent');
+
+// Show page loading
+function showPageLoading() {
+    pageLoadingOverlay.style.display = 'flex';
+    mainContent.style.opacity = '0.5';
+}
+
+// Hide page loading
+function hidePageLoading() {
+    pageLoadingOverlay.style.display = 'none';
+    mainContent.style.opacity = '1';
+}
+
+// Show loading when page starts
+document.addEventListener('DOMContentLoaded', function() {
+    // Hide loading after a short delay to ensure everything is loaded
+    setTimeout(hidePageLoading, 1000);
+});
+
+// Show loading when form is submitted
+document.querySelector('form').addEventListener('submit', function() {
+    showPageLoading();
+});
+
 const FORCE_DURATION = {{ $forceDuration ? 'true' : 'false' }};
 const DURATION_DAYS = {{ $durationDays }};
 

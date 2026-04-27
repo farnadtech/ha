@@ -87,6 +87,25 @@
             background-position: left 0.5rem center !important;
             padding-left: 2.5rem !important;
             padding-right: 0.75rem !important;
+            color: #374151 !important;
+            text-align: right !important;
+            direction: rtl !important;
+        }
+        
+        /* اطمینان از نمایش صحیح گزینه‌ها */
+        select option {
+            color: #374151 !important;
+            background: white !important;
+            padding: 8px 12px !important;
+            direction: rtl !important;
+            text-align: right !important;
+        }
+        
+        /* رفع مشکل در مرورگرهای مختلف */
+        @media screen and (-webkit-min-device-pixel-ratio: 0) {
+            select {
+                background-position: left 0.5rem center !important;
+            }
         }
     </style>
 </head>

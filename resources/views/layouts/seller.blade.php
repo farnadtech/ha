@@ -21,6 +21,7 @@
     @endif
     <link href="{{ asset('css/app.css') }}" rel="stylesheet"/>
     <link href="{{ asset('css/vazirmatn-local.css') }}" rel="stylesheet"/>
+    <link href="{{ asset('css/select-fix.css') }}" rel="stylesheet"/>
     <style>
     :root {
         --color-primary: {{ $colorPrimary }};

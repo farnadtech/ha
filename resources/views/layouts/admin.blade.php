@@ -20,6 +20,7 @@
     <link href="{{ asset('css/app.css') }}" rel="stylesheet"/>
     <link href="{{ asset('css/vazirmatn-local.css') }}" rel="stylesheet"/>
     <link href="{{ asset('css/material-symbols-local.css') }}" rel="stylesheet"/>
+    <link href="{{ asset('css/select-fix.css') }}" rel="stylesheet"/>
     <style>
         body {
             font-family: 'Vazirmatn', 'Manrope', sans-serif;

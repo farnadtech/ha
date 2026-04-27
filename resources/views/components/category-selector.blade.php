@@ -6,21 +6,35 @@
 @endphp
 
 <div class="category-selector space-y-4" id="{{ $componentId }}">
+    {{-- Loading State --}}
+    <div id="{{ $componentId }}-loading" class="hidden">
+        <div class="animate-pulse space-y-4">
+            <div class="h-4 bg-gray-200 rounded w-1/4"></div>
+            <div class="h-12 bg-gray-200 rounded"></div>
+        </div>
+    </div>
+
     {{-- مرحله 1: انتخاب دسته اصلی --}}
-    <div>
+    <div id="{{ $componentId }}-main-content">
         <label class="block text-sm font-medium text-gray-700 mb-2">
             <span class="flex items-center gap-2">
                 <span class="material-symbols-outlined text-lg">category</span>
                 دسته اصلی
+                <span id="{{ $componentId }}-parent-loading" class="hidden">
+                    <span class="inline-block animate-spin rounded-full h-4 w-4 border-2 border-primary border-t-transparent"></span>
+                </span>
             </span>
         </label>
         <select id="{{ $componentId }}-parent" 
                 name="parent_category"
                 class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary/20 focus:border-primary transition-colors">
-            <option value="">انتخاب دسته اصلی</option>
-            @foreach($categories as $parent)
-                <option value="{{ $parent['id'] }}">{{ $parent['name'] }}</option>
-            @endforeach
+            <option value="">در حال بارگذاری دسته‌ها...</option>
+            @if(isset($categories) && count($categories) > 0)
+                <option value="">انتخاب دسته اصلی</option>
+                @foreach($categories as $parent)
+                    <option value="{{ $parent['id'] }}">{{ $parent['name'] }}</option>
+                @endforeach
+            @endif
         </select>
     </div>
     
@@ -30,6 +44,9 @@
             <span class="flex items-center gap-2">
                 <span class="material-symbols-outlined text-lg">subdirectory_arrow_right</span>
                 زیردسته
+                <span id="{{ $componentId }}-child-loading" class="hidden">
+                    <span class="inline-block animate-spin rounded-full h-4 w-4 border-2 border-primary border-t-transparent"></span>
+                </span>
             </span>
         </label>
         <select id="{{ $componentId }}-child" 
@@ -45,6 +62,9 @@
             <span class="flex items-center gap-2">
                 <span class="material-symbols-outlined text-lg">subdirectory_arrow_right</span>
                 دسته نهایی <span class="text-red-500">*</span>
+                <span id="{{ $componentId }}-grand-loading" class="hidden">
+                    <span class="inline-block animate-spin rounded-full h-4 w-4 border-2 border-primary border-t-transparent"></span>
+                </span>
             </span>
         </label>
         <select id="{{ $componentId }}-grand" 
@@ -83,7 +103,7 @@
 <script>
 (function() {
     const componentId = '{{ $componentId }}';
-    const categories = @json($categories);
+    const categories = @json($categories ?? []);
     
     console.log('✓ Category selector script loaded for:', componentId);
     console.log('Categories count:', categories.length);
@@ -105,18 +125,53 @@
     const finalInput = document.getElementById(componentId + '-final');
     const pathDiv = document.getElementById(componentId + '-path');
     const pathText = document.getElementById(componentId + '-path-text');
+    const parentLoading = document.getElementById(componentId + '-parent-loading');
+    const childLoading = document.getElementById(componentId + '-child-loading');
+    const grandLoading = document.getElementById(componentId + '-grand-loading');
+    
+    // Show loading indicator
+    function showLoading(element) {
+        if (element) {
+            element.classList.remove('hidden');
+        }
+    }
+    
+    // Hide loading indicator
+    function hideLoading(element) {
+        if (element) {
+            element.classList.add('hidden');
+        }
+    }
+    
+    // Initialize parent select
+    function initializeParentSelect() {
+        if (categories.length === 0) {
+            parentSelect.innerHTML = '<option value="">در حال بارگذاری دسته‌ها...</option>';
+            return;
+        }
+        
+        parentSelect.innerHTML = '<option value="">انتخاب دسته اصلی</option>';
+        categories.forEach(parent => {
+            const option = document.createElement('option');
+            option.value = parent.id;
+            option.textContent = parent.name;
+            parentSelect.appendChild(option);
+        });
+    }
     
     // Parent change
     parentSelect.addEventListener('change', function() {
         const parentId = this.value;
         console.log('=== Parent selected:', parentId);
         
+        showLoading(childLoading);
+        
         // Reset
         state.selectedChild = '';
         state.selectedFinal = '';
         state.children = [];
         state.grandchildren = [];
-        childSelect.innerHTML = '<option value="">انتخاب زیردسته</option>';
+        childSelect.innerHTML = '<option value="">در حال بارگذاری...</option>';
         grandSelect.innerHTML = '<option value="">انتخاب دسته نهایی (الزامی)</option>';
         childContainer.style.display = 'none';
         grandContainer.style.display = 'none';
@@ -124,6 +179,7 @@
         finalInput.value = '';
         
         if (!parentId) {
+            hideLoading(childLoading);
             // Dispatch event with null to clear attributes
             window.dispatchEvent(new CustomEvent('category-selected', { 
                 detail: { categoryId: null } 
@@ -131,36 +187,42 @@
             return;
         }
         
-        const parent = categories.find(c => c.id == parentId);
-        console.log('Found parent:', parent);
-        
-        if (parent && parent.children) {
-            const childrenArray = Array.isArray(parent.children) ? parent.children : Object.values(parent.children);
-            console.log('Children count:', childrenArray.length);
+        // Simulate loading delay for better UX
+        setTimeout(() => {
+            const parent = categories.find(c => c.id == parentId);
+            console.log('Found parent:', parent);
             
-            if (childrenArray.length > 0) {
-                state.children = childrenArray;
-                state.children.forEach(child => {
-                    const option = document.createElement('option');
-                    option.value = child.id;
-                    option.textContent = child.name;
-                    childSelect.appendChild(option);
-                });
-                childContainer.style.display = 'block';
-                console.log('✓ Children loaded');
-            } else {
-                // No children, set as final
-                finalInput.value = parentId;
-                pathText.textContent = parent.name;
-                pathDiv.style.display = 'block';
-                console.log('✓ No children, set as final');
+            if (parent && parent.children) {
+                const childrenArray = Array.isArray(parent.children) ? parent.children : Object.values(parent.children);
+                console.log('Children count:', childrenArray.length);
                 
-                // Dispatch event for attributes
-                window.dispatchEvent(new CustomEvent('category-selected', { 
-                    detail: { categoryId: parentId } 
-                }));
+                if (childrenArray.length > 0) {
+                    state.children = childrenArray;
+                    childSelect.innerHTML = '<option value="">انتخاب زیردسته</option>';
+                    state.children.forEach(child => {
+                        const option = document.createElement('option');
+                        option.value = child.id;
+                        option.textContent = child.name;
+                        childSelect.appendChild(option);
+                    });
+                    childContainer.style.display = 'block';
+                    console.log('✓ Children loaded');
+                } else {
+                    // No children, set as final
+                    finalInput.value = parentId;
+                    pathText.textContent = parent.name;
+                    pathDiv.style.display = 'block';
+                    console.log('✓ No children, set as final');
+                    
+                    // Dispatch event for attributes
+                    window.dispatchEvent(new CustomEvent('category-selected', { 
+                        detail: { categoryId: parentId } 
+                    }));
+                }
             }
-        }
+            
+            hideLoading(childLoading);
+        }, 300);
     });
     
     // Child change
@@ -168,15 +230,18 @@
         const childId = this.value;
         console.log('=== Child selected:', childId);
         
+        showLoading(grandLoading);
+        
         // Reset
         state.selectedFinal = '';
         state.grandchildren = [];
-        grandSelect.innerHTML = '<option value="">انتخاب دسته نهایی (الزامی)</option>';
+        grandSelect.innerHTML = '<option value="">در حال بارگذاری...</option>';
         grandContainer.style.display = 'none';
         pathDiv.style.display = 'none';
         finalInput.value = '';
         
         if (!childId) {
+            hideLoading(grandLoading);
             // Dispatch event with null to clear attributes
             window.dispatchEvent(new CustomEvent('category-selected', { 
                 detail: { categoryId: null } 
@@ -184,41 +249,47 @@
             return;
         }
         
-        const child = state.children.find(c => c.id == childId);
-        console.log('Found child:', child);
-        
-        if (child) {
-            const parent = categories.find(c => c.id == state.selectedParent || c.id == parentSelect.value);
+        // Simulate loading delay for better UX
+        setTimeout(() => {
+            const child = state.children.find(c => c.id == childId);
+            console.log('Found child:', child);
             
-            let childChildren = child.children;
-            if (childChildren && !Array.isArray(childChildren)) {
-                childChildren = Object.values(childChildren);
-            }
-            console.log('Grandchildren count:', childChildren ? childChildren.length : 0);
-            
-            if (childChildren && childChildren.length > 0) {
-                state.grandchildren = childChildren;
-                state.grandchildren.forEach(grand => {
-                    const option = document.createElement('option');
-                    option.value = grand.id;
-                    option.textContent = grand.name;
-                    grandSelect.appendChild(option);
-                });
-                grandContainer.style.display = 'block';
-                console.log('✓ Grandchildren loaded');
-            } else {
-                // No grandchildren, set child as final
-                finalInput.value = childId;
-                pathText.textContent = parent.name + ' > ' + child.name;
-                pathDiv.style.display = 'block';
-                console.log('✓ No grandchildren, set as final');
+            if (child) {
+                const parent = categories.find(c => c.id == parentSelect.value);
                 
-                // Dispatch event for attributes
-                window.dispatchEvent(new CustomEvent('category-selected', { 
-                    detail: { categoryId: childId } 
-                }));
+                let childChildren = child.children;
+                if (childChildren && !Array.isArray(childChildren)) {
+                    childChildren = Object.values(childChildren);
+                }
+                console.log('Grandchildren count:', childChildren ? childChildren.length : 0);
+                
+                if (childChildren && childChildren.length > 0) {
+                    state.grandchildren = childChildren;
+                    grandSelect.innerHTML = '<option value="">انتخاب دسته نهایی (الزامی)</option>';
+                    state.grandchildren.forEach(grand => {
+                        const option = document.createElement('option');
+                        option.value = grand.id;
+                        option.textContent = grand.name;
+                        grandSelect.appendChild(option);
+                    });
+                    grandContainer.style.display = 'block';
+                    console.log('✓ Grandchildren loaded');
+                } else {
+                    // No grandchildren, set child as final
+                    finalInput.value = childId;
+                    pathText.textContent = parent.name + ' > ' + child.name;
+                    pathDiv.style.display = 'block';
+                    console.log('✓ No grandchildren, set as final');
+                    
+                    // Dispatch event for attributes
+                    window.dispatchEvent(new CustomEvent('category-selected', { 
+                        detail: { categoryId: childId } 
+                    }));
+                }
             }
-        }
+            
+            hideLoading(grandLoading);
+        }, 300);
     });
     
     // Grand change
@@ -254,6 +325,8 @@
         }
     });
     
+    // Initialize
+    initializeParentSelect();
     console.log('✓ Category selector initialized');
     
     // Initialize with selected category (for edit mode)
@@ -311,9 +384,9 @@
                             setTimeout(() => {
                                 grandSelect.value = path.grand;
                                 grandSelect.dispatchEvent(new Event('change'));
-                            }, 100);
+                            }, 400);
                         }
-                    }, 100);
+                    }, 400);
                 }
             }
         }
