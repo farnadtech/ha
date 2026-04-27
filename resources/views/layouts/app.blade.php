@@ -193,15 +193,21 @@
                 </div>
 
                 {{-- Mobile Search Overlay --}}
-                <div id="mobileSearchOverlay" class="hidden fixed inset-0 z-50 bg-black/50 md:hidden" onclick="toggleMobileSearch()"></div>
-                <div id="mobileSearchBar" class="hidden fixed top-0 left-0 right-0 z-50 bg-white shadow-lg p-3 md:hidden">
-                    <form method="GET" action="{{ route('listings.index') }}" class="flex gap-2">
-                        <input name="search" value="{{ request('search') }}"
-                               class="flex-1 h-11 px-4 bg-gray-100 border border-gray-200 rounded-xl text-sm focus:outline-none focus:border-primary"
-                               placeholder="جستجو در بین هزاران کالا..."
-                               type="text"
-                               autocomplete="off"
-                               id="mobileSearchInput"/>
+                <div id="mobileSearchOverlay" class="hidden fixed inset-0 z-50 bg-black/50" style="display:none!important;" onclick="toggleMobileSearch()"></div>
+                <div id="mobileSearchBar" class="hidden fixed left-0 right-0 z-50 bg-white shadow-lg p-3" style="display:none!important; top:64px;">
+                    <form method="GET" action="{{ route('listings.index') }}" class="flex gap-2" id="mobileSearchForm">
+                        <div class="relative flex-1">
+                            <input name="search" value="{{ request('search') }}"
+                                   class="w-full h-11 px-4 bg-gray-100 border border-gray-200 rounded-xl text-sm focus:outline-none focus:border-primary"
+                                   placeholder="جستجو در بین هزاران کالا..."
+                                   type="text"
+                                   autocomplete="off"
+                                   id="mobileSearchInput"/>
+                            {{-- Mobile Live Search Suggestions --}}
+                            <div id="mobileSuggestions" class="hidden absolute left-0 right-0 top-12 bg-white rounded-xl border border-gray-200 shadow-lg overflow-hidden max-h-80 overflow-y-auto z-10">
+                                <div id="mobileSuggestionsList"></div>
+                            </div>
+                        </div>
                         <button type="submit" class="bg-primary text-white px-4 rounded-xl text-sm font-medium flex items-center gap-1">
                             <span class="material-symbols-outlined text-lg">search</span>
                         </button>
@@ -209,10 +215,6 @@
                             <span class="material-symbols-outlined">close</span>
                         </button>
                     </form>
-                    {{-- Mobile Live Search Suggestions --}}
-                    <div id="mobileSuggestions" class="hidden mt-2 bg-white rounded-xl border border-gray-200 overflow-hidden max-h-80 overflow-y-auto">
-                        <div id="mobileSuggestionsList"></div>
-                    </div>
                 </div>
                 @endif
                 
@@ -400,9 +402,10 @@
                 <div class="flex items-center gap-2 sm:gap-4 shrink-0">
                     @if($thSearch)
                     {{-- Mobile Search Button - فقط موبایل --}}
-                    <button onclick="toggleMobileSearch()" class="md:hidden p-2 text-gray-500 hover:text-primary rounded-lg transition-colors" aria-label="جستجو">
+                    <button onclick="toggleMobileSearch()" style="display:none;" id="mobileSearchBtn" class="p-2 text-gray-500 hover:text-primary rounded-lg transition-colors" aria-label="جستجو">
                         <span class="material-symbols-outlined">search</span>
                     </button>
+                    <style>@media(max-width:767px){#mobileSearchBtn{display:flex!important;}}</style>
                     @endif
                     @auth
                         <!-- Notifications Dropdown -->
@@ -874,61 +877,59 @@
         var overlay = document.getElementById('mobileSearchOverlay');
         var bar = document.getElementById('mobileSearchBar');
         if (!overlay || !bar) return;
-        var isHidden = overlay.classList.contains('hidden');
-        overlay.classList.toggle('hidden');
-        bar.classList.toggle('hidden');
+        var isHidden = bar.style.display === 'none' || bar.style.display === '';
         if (isHidden) {
+            overlay.style.display = 'block';
+            bar.style.display = 'block';
             setTimeout(function() {
                 var inp = document.getElementById('mobileSearchInput');
-                if (inp) {
-                    inp.focus();
-                    // اتصال live search به mobile input
-                    initMobileLiveSearch(inp);
-                }
+                if (inp) inp.focus();
             }, 100);
+        } else {
+            overlay.style.display = 'none';
+            bar.style.display = 'none';
+            var sug = document.getElementById('mobileSuggestions');
+            if (sug) sug.classList.add('hidden');
         }
     }
 
-    function initMobileLiveSearch(input) {
-        if (input._liveSearchInit) return;
-        input._liveSearchInit = true;
-        var suggestionsContainer = document.getElementById('mobileSuggestions');
-        var suggestionsList = document.getElementById('mobileSuggestionsList');
-        var searchTimeout;
+    document.addEventListener('DOMContentLoaded', function() {
+        var mobileInput = document.getElementById('mobileSearchInput');
+        if (!mobileInput) return;
+        var mobileSuggestions = document.getElementById('mobileSuggestions');
+        var mobileSuggestionsList = document.getElementById('mobileSuggestionsList');
+        var mobileTimeout;
 
-        input.addEventListener('input', function() {
-            clearTimeout(searchTimeout);
+        mobileInput.addEventListener('input', function() {
+            clearTimeout(mobileTimeout);
             var query = this.value.trim();
-            if (query.length < 2) {
-                suggestionsContainer.classList.add('hidden');
-                return;
-            }
-            searchTimeout = setTimeout(function() {
+            if (query.length < 2) { mobileSuggestions.classList.add('hidden'); return; }
+            mobileTimeout = setTimeout(function() {
                 fetch('/api/search/suggestions?q=' + encodeURIComponent(query), {
-                    headers: { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' }
+                    headers: { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest',
+                               'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.content || '' }
                 })
                 .then(function(r) { return r.json(); })
                 .then(function(data) {
-                    suggestionsList.innerHTML = '';
-                    if (!data.suggestions || data.suggestions.length === 0) {
-                        suggestionsContainer.classList.add('hidden');
-                        return;
-                    }
-                    data.suggestions.forEach(function(item) {
+                    mobileSuggestionsList.innerHTML = '';
+                    var items = data.suggestions || data.results || [];
+                    if (!items.length) { mobileSuggestions.classList.add('hidden'); return; }
+                    items.forEach(function(item) {
                         var a = document.createElement('a');
-                        a.href = item.url || ('/listings?search=' + encodeURIComponent(item.title));
+                        a.href = item.url || ('/listings?search=' + encodeURIComponent(item.title || item.name || ''));
                         a.className = 'flex items-center gap-3 px-4 py-3 hover:bg-gray-50 border-b border-gray-100 transition-colors';
                         a.innerHTML = '<span class="material-symbols-outlined text-gray-400 text-lg flex-shrink-0">search</span>' +
-                            '<div class="flex-1 min-w-0"><p class="text-sm font-medium text-gray-800 truncate">' + item.title + '</p>' +
+                            '<div class="flex-1 min-w-0"><p class="text-sm font-medium text-gray-800 truncate">' + (item.title || item.name || '') + '</p>' +
                             (item.category ? '<p class="text-xs text-gray-400">' + item.category + '</p>' : '') + '</div>';
-                        suggestionsList.appendChild(a);
+                        a.addEventListener('click', function() { toggleMobileSearch(); });
+                        mobileSuggestionsList.appendChild(a);
                     });
-                    suggestionsContainer.classList.remove('hidden');
+                    mobileSuggestions.classList.remove('hidden');
                 })
-                .catch(function() { suggestionsContainer.classList.add('hidden'); });
+                .catch(function() { mobileSuggestions.classList.add('hidden'); });
             }, 250);
         });
-    }
+    });
     </script>
 </body>
 </html>
