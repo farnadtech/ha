@@ -60,19 +60,37 @@
 
     {{-- آمار مالی --}}
     <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <div class="bg-gradient-to-br from-primary to-primary/80 rounded-2xl p-6 text-white">
-            <p class="text-sm opacity-90 mb-1">مجموع مبلغ واریزی</p>
-            <p class="text-2xl font-bold">@persian(number_format($stats['total_amount'])) تومان</p>
+        <div class="bg-white rounded-2xl p-6 border-2 border-blue-100">
+            <div class="flex items-center justify-between mb-3">
+                <div class="w-12 h-12 bg-blue-50 rounded-xl flex items-center justify-center">
+                    <span class="material-symbols-outlined text-blue-600 text-2xl">payments</span>
+                </div>
+            </div>
+            <p class="text-sm text-gray-600 mb-1">مجموع مبلغ واریزی</p>
+            <p class="text-2xl font-bold text-gray-900">@persian(number_format($stats['total_amount']))</p>
+            <p class="text-xs text-gray-500 mt-1">تومان</p>
         </div>
 
-        <div class="bg-gradient-to-br from-purple-600 to-purple-500 rounded-2xl p-6 text-white">
-            <p class="text-sm opacity-90 mb-1">مجموع مالیات</p>
-            <p class="text-2xl font-bold">@persian(number_format($stats['total_tax'])) تومان</p>
+        <div class="bg-white rounded-2xl p-6 border-2 border-purple-100">
+            <div class="flex items-center justify-between mb-3">
+                <div class="w-12 h-12 bg-purple-50 rounded-xl flex items-center justify-center">
+                    <span class="material-symbols-outlined text-purple-600 text-2xl">receipt</span>
+                </div>
+            </div>
+            <p class="text-sm text-gray-600 mb-1">مجموع مالیات</p>
+            <p class="text-2xl font-bold text-gray-900">@persian(number_format($stats['total_tax']))</p>
+            <p class="text-xs text-gray-500 mt-1">تومان</p>
         </div>
 
-        <div class="bg-gradient-to-br from-green-600 to-green-500 rounded-2xl p-6 text-white">
-            <p class="text-sm opacity-90 mb-1">مجموع نهایی</p>
-            <p class="text-2xl font-bold">@persian(number_format($stats['total_final_amount'])) تومان</p>
+        <div class="bg-white rounded-2xl p-6 border-2 border-green-100">
+            <div class="flex items-center justify-between mb-3">
+                <div class="w-12 h-12 bg-green-50 rounded-xl flex items-center justify-center">
+                    <span class="material-symbols-outlined text-green-600 text-2xl">account_balance_wallet</span>
+                </div>
+            </div>
+            <p class="text-sm text-gray-600 mb-1">مجموع نهایی</p>
+            <p class="text-2xl font-bold text-gray-900">@persian(number_format($stats['total_final_amount']))</p>
+            <p class="text-xs text-gray-500 mt-1">تومان</p>
         </div>
     </div>
 
