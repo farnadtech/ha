@@ -1,10 +1,19 @@
 @extends('layouts.admin')
 @section('title', 'طراحی صفحه اصلی')
 
+@push('styles')
+<style>
+@media (max-width: 640px) {
+    #homepage-sidebar { width: 100% !important; flex-basis: 100% !important; }
+    #homepage-canvas { min-width: 0 !important; }
+}
+</style>
+@endpush
+
 @section('content')
 <div dir="rtl">
 
-    <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:24px;">
+    <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:24px; flex-wrap:wrap; gap:12px;">
         <div>
             <h1 style="font-size:22px; font-weight:700; color:#111827; margin:0;">طراحی صفحه اصلی</h1>
             <p style="font-size:13px; color:#6b7280; margin:4px 0 0;">بلوک‌ها را بکشید، جابجا کنید، اضافه یا حذف کنید</p>
@@ -24,10 +33,10 @@
     @endif
 
     {{-- Layout اصلی: sidebar ابزار + canvas --}}
-    <div style="display:flex; gap:20px; align-items:flex-start;">
+    <div style="display:flex; gap:20px; align-items:flex-start; flex-wrap:wrap;">
 
         {{-- ستون ابزار (ثابت) --}}
-        <div style="width:240px; flex-shrink:0; display:flex; flex-direction:column; gap:16px;">
+        <div id="homepage-sidebar" style="width:240px; flex-shrink:0; display:flex; flex-direction:column; gap:16px; min-width:0; flex-basis:240px;">
 
             {{-- سبک کارت --}}
             <div style="background:white; border:1px solid #e5e7eb; border-radius:12px; padding:16px;">
@@ -88,7 +97,7 @@
         </div>
 
         {{-- canvas بلوک‌ها --}}
-        <div style="flex:1; min-width:0;">
+        <div id="homepage-canvas" style="flex:1; min-width:280px;">
             <div style="background:#f3f4f6; border-radius:12px; padding:16px; min-height:500px;">
                 <p style="font-size:12px; color:#9ca3af; text-align:center; margin:0 0 12px;">برای جابجایی بلوک‌ها بکشید</p>
                 <div id="blocks-canvas" style="display:flex; flex-direction:column; gap:8px;">
