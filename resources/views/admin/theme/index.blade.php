@@ -517,7 +517,7 @@
         </div>
 
         {{-- Save Button --}}
-        <div class="flex justify-end mt-6 pt-6 border-t border-gray-200">
+        <div class="flex justify-end mt-6 pt-6 border-t border-gray-200" style="padding-bottom: max(env(safe-area-inset-bottom, 0px), 80px);">
             <button type="submit"
                     class="flex items-center gap-2 bg-primary text-white px-6 py-3 rounded-xl font-semibold hover:bg-blue-600 transition-colors shadow-sm">
                 <span class="material-symbols-outlined text-base">save</span>

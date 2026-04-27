@@ -159,6 +159,13 @@
             #app-sidebar { transform: translateX(0) !important; }
             #sidebar-overlay { display: none !important; }
         }
+        /* Safe area for mobile bottom nav bar */
+        @media (max-width: 1023px) {
+            form > div:last-child,
+            .form-actions {
+                padding-bottom: max(env(safe-area-inset-bottom, 0px), 80px) !important;
+            }
+        }
     </style>
 </head>
 <body class="bg-background-light text-[#0d121b] antialiased min-h-screen flex overflow-hidden">
