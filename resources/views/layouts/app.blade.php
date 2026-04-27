@@ -817,10 +817,10 @@
             </div>
 
             {{-- Bottom bar --}}
-            <div class="border-t border-gray-100 pt-6 text-sm flex flex-col md:flex-row justify-between items-center gap-4" style="color:{{ $tfColor }};">
+            <div class="border-t border-gray-100 pt-6 text-sm flex flex-col items-center md:flex-row md:justify-between gap-4 text-center md:text-right" style="color:{{ $tfColor }};">
                 <p>{{ $tfCopy }}</p>
                 @if(count($tfBtmLinks) > 0)
-                <div class="flex gap-6">
+                <div class="flex gap-6 justify-center flex-wrap">
                     @foreach($tfBtmLinks as $bl)
                     <a class="hover:text-gray-900 transition-colors" href="{{ $bl['url'] ?? '#' }}">{{ $bl['label'] ?? '' }}</a>
                     @endforeach

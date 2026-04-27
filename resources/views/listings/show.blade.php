@@ -218,7 +218,7 @@
             <!-- Main Image -->
             <div class="relative bg-white rounded-2xl overflow-hidden border border-gray-100 shadow-sm group">
                 <div class="absolute top-4 right-4 z-10 flex gap-2">
-                    @if($listing->status === 'active')
+                    @if($listing->status === 'active' && $listing->bids()->count() >= 3)
                         <span class="bg-red-500 text-white text-xs font-bold px-3 py-1.5 rounded-full shadow-md animate-pulse">مزایده داغ</span>
                     @endif
                 </div>
@@ -430,7 +430,7 @@
                     @endif
                     
                     <!-- Meta Info -->
-                    <div class="flex items-center gap-4 text-sm text-gray-500">
+                    <div class="flex items-center gap-2 flex-wrap text-sm text-gray-500">
                         <span class="flex items-center gap-1">
                             <span class="material-symbols-outlined text-lg">category</span>
                             {{ $listing->category ? $listing->category->name : 'بدون دسته‌بندی' }}
@@ -441,16 +441,16 @@
                             {{ \App\Services\PersianNumberService::convertToPersian($listing->views ?? 0) }} بازدید
                         </span>
                         <span class="w-1 h-1 bg-gray-300 rounded-full"></span>
-                        <span class="text-green-600 font-bold bg-green-50 px-2 py-0.5 rounded text-xs">نو - آکبند</span>
+                        <span class="text-green-600 font-bold bg-green-50 px-2 py-0.5 rounded text-xs whitespace-nowrap">نو - آکبند</span>
                     </div>
                 </div>
 
                 <!-- Auction Timer & Price -->
                 <div class="bg-background-light rounded-xl p-5 mb-6 border border-gray-200">
                     @if($listing->isActive() && $listing->ends_at)
-                        <div class="flex justify-between items-center mb-4 pb-4 border-b border-gray-200 border-dashed">
+                        <div class="flex justify-between items-start mb-4 pb-4 border-b border-gray-200 border-dashed flex-wrap gap-2">
                             <span class="text-gray-600 font-medium">زمان باقیمانده:</span>
-                            <div class="flex items-center gap-2 text-secondary font-bold text-xl tabular-nums dir-ltr">
+                            <div class="overflow-x-auto max-w-full">
                                 @livewire('auction-countdown', ['listing' => $listing])
                             </div>
                         </div>

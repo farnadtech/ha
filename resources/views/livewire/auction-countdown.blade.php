@@ -1,33 +1,27 @@
-<div x-data="countdown(@js($listing->ends_at))" x-init="startCountdown()" class="inline-flex items-center gap-2" dir="ltr">
+<div x-data="countdown(@js($listing->ends_at))" x-init="startCountdown()" class="inline-flex items-center gap-1" dir="ltr">
     <template x-if="!ended">
-        <div class="flex items-center gap-2">
+        <div class="flex items-center gap-1">
             <!-- Days -->
             <div class="flex flex-col items-center">
-                <span class="bg-secondary/10 text-secondary px-3 py-2 rounded-lg text-lg font-bold min-w-[50px] text-center" x-text="days"></span>
+                <span class="bg-secondary/10 text-secondary px-2 py-1.5 rounded-lg text-base font-bold min-w-[40px] text-center" x-text="days"></span>
                 <span class="text-xs text-gray-500 mt-1">روز</span>
             </div>
-            
-            <span class="text-2xl text-gray-400 font-bold">:</span>
-            
+            <span class="text-xl text-gray-400 font-bold">:</span>
             <!-- Hours -->
             <div class="flex flex-col items-center">
-                <span class="bg-secondary/10 text-secondary px-3 py-2 rounded-lg text-lg font-bold min-w-[50px] text-center" x-text="hours"></span>
+                <span class="bg-secondary/10 text-secondary px-2 py-1.5 rounded-lg text-base font-bold min-w-[40px] text-center" x-text="hours"></span>
                 <span class="text-xs text-gray-500 mt-1">ساعت</span>
             </div>
-            
-            <span class="text-2xl text-gray-400 font-bold">:</span>
-            
+            <span class="text-xl text-gray-400 font-bold">:</span>
             <!-- Minutes -->
             <div class="flex flex-col items-center">
-                <span class="bg-secondary/10 text-secondary px-3 py-2 rounded-lg text-lg font-bold min-w-[50px] text-center" x-text="minutes"></span>
+                <span class="bg-secondary/10 text-secondary px-2 py-1.5 rounded-lg text-base font-bold min-w-[40px] text-center" x-text="minutes"></span>
                 <span class="text-xs text-gray-500 mt-1">دقیقه</span>
             </div>
-            
-            <span class="text-2xl text-gray-400 font-bold">:</span>
-            
+            <span class="text-xl text-gray-400 font-bold">:</span>
             <!-- Seconds -->
             <div class="flex flex-col items-center">
-                <span class="bg-secondary/10 text-secondary px-3 py-2 rounded-lg text-lg font-bold min-w-[50px] text-center" x-text="seconds"></span>
+                <span class="bg-secondary/10 text-secondary px-2 py-1.5 rounded-lg text-base font-bold min-w-[40px] text-center" x-text="seconds"></span>
                 <span class="text-xs text-gray-500 mt-1">ثانیه</span>
             </div>
         </div>
