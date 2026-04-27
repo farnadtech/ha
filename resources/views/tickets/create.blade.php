@@ -67,12 +67,12 @@
                 </div>
             </div>
 
-            {{-- انتخاب حراجی - فقط وقتی به seller/buyer هست --}}
-            <div class="mb-5"
-                 x-show="ticketType === 'seller_to_buyer' || ticketType === 'buyer_to_seller'"
-                 x-transition>
+            {{-- انتخاب حراجی - برای همه type‌ها نشون داده میشه، فقط وقتی به seller/buyer اجباریه --}}
+            <div class="mb-5" x-show="ticketType !== ''" x-transition>
                 <label class="block text-sm font-medium text-gray-700 mb-2">
-                    حراجی مرتبط <span class="text-red-500">*</span>
+                    حراجی مرتبط
+                    <span class="text-red-500" x-show="ticketType === 'seller_to_buyer' || ticketType === 'buyer_to_seller'">*</span>
+                    <span class="text-xs text-gray-400 mr-1" x-show="ticketType === 'seller_to_admin' || ticketType === 'buyer_to_admin'">(اختیاری)</span>
                 </label>
                 @if($eligibleListings->isEmpty())
                     <div class="bg-amber-50 border border-amber-200 text-amber-700 px-4 py-3 rounded-xl text-sm">
@@ -84,7 +84,7 @@
                         <select name="listing_id" x-model="listingId"
                             class="w-full border border-gray-300 rounded-xl pr-4 pl-10 py-3 text-sm focus:ring-2 focus:ring-primary focus:border-primary appearance-none bg-white"
                             style="background-image:none !important; padding-left:2.5rem !important;">
-                            <option value="">-- انتخاب حراجی --</option>
+                            <option value="">-- انتخاب حراجی (اختیاری) --</option>
                             @foreach($eligibleListings as $listing)
                                 <option value="{{ $listing->id }}"
                                     {{ (old('listing_id', $preselectedListing?->id) == $listing->id) ? 'selected' : '' }}>
