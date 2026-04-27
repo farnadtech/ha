@@ -54,25 +54,31 @@ class TicketController extends Controller
     {
         $user = Auth::user();
 
+        $isAdminTicket = in_array($request->type, ['buyer_to_admin', 'seller_to_admin']);
+
         $request->validate([
-            'listing_id' => 'required|exists:listings,id',
+            'listing_id' => $isAdminTicket ? 'nullable|exists:listings,id' : 'required|exists:listings,id',
             'subject'    => 'required|string|max:255',
             'message'    => 'required|string|max:5000',
             'type'       => 'required|in:buyer_to_seller,buyer_to_admin,seller_to_buyer,seller_to_admin',
         ]);
 
-        $listing = Listing::findOrFail($request->listing_id);
+        $listing = $request->listing_id ? Listing::findOrFail($request->listing_id) : null;
 
-        // بررسی مجاز بودن ارسال تیکت
-        $this->authorizeTicketCreation($user, $listing, $request->type);
+        // بررسی مجاز بودن ارسال تیکت (فقط اگر listing انتخاب شده)
+        if ($listing) {
+            $this->authorizeTicketCreation($user, $listing, $request->type);
+        }
 
         // تعیین گیرنده
-        $recipientId = $this->resolveRecipient($user, $listing, $request->type);
+        $recipientId = $listing
+            ? $this->resolveRecipient($user, $listing, $request->type)
+            : null; // ادمین
 
         $ticket = Ticket::create([
             'creator_id'   => $user->id,
             'recipient_id' => $recipientId,
-            'listing_id'   => $listing->id,
+            'listing_id'   => $listing?->id,
             'subject'      => $request->subject,
             'type'         => $request->type,
             'priority'     => $request->priority ?? 'normal',

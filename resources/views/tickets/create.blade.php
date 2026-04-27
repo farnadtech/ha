@@ -23,37 +23,6 @@
         <form action="{{ route('tickets.store') }}" method="POST" x-data="{ listingId: '{{ old('listing_id', $preselectedListing?->id ?? '') }}', ticketType: '{{ old('type', '') }}' }">
             @csrf
 
-            {{-- انتخاب حراجی --}}
-            <div class="mb-5">
-                <label class="block text-sm font-medium text-gray-700 mb-2">
-                    حراجی مرتبط <span class="text-red-500">*</span>
-                </label>
-                @if($eligibleListings->isEmpty())
-                    <div class="bg-amber-50 border border-amber-200 text-amber-700 px-4 py-3 rounded-xl text-sm">
-                        <span class="material-symbols-outlined text-lg align-middle ml-1">warning</span>
-                        برای ارسال تیکت باید در یک حراجی برنده شده باشید.
-                    </div>
-                @else
-                    <div class="relative">
-                        <select name="listing_id" x-model="listingId"
-                            class="w-full border border-gray-300 rounded-xl pr-4 pl-10 py-3 text-sm focus:ring-2 focus:ring-primary focus:border-primary appearance-none bg-white"
-                            style="background-image:none !important; padding-left:2.5rem !important;"
-                            required>
-                            <option value="">-- انتخاب حراجی --</option>
-                            @foreach($eligibleListings as $listing)
-                                <option value="{{ $listing->id }}"
-                                    {{ (old('listing_id', $preselectedListing?->id) == $listing->id) ? 'selected' : '' }}>
-                                    {{ $listing->title }}
-                                </option>
-                            @endforeach
-                        </select>
-                        <span class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-gray-400">
-                            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 20 20"><path stroke="#6b7280" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M6 8l4 4 4-4"/></svg>
-                        </span>
-                    </div>
-                @endif
-            </div>
-
             {{-- نوع تیکت --}}
             <div class="mb-5">
                 <label class="block text-sm font-medium text-gray-700 mb-2">
@@ -96,6 +65,38 @@
                         </label>
                     @endif
                 </div>
+            </div>
+
+            {{-- انتخاب حراجی - فقط وقتی به seller/buyer هست --}}
+            <div class="mb-5"
+                 x-show="ticketType === 'seller_to_buyer' || ticketType === 'buyer_to_seller'"
+                 x-transition>
+                <label class="block text-sm font-medium text-gray-700 mb-2">
+                    حراجی مرتبط <span class="text-red-500">*</span>
+                </label>
+                @if($eligibleListings->isEmpty())
+                    <div class="bg-amber-50 border border-amber-200 text-amber-700 px-4 py-3 rounded-xl text-sm">
+                        <span class="material-symbols-outlined text-lg align-middle ml-1">warning</span>
+                        هیچ حراجی واجد شرایطی یافت نشد.
+                    </div>
+                @else
+                    <div class="relative">
+                        <select name="listing_id" x-model="listingId"
+                            class="w-full border border-gray-300 rounded-xl pr-4 pl-10 py-3 text-sm focus:ring-2 focus:ring-primary focus:border-primary appearance-none bg-white"
+                            style="background-image:none !important; padding-left:2.5rem !important;">
+                            <option value="">-- انتخاب حراجی --</option>
+                            @foreach($eligibleListings as $listing)
+                                <option value="{{ $listing->id }}"
+                                    {{ (old('listing_id', $preselectedListing?->id) == $listing->id) ? 'selected' : '' }}>
+                                    {{ $listing->title }}
+                                </option>
+                            @endforeach
+                        </select>
+                        <span class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-gray-400">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 20 20"><path stroke="#6b7280" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M6 8l4 4 4-4"/></svg>
+                        </span>
+                    </div>
+                @endif
             </div>
 
             {{-- موضوع --}}
