@@ -52,15 +52,15 @@
 </head>
 <body class="bg-gray-50 text-gray-900 antialiased min-h-screen flex items-center justify-center p-4">
     <div class="bg-white rounded-3xl shadow-2xl overflow-hidden w-full max-w-md p-8 sm:p-12">
-        <div class="flex items-center gap-3 mb-8">
+        <div style="display:flex; flex-direction:row; align-items:center; justify-content:center; gap:12px; margin-bottom:2rem; width:100%; direction:ltr;">
             @if($siteLogo)
                 <img src="{{ url('storage/' . $siteLogo) }}" alt="{{ $siteName }}" class="h-10 w-auto object-contain">
             @else
-                <div class="w-10 h-10 bg-primary/10 rounded-xl flex items-center justify-center text-primary">
-                    <span class="material-symbols-outlined text-2xl">{{ $siteIcon }}</span>
+                <div class="w-10 h-10 rounded-xl flex items-center justify-center" style="background-color: color-mix(in srgb, var(--color-primary) 10%, transparent);">
+                    <span class="material-symbols-outlined text-2xl" style="color: var(--color-primary);">{{ $siteIcon }}</span>
                 </div>
             @endif
-            <h1 class="text-xl font-black tracking-tight text-primary">{{ $siteName }}</h1>
+            <h1 class="text-xl font-black tracking-tight" style="color: var(--color-primary);">{{ $siteName }}</h1>
         </div>
         
         <div class="mb-8">

@@ -10,11 +10,11 @@
 </head>
 <body class="bg-gray-50 text-gray-900 antialiased min-h-screen flex items-center justify-center p-4">
 <div class="bg-white rounded-3xl shadow-2xl w-full max-w-md p-8 sm:p-12">
-    <div class="flex items-center gap-3 mb-8">
-        <div class="w-10 h-10 bg-primary/10 rounded-xl flex items-center justify-center text-primary">
-            <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 2L2 7l10 5 10-5-10-5z"/></svg>
+    <div style="display:flex; flex-direction:row; align-items:center; justify-content:center; gap:12px; margin-bottom:2rem; width:100%; direction:ltr;">
+        <div class="w-10 h-10 rounded-xl flex items-center justify-center" style="background-color: color-mix(in srgb, var(--color-primary) 10%, transparent);">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" style="color: var(--color-primary);"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 2L2 7l10 5 10-5-10-5z"/></svg>
         </div>
-        <h1 class="text-xl font-black tracking-tight">حراج<span class="text-primary">استون</span></h1>
+        <h1 class="text-xl font-black tracking-tight" style="color: var(--color-primary);">حراج<span>استون</span></h1>
     </div>
     @if($errors->any())
         <div class="bg-red-50 border-r-4 border-red-500 rounded-lg p-4 mb-6">

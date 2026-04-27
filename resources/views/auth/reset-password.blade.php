@@ -45,12 +45,12 @@
 </head>
 <body class="bg-background-light text-[#0d121b] antialiased min-h-screen flex items-center justify-center p-4">
     <div class="bg-white rounded-3xl shadow-2xl overflow-hidden w-full max-w-md p-8 sm:p-12">
-        <div class="flex items-center gap-3 mb-8">
-            <div class="w-10 h-10 bg-primary/10 rounded-xl flex items-center justify-center text-primary">
-                <span class="material-symbols-outlined text-2xl">gavel</span>
+        <div style="display:flex; flex-direction:row; align-items:center; justify-content:center; gap:12px; margin-bottom:2rem; width:100%; direction:ltr;">
+            <div class="w-10 h-10 rounded-xl flex items-center justify-center" style="background-color: color-mix(in srgb, var(--color-primary) 10%, transparent);">
+                <span class="material-symbols-outlined text-2xl" style="color: var(--color-primary);">gavel</span>
             </div>
-            <h1 class="text-xl font-black tracking-tight text-[#0d121b]">
-                حراج<span class="text-primary">استون</span>
+            <h1 class="text-xl font-black tracking-tight" style="color: var(--color-primary);">
+                حراج<span>استون</span>
             </h1>
         </div>
         
