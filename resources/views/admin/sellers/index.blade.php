@@ -93,26 +93,27 @@
 
     <!-- لیست -->
     <div class="bg-white rounded-lg border border-gray-200 overflow-hidden">
-        <table class="w-full">
-            <thead class="bg-gray-50 border-b border-gray-200">
-                <tr>
-                    <th class="px-6 py-3 text-right text-xs font-bold text-gray-700">شناسه</th>
-                    <th class="px-6 py-3 text-right text-xs font-bold text-gray-700">نام</th>
-                    <th class="px-6 py-3 text-right text-xs font-bold text-gray-700">فروشگاه</th>
-                    <th class="px-6 py-3 text-right text-xs font-bold text-gray-700">تاریخ درخواست</th>
-                    <th class="px-6 py-3 text-right text-xs font-bold text-gray-700">وضعیت</th>
-                    <th class="px-6 py-3 text-right text-xs font-bold text-gray-700">عملیات</th>
-                </tr>
-            </thead>
-            <tbody class="divide-y divide-gray-200">
+        <div class="overflow-x-auto">
+            <table class="min-w-full divide-y divide-gray-200">
+                <thead class="bg-gray-50">
+                    <tr>
+                        <th class="px-3 py-3 text-right text-xs font-bold text-gray-700 hidden sm:table-cell">شناسه</th>
+                        <th class="px-3 py-3 text-right text-xs font-bold text-gray-700">نام</th>
+                        <th class="px-3 py-3 text-right text-xs font-bold text-gray-700 hidden md:table-cell">فروشگاه</th>
+                        <th class="px-3 py-3 text-right text-xs font-bold text-gray-700 hidden lg:table-cell">تاریخ درخواست</th>
+                        <th class="px-3 py-3 text-right text-xs font-bold text-gray-700">وضعیت</th>
+                        <th class="px-3 py-3 text-right text-xs font-bold text-gray-700">عملیات</th>
+                    </tr>
+                </thead>
+            <tbody class="bg-white divide-y divide-gray-200">
                 @forelse($sellers as $seller)
-                <tr class="hover:bg-gray-50">
-                    <td class="px-6 py-4 text-sm">@persian($seller->id)</td>
-                    <td class="px-6 py-4">
-                        <div class="font-bold text-gray-900">{{ $seller->name }}</div>
+                <tr class="hover:bg-gray-50 transition-colors">
+                    <td class="px-3 py-4 text-sm text-gray-900 hidden sm:table-cell">@persian($seller->id)</td>
+                    <td class="px-3 py-4">
+                        <div class="font-bold text-gray-900 text-sm">{{ $seller->name }}</div>
                         <div class="text-xs text-gray-500">{{ $seller->email }}</div>
                     </td>
-                    <td class="px-6 py-4 text-sm">
+                    <td class="px-3 py-4 text-sm hidden md:table-cell">
                         @if($seller->store)
                             <a href="{{ route('stores.show', $seller->store->slug) }}" 
                                class="text-primary hover:underline" target="_blank">
@@ -122,49 +123,60 @@
                             <span class="text-gray-400">-</span>
                         @endif
                     </td>
-                    <td class="px-6 py-4 text-sm text-gray-600">
+                    <td class="px-3 py-4 text-sm text-gray-600 hidden lg:table-cell">
                         {{ \Morilog\Jalali\Jalalian::fromDateTime($seller->seller_requested_at)->format('Y/m/d') }}
                     </td>
-                    <td class="px-6 py-4">
+                    <td class="px-3 py-4">
                         @if($seller->seller_status === 'pending')
                             <span class="inline-flex items-center gap-1 bg-amber-100 text-amber-800 text-xs px-2 py-1 rounded-full">
                                 <span class="material-symbols-outlined text-sm">schedule</span>
-                                در انتظار
+                                <span class="hidden sm:inline">در انتظار</span>
                             </span>
                         @elseif($seller->seller_status === 'active')
                             <span class="inline-flex items-center gap-1 bg-green-100 text-green-800 text-xs px-2 py-1 rounded-full">
                                 <span class="material-symbols-outlined text-sm">check_circle</span>
-                                فعال
+                                <span class="hidden sm:inline">فعال</span>
                             </span>
                         @elseif($seller->seller_status === 'suspended')
                             <span class="inline-flex items-center gap-1 bg-red-100 text-red-800 text-xs px-2 py-1 rounded-full">
                                 <span class="material-symbols-outlined text-sm">block</span>
-                                تعلیق
+                                <span class="hidden sm:inline">تعلیق</span>
                             </span>
                         @elseif($seller->seller_status === 'rejected')
                             <span class="inline-flex items-center gap-1 bg-gray-100 text-gray-800 text-xs px-2 py-1 rounded-full">
                                 <span class="material-symbols-outlined text-sm">cancel</span>
-                                رد شده
+                                <span class="hidden sm:inline">رد شده</span>
                             </span>
                         @endif
                     </td>
-                    <td class="px-6 py-4">
-                        <a href="{{ route('admin.sellers.show', $seller) }}" 
-                           class="text-primary hover:text-primary-dark">
-                            <span class="material-symbols-outlined">visibility</span>
-                        </a>
+                    <td class="px-3 py-4 text-sm font-medium">
+                        <div class="flex items-center gap-1">
+                            <a href="{{ route('admin.sellers.show', $seller) }}" 
+                               class="text-primary hover:text-primary-dark" 
+                               title="مشاهده">
+                                <span class="material-symbols-outlined">visibility</span>
+                            </a>
+                            <a href="{{ route('admin.sellers.show', $seller) }}#edit-section" 
+                               class="text-blue-600 hover:text-blue-800" 
+                               title="ویرایش">
+                                <span class="material-symbols-outlined">edit</span>
+                            </a>
+                        </div>
                     </td>
                 </tr>
                 @empty
                 <tr>
-                    <td colspan="6" class="px-6 py-12 text-center text-gray-500">
-                        <span class="material-symbols-outlined text-6xl text-gray-300 mb-2">person_off</span>
-                        <p>فروشنده‌ای یافت نشد</p>
+                    <td colspan="6" class="px-6 py-12 text-center">
+                        <div class="flex flex-col items-center justify-center text-gray-400">
+                            <span class="material-symbols-outlined text-6xl mb-3">person_off</span>
+                            <p class="text-sm">فروشنده‌ای یافت نشد</p>
+                        </div>
                     </td>
                 </tr>
                 @endforelse
             </tbody>
         </table>
+        </div>
     </div>
 
     <div class="mt-6">

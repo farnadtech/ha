@@ -200,9 +200,9 @@
         @php
             $isAuctionGroup   = request()->routeIs('admin.listings.*') || request()->routeIs('admin.categories.*') || request()->routeIs('admin.category-attributes.*') || request()->routeIs('admin.bids.*');
             $isUsersGroup     = request()->routeIs('admin.users.*') || request()->routeIs('admin.sellers.*') || request()->routeIs('admin.store-name-requests.*') || request()->routeIs('admin.seller-reviews.*');
-            $isOrdersGroup    = request()->routeIs('admin.orders.*') || request()->routeIs('admin.financial-reports.*') || request()->routeIs('admin.withdrawals.*') || request()->routeIs('admin.shipping-methods.*') || request()->routeIs('admin.payment-gateways.*');
+            $isOrdersGroup    = request()->routeIs('admin.orders.*') || request()->routeIs('admin.financial-reports.*') || request()->routeIs('admin.withdrawals.*') || request()->routeIs('admin.shipping-methods.*');
             $isSupportGroup   = request()->routeIs('admin.tickets.*') || request()->routeIs('admin.comments.*') || request()->routeIs('admin.newsletter.*') || request()->routeIs('admin.notifications.*');
-            $isSettingsGroup  = request()->routeIs('admin.settings.*') || request()->routeIs('admin.homepage.*') || request()->routeIs('admin.theme.*') || request()->routeIs('admin.pages.*') || request()->routeIs('admin.notification-settings.*') || request()->routeIs('admin.sms-gateways.*');
+            $isSettingsGroup  = request()->routeIs('admin.settings.*') || request()->routeIs('admin.homepage.*') || request()->routeIs('admin.theme.*') || request()->routeIs('admin.pages.*') || request()->routeIs('admin.notification-settings.*') || request()->routeIs('admin.sms-gateways.*') || request()->routeIs('admin.payment-gateways.*');
         @endphp
 
         <nav class="flex-1 overflow-y-auto py-4 px-3 space-y-0.5">
@@ -324,12 +324,6 @@
                         <span class="material-symbols-outlined text-[18px]">local_shipping</span>
                         <span>روش‌های ارسال</span>
                     </a>
-                    <a href="{{ route('admin.payment-gateways.index') }}"
-                       class="nav-item flex items-center gap-3 px-3 py-2.5 rounded-xl transition-colors text-sm
-                              {{ request()->routeIs('admin.payment-gateways.*') ? 'bg-primary/10 text-primary font-bold' : 'text-gray-600 hover:bg-gray-100 hover:text-gray-900 font-medium' }}">
-                        <span class="material-symbols-outlined text-[18px]">credit_card</span>
-                        <span>درگاه‌های پرداخت</span>
-                    </a>
                 </div>
             </div>
 
@@ -421,6 +415,12 @@
                               {{ request()->routeIs('admin.sms-gateways.*') ? 'bg-primary/10 text-primary font-bold' : 'text-gray-600 hover:bg-gray-100 hover:text-gray-900 font-medium' }}">
                         <span class="material-symbols-outlined text-[18px]">sms</span>
                         <span>درگاه‌های پیامک</span>
+                    </a>
+                    <a href="{{ route('admin.payment-gateways.index') }}"
+                       class="nav-item flex items-center gap-3 px-3 py-2.5 rounded-xl transition-colors text-sm
+                              {{ request()->routeIs('admin.payment-gateways.*') ? 'bg-primary/10 text-primary font-bold' : 'text-gray-600 hover:bg-gray-100 hover:text-gray-900 font-medium' }}">
+                        <span class="material-symbols-outlined text-[18px]">credit_card</span>
+                        <span>درگاه‌های پرداخت</span>
                     </a>
                     @if(Route::has('admin.email-settings.index'))
                     <a href="{{ route('admin.email-settings.index') }}"
