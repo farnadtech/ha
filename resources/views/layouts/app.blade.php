@@ -122,6 +122,13 @@
     [wire\:offline]{display:none}
     [wire\:dirty]:not(textarea):not(input):not(select){display:none}
     </style>
+    <style>
+    @media (max-width: 767px) {
+        footer .grid > div { text-align: center !important; }
+        footer .grid > div a.inline-flex { justify-content: center; }
+        footer .grid > div .flex { justify-content: center; }
+    }
+    </style>
     @stack('styles')
 </head>
 <body class="bg-background-light text-[#0d121b] antialiased min-h-screen flex flex-col">
@@ -722,10 +729,9 @@
     @if($tfShow)
     <footer class="border-t border-[#e7ebf3] pt-12 pb-8 mt-auto" style="background:{{ $tfBg }};">
         <div class="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 mb-8">
-
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 mb-8" style="text-align: right;">
                 {{-- Brand column --}}
-                <div>
+                <div style="text-align: right;">
                     <a href="{{ route('listings.index') }}" class="inline-flex items-center gap-3 mb-4 group">
                         @if($tfLogo)
                             <img src="{{ url('storage/'.$tfLogo) }}" style="height:{{ $tfLogoSz }}px;width:auto;object-fit:contain;" alt="{{ $tfText }}">

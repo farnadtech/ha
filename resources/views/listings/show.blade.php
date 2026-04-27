@@ -1107,7 +1107,7 @@
                 <span class="material-symbols-outlined text-primary mt-1">shield</span>
                 <div>
                     <h4 class="font-bold text-gray-900 text-sm mb-1">امنیت خرید شما تضمین شده است</h4>
-                    <p class="text-xs text-gray-600 leading-relaxed">مبلغ پرداختی شما تا زمان تایید سلامت کالا توسط شما، نزد پرشین آکشن به امانت می‌ماند.</p>
+                    <p class="text-xs text-gray-600 leading-relaxed">مبلغ پرداختی شما تا زمان تایید سلامت کالا توسط شما، نزد {{ \App\Models\SiteSetting::get('site_name', config('app.name')) }} به امانت می‌ماند.</p>
                 </div>
             </div>
         </div>
