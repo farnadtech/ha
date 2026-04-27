@@ -55,7 +55,7 @@ class PaymentGatewayService
                 return $this->initiateZarinpalSandbox($transaction, $amountInRial, $user, $gatewayConfig);
             }
             
-            $larapay = app('larapay')->gateway($gatewayName, $gatewayConfig);
+            $larapay = app('larapay')->gateway($this->getGatewayClassName($gatewayName), $gatewayConfig);
             
             $result = $larapay->request(
                 $transaction->id,
@@ -111,7 +111,7 @@ class PaymentGatewayService
                 return $this->verifyZarinpalSandbox($transaction, $amountInRial, $token, $params);
             }
             
-            $larapay = app('larapay')->gateway($gatewayName, $gatewayConfig);
+            $larapay = app('larapay')->gateway($this->getGatewayClassName($gatewayName), $gatewayConfig);
             
             $result = $larapay->verify(
                 $transaction->id,
@@ -154,6 +154,18 @@ class PaymentGatewayService
                 'message' => 'خطا در تایید پرداخت: ' . $e->getMessage(),
             ];
         }
+    }
+
+    private function getGatewayClassName(string $gatewayName): string
+    {
+        $map = [
+            'zarinpal' => 'ZarinPal',
+            'zibal'    => 'Zibal',
+            'vandar'   => 'Vandar',
+            'payping'  => 'PayPing',
+        ];
+
+        return $map[$gatewayName] ?? ucfirst($gatewayName);
     }
 
     private function getGatewayConfig(PaymentGateway $gateway): array

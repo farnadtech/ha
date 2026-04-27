@@ -35,27 +35,27 @@
             @forelse($categories as $category)
             <div class="category-group" data-id="{{ $category->id }}">
                 <!-- Parent Category -->
-                <div class="flex items-center gap-3 p-4 hover:bg-gray-50 transition-colors">
-                    <span class="material-symbols-outlined text-gray-400 cursor-grab active:cursor-grabbing drag-handle">
+                <div class="flex items-center gap-2 p-3 sm:p-4 hover:bg-gray-50 transition-colors">
+                    <span class="material-symbols-outlined text-gray-400 cursor-grab active:cursor-grabbing drag-handle shrink-0">
                         drag_indicator
                     </span>
                     
                     @if($category->children->count() > 0)
-                    <button onclick="toggleChildren({{ $category->id }})" class="p-1 hover:bg-gray-200 rounded transition-colors">
+                    <button onclick="toggleChildren({{ $category->id }})" class="p-1 hover:bg-gray-200 rounded transition-colors shrink-0">
                         <span class="material-symbols-outlined text-gray-600 expand-icon" id="icon-{{ $category->id }}">
                             chevron_left
                         </span>
                     </button>
                     @else
-                    <span class="w-8"></span>
+                    <span class="w-7 shrink-0"></span>
                     @endif
                     
                     @if($category->icon)
-                        <span class="material-symbols-outlined text-gray-600">{{ $category->icon }}</span>
+                        <span class="material-symbols-outlined text-gray-600 shrink-0">{{ $category->icon }}</span>
                     @endif
                     
-                    <div class="flex-1">
-                        <h3 class="font-bold text-gray-900">{{ $category->name }}</h3>
+                    <div class="flex-1 min-w-0">
+                        <h3 class="font-bold text-gray-900 truncate">{{ $category->name }}</h3>
                         <p class="text-xs text-gray-500">
                             @persian($category->listings()->count()) حراجی
                             @if($category->children->count() > 0)
@@ -65,23 +65,23 @@
                     </div>
                     
                     @if($category->is_active)
-                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800">
+                        <span class="hidden sm:inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800 shrink-0">
                             فعال
                         </span>
                     @else
-                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-red-100 text-red-800">
+                        <span class="hidden sm:inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-red-100 text-red-800 shrink-0">
                             غیرفعال
                         </span>
                     @endif
                     
-                    <div class="flex items-center gap-2">
-                        <a href="{{ route('admin.categories.edit', $category) }}" class="p-2 text-blue-600 hover:bg-blue-50 rounded-lg transition-colors">
+                    <div class="flex items-center gap-1 shrink-0">
+                        <a href="{{ route('admin.categories.edit', $category) }}" class="p-1.5 sm:p-2 text-blue-600 hover:bg-blue-50 rounded-lg transition-colors">
                             <span class="material-symbols-outlined text-[18px]">edit</span>
                         </a>
                         <form action="{{ route('admin.categories.destroy', $category) }}" method="POST" class="inline" onsubmit="return confirm('آیا از حذف این دسته‌بندی مطمئن هستید؟')">
                             @csrf
                             @method('DELETE')
-                            <button type="submit" class="p-2 text-red-600 hover:bg-red-50 rounded-lg transition-colors">
+                            <button type="submit" class="p-1.5 sm:p-2 text-red-600 hover:bg-red-50 rounded-lg transition-colors">
                                 <span class="material-symbols-outlined text-[18px]">delete</span>
                             </button>
                         </form>
@@ -93,23 +93,23 @@
                 <div id="children-{{ $category->id }}" class="hidden bg-gray-50 border-t border-gray-200">
                     @foreach($category->children as $child)
                     <div class="border-b border-gray-200 last:border-b-0">
-                        <div class="flex items-center gap-3 p-4 pr-16 hover:bg-gray-100 transition-colors">
+                        <div class="flex items-center gap-2 p-3 sm:p-4 sm:pr-16 pr-10 hover:bg-gray-100 transition-colors">
                             @if($child->children->count() > 0)
-                            <button onclick="toggleGrandchildren({{ $child->id }})" class="p-1 hover:bg-gray-200 rounded transition-colors">
+                            <button onclick="toggleGrandchildren({{ $child->id }})" class="p-1 hover:bg-gray-200 rounded transition-colors shrink-0">
                                 <span class="material-symbols-outlined text-gray-600 text-sm expand-icon" id="icon-grand-{{ $child->id }}">
                                     chevron_left
                                 </span>
                             </button>
                             @else
-                            <span class="text-gray-400">└─</span>
+                            <span class="text-gray-400 shrink-0">└─</span>
                             @endif
                             
                             @if($child->icon)
-                                <span class="material-symbols-outlined text-gray-500 text-[20px]">{{ $child->icon }}</span>
+                                <span class="material-symbols-outlined text-gray-500 text-[20px] shrink-0">{{ $child->icon }}</span>
                             @endif
                             
-                            <div class="flex-1">
-                                <h4 class="font-medium text-gray-800">{{ $child->name }}</h4>
+                            <div class="flex-1 min-w-0">
+                                <h4 class="font-medium text-gray-800 truncate">{{ $child->name }}</h4>
                                 <p class="text-xs text-gray-500">
                                     @persian($child->listings()->count()) حراجی
                                     @if($child->children->count() > 0)
@@ -119,26 +119,26 @@
                             </div>
                             
                             @if($child->is_active)
-                                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800">
+                                <span class="hidden sm:inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800 shrink-0">
                                     فعال
                                 </span>
                             @else
-                                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-red-100 text-red-800">
+                                <span class="hidden sm:inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-red-100 text-red-800 shrink-0">
                                     غیرفعال
                                 </span>
                             @endif
                             
-                            <div class="flex items-center gap-2">
-                                <a href="{{ route('admin.category-attributes.index', $child) }}" class="p-2 text-purple-600 hover:bg-purple-50 rounded-lg transition-colors" title="مدیریت ویژگی‌ها">
+                            <div class="flex items-center gap-1 shrink-0">
+                                <a href="{{ route('admin.category-attributes.index', $child) }}" class="p-1.5 sm:p-2 text-purple-600 hover:bg-purple-50 rounded-lg transition-colors" title="مدیریت ویژگی‌ها">
                                     <span class="material-symbols-outlined text-[18px]">tune</span>
                                 </a>
-                                <a href="{{ route('admin.categories.edit', $child) }}" class="p-2 text-blue-600 hover:bg-blue-50 rounded-lg transition-colors">
+                                <a href="{{ route('admin.categories.edit', $child) }}" class="p-1.5 sm:p-2 text-blue-600 hover:bg-blue-50 rounded-lg transition-colors">
                                     <span class="material-symbols-outlined text-[18px]">edit</span>
                                 </a>
                                 <form action="{{ route('admin.categories.destroy', $child) }}" method="POST" class="inline" onsubmit="return confirm('آیا از حذف این زیردسته مطمئن هستید؟')">
                                     @csrf
                                     @method('DELETE')
-                                    <button type="submit" class="p-2 text-red-600 hover:bg-red-50 rounded-lg transition-colors">
+                                    <button type="submit" class="p-1.5 sm:p-2 text-red-600 hover:bg-red-50 rounded-lg transition-colors">
                                         <span class="material-symbols-outlined text-[18px]">delete</span>
                                     </button>
                                 </form>
@@ -149,39 +149,39 @@
                         @if($child->children->count() > 0)
                         <div id="grandchildren-{{ $child->id }}" class="hidden bg-gray-100">
                             @foreach($child->children as $grandchild)
-                            <div class="flex items-center gap-3 p-4 pr-24 hover:bg-gray-200 transition-colors border-b border-gray-300 last:border-b-0">
-                                <span class="text-gray-400">└──</span>
+                            <div class="flex items-center gap-2 p-3 sm:p-4 sm:pr-24 pr-14 hover:bg-gray-200 transition-colors border-b border-gray-300 last:border-b-0">
+                                <span class="text-gray-400 shrink-0">└──</span>
                                 
                                 @if($grandchild->icon)
-                                    <span class="material-symbols-outlined text-gray-500 text-[18px]">{{ $grandchild->icon }}</span>
+                                    <span class="material-symbols-outlined text-gray-500 text-[18px] shrink-0">{{ $grandchild->icon }}</span>
                                 @endif
                                 
-                                <div class="flex-1">
-                                    <h5 class="font-medium text-gray-700 text-sm">{{ $grandchild->name }}</h5>
+                                <div class="flex-1 min-w-0">
+                                    <h5 class="font-medium text-gray-700 text-sm truncate">{{ $grandchild->name }}</h5>
                                     <p class="text-xs text-gray-500">@persian($grandchild->listings()->count()) حراجی</p>
                                 </div>
                                 
                                 @if($grandchild->is_active)
-                                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800">
+                                    <span class="hidden sm:inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800 shrink-0">
                                         فعال
                                     </span>
                                 @else
-                                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-red-100 text-red-800">
+                                    <span class="hidden sm:inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-red-100 text-red-800 shrink-0">
                                         غیرفعال
                                     </span>
                                 @endif
                                 
-                                <div class="flex items-center gap-2">
-                                    <a href="{{ route('admin.category-attributes.index', $grandchild) }}" class="p-2 text-purple-600 hover:bg-purple-50 rounded-lg transition-colors" title="مدیریت ویژگی‌ها">
+                                <div class="flex items-center gap-1 shrink-0">
+                                    <a href="{{ route('admin.category-attributes.index', $grandchild) }}" class="p-1.5 sm:p-2 text-purple-600 hover:bg-purple-50 rounded-lg transition-colors" title="مدیریت ویژگی‌ها">
                                         <span class="material-symbols-outlined text-[18px]">tune</span>
                                     </a>
-                                    <a href="{{ route('admin.categories.edit', $grandchild) }}" class="p-2 text-blue-600 hover:bg-blue-50 rounded-lg transition-colors">
+                                    <a href="{{ route('admin.categories.edit', $grandchild) }}" class="p-1.5 sm:p-2 text-blue-600 hover:bg-blue-50 rounded-lg transition-colors">
                                         <span class="material-symbols-outlined text-[18px]">edit</span>
                                     </a>
                                     <form action="{{ route('admin.categories.destroy', $grandchild) }}" method="POST" class="inline" onsubmit="return confirm('آیا از حذف این دسته مطمئن هستید؟')">
                                         @csrf
                                         @method('DELETE')
-                                        <button type="submit" class="p-2 text-red-600 hover:bg-red-50 rounded-lg transition-colors">
+                                        <button type="submit" class="p-1.5 sm:p-2 text-red-600 hover:bg-red-50 rounded-lg transition-colors">
                                             <span class="material-symbols-outlined text-[18px]">delete</span>
                                         </button>
                                     </form>
