@@ -31,37 +31,46 @@
     }
     
     function j2g(jy, jm, jd) {
-        jy += 1595;
-        let days = 365 * jy + Math.floor(jy / 33) * 8 + Math.floor((jy % 33 + 3) / 4) + 78 + jd;
-        if (jm < 7) days += (jm - 1) * 31;
-        else days += (jm - 7) * 30 + 186;
+        // الگوریتم معتبر تبدیل جلالی به میلادی
+        let jy1 = jy - 979;
+        let jm1 = jm - 1;
+        let jd1 = jd - 1;
         
-        let gy = 400 * Math.floor(days / 146097);
-        days %= 146097;
-        let flag = true;
-        if (days >= 36525) {
-            days--;
-            gy += 100 * Math.floor(days / 36524);
-            days %= 36524;
-            if (days >= 365) days++;
-            else flag = false;
+        let j_day_no = 365 * jy1 + Math.floor(jy1 / 33) * 8 + Math.floor((jy1 % 33 + 3) / 4);
+        for (let i = 0; i < jm1; ++i)
+            j_day_no += (i < 6) ? 31 : 30;
+        j_day_no += jd1;
+        
+        let g_day_no = j_day_no + 79;
+        
+        let gy = 1600 + 400 * Math.floor(g_day_no / 146097);
+        g_day_no = g_day_no % 146097;
+        
+        let leap = true;
+        if (g_day_no >= 36525) {
+            g_day_no--;
+            gy += 100 * Math.floor(g_day_no / 36524);
+            g_day_no = g_day_no % 36524;
+            if (g_day_no >= 365) g_day_no++;
+            else leap = false;
         }
-        if (flag) {
-            gy += 4 * Math.floor(days / 1461);
-            days %= 1461;
-            if (days >= 366) {
-                days--;
-                gy += Math.floor(days / 365);
-                days = days % 365;
-            }
+        
+        gy += 4 * Math.floor(g_day_no / 1461);
+        g_day_no %= 1461;
+        
+        if (g_day_no >= 366) {
+            leap = false;
+            g_day_no--;
+            gy += Math.floor(g_day_no / 365);
+            g_day_no = g_day_no % 365;
         }
-        const g_d_m = [0, 31, flag && ((gy % 4 === 0 && gy % 100 !== 0) || gy % 400 === 0) ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
-        let gm = 0;
-        while (gm < 13 && days >= g_d_m[gm]) {
-            days -= g_d_m[gm];
-            gm++;
-        }
-        return new Date(gy, gm - 1, days + 1);
+        
+        const g_days_in_month = [31, (leap ? 29 : 28), 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+        let gm;
+        for (gm = 0; gm < 12 && g_day_no >= g_days_in_month[gm]; gm++)
+            g_day_no -= g_days_in_month[gm];
+        
+        return new Date(gy, gm, g_day_no + 1);
     }
     
     function jDaysInMonth(jy, jm) {
