@@ -23,6 +23,21 @@
         padding-left: 2.5rem !important;
         padding-right: 0.75rem !important;
     }
+
+    /* responsive grid for auction settings */
+    .auction-settings-grid {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 1rem;
+    }
+    @media (min-width: 768px) {
+        .auction-settings-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+    }
+    .auction-settings-grid .col-span-full {
+        grid-column: 1 / -1;
+    }
 </style>
 @endpush
 
@@ -96,7 +111,7 @@
             <div class="border-t border-gray-200 pt-6">
                 <h3 class="text-lg font-bold text-gray-900 mb-4">تنظیمات مزایده</h3>
                 
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div class="auction-settings-grid">
                     <div>
                         <label class="block text-sm font-medium text-gray-700 mb-2">قیمت شروع (تومان) *</label>
                         <input type="number" name="starting_price" value="{{ old('starting_price') }}" required min="0"
@@ -152,7 +167,7 @@
                     </div>
 
                     @if($forceDuration)
-                    <div class="col-span-2">
+                    <div class="col-span-full">
                         <div class="bg-blue-50 border border-blue-200 rounded-lg p-4">
                             <div class="flex items-start gap-3">
                                 <span class="material-symbols-outlined text-blue-600 mt-0.5">info</span>
