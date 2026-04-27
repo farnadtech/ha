@@ -37,11 +37,18 @@ class TicketController extends Controller
         return view('admin.tickets.index', compact('tickets', 'openCount', 'totalCount'));
     }
 
-    public function create()
+    public function create(Request $request)
     {
         $users    = User::where('role', '!=', 'admin')->orderBy('name')->get(['id', 'name', 'role', 'seller_status']);
         $listings = collect(); // خالی - با AJAX پر می‌شه
-        return view('admin.tickets.create', compact('users', 'listings'));
+        
+        // اگر listing_id در query string باشه، اطلاعات اون رو بگیر
+        $preselectedListing = null;
+        if ($request->filled('listing_id')) {
+            $preselectedListing = Listing::with('seller')->find($request->listing_id);
+        }
+        
+        return view('admin.tickets.create', compact('users', 'listings', 'preselectedListing'));
     }
 
     public function store(Request $request)

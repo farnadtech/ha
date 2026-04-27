@@ -1543,7 +1543,7 @@ function toggleEditPriceInput(checkbox, methodId) {
 
 // Seller Contact
 function contactSeller() {
-    window.location.href = `/admin/stores/{{ $listing->store->id }}/message`;
+    window.location.href = '{{ route('admin.tickets.create', ['listing_id' => $listing->id]) }}';
 }
 
 // Close modal on outside click

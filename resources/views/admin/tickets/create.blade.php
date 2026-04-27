@@ -23,7 +23,7 @@
     @endif
 
     <div class="bg-white rounded-2xl border border-gray-200 p-6"
-         x-data="adminTicketForm('{{ route('admin.tickets.listings-for-user') }}')">
+         x-data="adminTicketForm('{{ route('admin.tickets.listings-for-user') }}', {{ isset($preselectedListing) && $preselectedListing ? $preselectedListing->id : 'null' }}, {{ isset($preselectedListing) && $preselectedListing ? $preselectedListing->seller_id : 'null' }})">
         <form action="{{ route('admin.tickets.store') }}" method="POST">
             @csrf
 
@@ -36,7 +36,8 @@
                     class="w-full border border-gray-300 rounded-xl px-4 py-3 text-sm focus:ring-2 focus:ring-primary focus:border-primary">
                     <option value="">-- انتخاب کاربر --</option>
                     @foreach($users as $user)
-                        <option value="{{ $user->id }}" {{ old('recipient_id') == $user->id ? 'selected' : '' }}>
+                        <option value="{{ $user->id }}" 
+                            {{ old('recipient_id', isset($preselectedListing) && $preselectedListing ? $preselectedListing->seller_id : null) == $user->id ? 'selected' : '' }}>
                             {{ $user->name }} ({{ $user->isSeller() ? 'فروشنده' : 'خریدار' }})
                         </option>
                     @endforeach
@@ -109,10 +110,10 @@
 </div>
 
 <script>
-function adminTicketForm(apiUrl) {
+function adminTicketForm(apiUrl, preselectedListingId = null, preselectedSellerId = null) {
     return {
-        recipientId: '{{ old('recipient_id', '') }}',
-        listingId: '{{ old('listing_id', '') }}',
+        recipientId: preselectedSellerId ? String(preselectedSellerId) : '{{ old('recipient_id', '') }}',
+        listingId: preselectedListingId ? String(preselectedListingId) : '{{ old('listing_id', '') }}',
         listings: [],
         loading: false,
 
@@ -123,7 +124,10 @@ function adminTicketForm(apiUrl) {
                 return;
             }
             this.loading = true;
-            this.listingId = '';
+            // فقط اگر از قبل listing انتخاب نشده بود، listingId رو خالی کن
+            if (!preselectedListingId) {
+                this.listingId = '';
+            }
             fetch(apiUrl + '?user_id=' + this.recipientId, {
                 headers: {
                     'X-Requested-With': 'XMLHttpRequest',
@@ -134,6 +138,10 @@ function adminTicketForm(apiUrl) {
             .then(data => {
                 this.listings = data;
                 this.loading = false;
+                // اگر preselected listing داریم و در لیست هست، انتخابش کن
+                if (preselectedListingId && data.some(l => l.id == preselectedListingId)) {
+                    this.listingId = String(preselectedListingId);
+                }
             })
             .catch(() => { this.loading = false; });
         },

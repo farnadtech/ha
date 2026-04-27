@@ -436,7 +436,20 @@
                     <div class="flex items-center gap-2 flex-wrap text-sm text-gray-500">
                         <span class="flex items-center gap-1">
                             <span class="material-symbols-outlined text-lg">category</span>
-                            {{ $listing->category ? $listing->category->name : 'بدون دسته‌بندی' }}
+                            @if($listing->category)
+                                @php
+                                    // ساخت مسیر کامل دسته‌بندی
+                                    $categoryPath = collect();
+                                    $cat = $listing->category;
+                                    while ($cat) {
+                                        $categoryPath->prepend($cat);
+                                        $cat = $cat->parent;
+                                    }
+                                @endphp
+                                {{ $categoryPath->pluck('name')->join(' > ') }}
+                            @else
+                                بدون دسته‌بندی
+                            @endif
                         </span>
                         <span class="w-1 h-1 bg-gray-300 rounded-full"></span>
                         <span class="flex items-center gap-1">
@@ -942,7 +955,22 @@
                                     <!-- Category -->
                                     <tr class="bg-gray-50">
                                         <td class="px-6 py-4 font-medium text-gray-900 w-1/3">دسته‌بندی</td>
-                                        <td class="px-6 py-4 text-gray-600">{{ $listing->category ? $listing->category->name : 'بدون دسته‌بندی' }}</td>
+                                        <td class="px-6 py-4 text-gray-600">
+                                            @if($listing->category)
+                                                @php
+                                                    // ساخت مسیر کامل دسته‌بندی
+                                                    $categoryPath = collect();
+                                                    $cat = $listing->category;
+                                                    while ($cat) {
+                                                        $categoryPath->prepend($cat);
+                                                        $cat = $cat->parent;
+                                                    }
+                                                @endphp
+                                                {{ $categoryPath->pluck('name')->join(' > ') }}
+                                            @else
+                                                بدون دسته‌بندی
+                                            @endif
+                                        </td>
                                     </tr>
                                     
                                     <!-- Custom Attributes -->
