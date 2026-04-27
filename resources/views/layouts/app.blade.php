@@ -376,7 +376,7 @@
                                 <span id="notificationBadge" class="hidden absolute top-1 right-1 w-2 h-2 bg-red-500 rounded-full"></span>
                             </button>
                             
-                            <div id="notificationMenu" class="hidden absolute left-0 mt-2 w-80 bg-white rounded-xl shadow-xl z-50 border border-gray-100 overflow-hidden">
+                            <div id="notificationMenu" class="hidden absolute left-0 mt-2 w-80 bg-white rounded-xl shadow-xl z-50 border border-gray-100 overflow-hidden" style="max-width: calc(100vw - 16px);">
                                 <div class="px-4 py-3 border-b border-gray-100 flex items-center justify-between">
                                     <h3 class="font-bold text-gray-900">اعلان‌ها</h3>
                                     <a href="{{ route('user.notifications.index') }}" class="text-xs text-primary hover:text-blue-700">مشاهده همه</a>
@@ -399,6 +399,22 @@
                             
                             if (notificationsOpen) {
                                 menu.classList.remove('hidden');
+                                // روی موبایل: fixed وسط صفحه
+                                if (window.innerWidth < 640) {
+                                    menu.style.position = 'fixed';
+                                    menu.style.top = '60px';
+                                    menu.style.left = '8px';
+                                    menu.style.right = '8px';
+                                    menu.style.width = 'auto';
+                                    menu.style.maxWidth = '100%';
+                                    menu.style.zIndex = '9999';
+                                } else {
+                                    menu.style.position = '';
+                                    menu.style.top = '';
+                                    menu.style.left = '';
+                                    menu.style.right = '';
+                                    menu.style.width = '';
+                                }
                                 loadNotifications();
                             } else {
                                 menu.classList.add('hidden');

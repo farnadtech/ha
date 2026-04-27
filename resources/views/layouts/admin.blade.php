@@ -527,6 +527,7 @@
                          x-transition:leave-start="opacity-100 scale-100"
                          x-transition:leave-end="opacity-0 scale-95"
                          class="absolute left-0 mt-2 w-80 bg-white rounded-xl shadow-lg border border-gray-200 z-50"
+                         :style="window.innerWidth < 640 ? 'position:fixed;top:60px;left:8px;right:8px;width:auto;max-width:100%;z-index:9999;' : ''"
                          style="display: none;">
                         
                         <!-- Header -->

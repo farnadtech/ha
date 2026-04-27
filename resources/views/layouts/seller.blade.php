@@ -212,6 +212,21 @@
                     var panel = document.getElementById('sellerNotifPanel');
                     if (sellerNotifOpen) {
                         panel.classList.remove('hidden');
+                        if (window.innerWidth < 640) {
+                            panel.style.position = 'fixed';
+                            panel.style.top = '60px';
+                            panel.style.left = '8px';
+                            panel.style.right = '8px';
+                            panel.style.width = 'auto';
+                            panel.style.maxWidth = '100%';
+                            panel.style.zIndex = '9999';
+                        } else {
+                            panel.style.position = '';
+                            panel.style.top = '';
+                            panel.style.left = '';
+                            panel.style.right = '';
+                            panel.style.width = '';
+                        }
                         loadSellerNotifs();
                     } else {
                         panel.classList.add('hidden');
