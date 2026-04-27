@@ -192,11 +192,6 @@
                     </div>
                 </div>
 
-                {{-- Mobile Search Button --}}
-                <button onclick="toggleMobileSearch()" class="md:hidden p-2 text-gray-500 hover:text-primary rounded-lg transition-colors" aria-label="جستجو">
-                    <span class="material-symbols-outlined">search</span>
-                </button>
-
                 {{-- Mobile Search Overlay --}}
                 <div id="mobileSearchOverlay" class="hidden fixed inset-0 z-50 bg-black/50 md:hidden" onclick="toggleMobileSearch()"></div>
                 <div id="mobileSearchBar" class="hidden fixed top-0 left-0 right-0 z-50 bg-white shadow-lg p-3 md:hidden">
@@ -214,6 +209,10 @@
                             <span class="material-symbols-outlined">close</span>
                         </button>
                     </form>
+                    {{-- Mobile Live Search Suggestions --}}
+                    <div id="mobileSuggestions" class="hidden mt-2 bg-white rounded-xl border border-gray-200 overflow-hidden max-h-80 overflow-y-auto">
+                        <div id="mobileSuggestionsList"></div>
+                    </div>
                 </div>
                 @endif
                 
@@ -399,6 +398,12 @@
                 
                 <!-- Left Side: User Actions -->
                 <div class="flex items-center gap-2 sm:gap-4 shrink-0">
+                    @if($thSearch)
+                    {{-- Mobile Search Button - فقط موبایل --}}
+                    <button onclick="toggleMobileSearch()" class="md:hidden p-2 text-gray-500 hover:text-primary rounded-lg transition-colors" aria-label="جستجو">
+                        <span class="material-symbols-outlined">search</span>
+                    </button>
+                    @endif
                     @auth
                         <!-- Notifications Dropdown -->
                         <div class="relative" id="notificationDropdown">
@@ -875,9 +880,54 @@
         if (isHidden) {
             setTimeout(function() {
                 var inp = document.getElementById('mobileSearchInput');
-                if (inp) inp.focus();
+                if (inp) {
+                    inp.focus();
+                    // اتصال live search به mobile input
+                    initMobileLiveSearch(inp);
+                }
             }, 100);
         }
+    }
+
+    function initMobileLiveSearch(input) {
+        if (input._liveSearchInit) return;
+        input._liveSearchInit = true;
+        var suggestionsContainer = document.getElementById('mobileSuggestions');
+        var suggestionsList = document.getElementById('mobileSuggestionsList');
+        var searchTimeout;
+
+        input.addEventListener('input', function() {
+            clearTimeout(searchTimeout);
+            var query = this.value.trim();
+            if (query.length < 2) {
+                suggestionsContainer.classList.add('hidden');
+                return;
+            }
+            searchTimeout = setTimeout(function() {
+                fetch('/api/search/suggestions?q=' + encodeURIComponent(query), {
+                    headers: { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' }
+                })
+                .then(function(r) { return r.json(); })
+                .then(function(data) {
+                    suggestionsList.innerHTML = '';
+                    if (!data.suggestions || data.suggestions.length === 0) {
+                        suggestionsContainer.classList.add('hidden');
+                        return;
+                    }
+                    data.suggestions.forEach(function(item) {
+                        var a = document.createElement('a');
+                        a.href = item.url || ('/listings?search=' + encodeURIComponent(item.title));
+                        a.className = 'flex items-center gap-3 px-4 py-3 hover:bg-gray-50 border-b border-gray-100 transition-colors';
+                        a.innerHTML = '<span class="material-symbols-outlined text-gray-400 text-lg flex-shrink-0">search</span>' +
+                            '<div class="flex-1 min-w-0"><p class="text-sm font-medium text-gray-800 truncate">' + item.title + '</p>' +
+                            (item.category ? '<p class="text-xs text-gray-400">' + item.category + '</p>' : '') + '</div>';
+                        suggestionsList.appendChild(a);
+                    });
+                    suggestionsContainer.classList.remove('hidden');
+                })
+                .catch(function() { suggestionsContainer.classList.add('hidden'); });
+            }, 250);
+        });
     }
     </script>
 </body>

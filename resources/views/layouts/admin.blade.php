@@ -476,6 +476,11 @@
             </div>
             
             <div class="flex items-center gap-4">
+                {{-- Mobile search button - فقط موبایل --}}
+                <button onclick="toggleAdminMobileSearch()" class="sm:hidden p-2 text-gray-500 hover:text-primary rounded-lg transition-colors">
+                    <span class="material-symbols-outlined">search</span>
+                </button>
+
                 <div class="relative hidden sm:block" x-data="adminSearch()" @click.away="open = false">
                     <span class="material-symbols-outlined absolute left-3 top-2.5 text-gray-400 text-[20px] pointer-events-none">search</span>
                     <input
@@ -492,10 +497,6 @@
                         autocomplete="off"
                     />
 
-                {{-- Mobile search button --}}
-                <button onclick="toggleAdminMobileSearch()" class="sm:hidden p-2 text-gray-500 hover:text-primary rounded-lg transition-colors">
-                    <span class="material-symbols-outlined">search</span>
-                </button>
                     {{-- Dropdown --}}
                     <div x-show="open && results.length > 0"
                          x-transition:enter="transition ease-out duration-150"
