@@ -200,7 +200,7 @@
         @php
             $isAuctionGroup   = request()->routeIs('admin.listings.*') || request()->routeIs('admin.categories.*') || request()->routeIs('admin.category-attributes.*') || request()->routeIs('admin.bids.*');
             $isUsersGroup     = request()->routeIs('admin.users.*') || request()->routeIs('admin.sellers.*') || request()->routeIs('admin.store-name-requests.*') || request()->routeIs('admin.seller-reviews.*');
-            $isOrdersGroup    = request()->routeIs('admin.orders.*') || request()->routeIs('admin.financial-reports.*') || request()->routeIs('admin.withdrawals.*') || request()->routeIs('admin.shipping-methods.*');
+            $isOrdersGroup    = request()->routeIs('admin.orders.*') || request()->routeIs('admin.financial-reports.*') || request()->routeIs('admin.withdrawals.*') || request()->routeIs('admin.shipping-methods.*') || request()->routeIs('admin.payment-transactions.*');
             $isSupportGroup   = request()->routeIs('admin.tickets.*') || request()->routeIs('admin.comments.*') || request()->routeIs('admin.newsletter.*') || request()->routeIs('admin.notifications.*');
             $isSettingsGroup  = request()->routeIs('admin.settings.*') || request()->routeIs('admin.homepage.*') || request()->routeIs('admin.theme.*') || request()->routeIs('admin.pages.*') || request()->routeIs('admin.notification-settings.*') || request()->routeIs('admin.sms-gateways.*') || request()->routeIs('admin.payment-gateways.*');
         @endphp
@@ -301,6 +301,16 @@
                               {{ request()->routeIs('admin.orders.*') ? 'bg-primary/10 text-primary font-bold' : 'text-gray-600 hover:bg-gray-100 hover:text-gray-900 font-medium' }}">
                         <span class="material-symbols-outlined text-[18px]">shopping_bag</span>
                         <span>سفارشات</span>
+                    </a>
+                    <a href="{{ route('admin.payment-transactions.index') }}"
+                       class="nav-item flex items-center gap-3 px-3 py-2.5 rounded-xl transition-colors text-sm
+                              {{ request()->routeIs('admin.payment-transactions.*') ? 'bg-primary/10 text-primary font-bold' : 'text-gray-600 hover:bg-gray-100 hover:text-gray-900 font-medium' }}">
+                        <span class="material-symbols-outlined text-[18px]">receipt_long</span>
+                        <span>تراکنش‌های پرداخت</span>
+                        @php $pendingTransactionsCount = \App\Models\WalletTransaction::where('type', 'deposit')->where('status', 'pending')->count(); @endphp
+                        @if($pendingTransactionsCount > 0)
+                            <span class="bg-yellow-500 text-white text-[10px] px-1.5 py-0.5 rounded-full mr-auto">@persian($pendingTransactionsCount)</span>
+                        @endif
                     </a>
                     <a href="{{ route('admin.financial-reports.index') }}"
                        class="nav-item flex items-center gap-3 px-3 py-2.5 rounded-xl transition-colors text-sm

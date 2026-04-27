@@ -213,6 +213,11 @@ Route::middleware('auth')->group(function () {
         Route::put('/payment-gateways/{gateway}', [\App\Http\Controllers\Admin\PaymentGatewayController::class, 'update'])->name('admin.payment-gateways.update');
         Route::patch('/payment-gateways/{gateway}/toggle', [\App\Http\Controllers\Admin\PaymentGatewayController::class, 'toggle'])->name('admin.payment-gateways.toggle');
 
+        // Payment Transactions
+        Route::get('/payment-transactions', [\App\Http\Controllers\Admin\PaymentTransactionController::class, 'index'])->name('admin.payment-transactions.index');
+        Route::get('/payment-transactions/export', [\App\Http\Controllers\Admin\PaymentTransactionController::class, 'export'])->name('admin.payment-transactions.export');
+        Route::get('/payment-transactions/{transaction}', [\App\Http\Controllers\Admin\PaymentTransactionController::class, 'show'])->name('admin.payment-transactions.show');
+
         // SMS Gateways
         Route::get('/sms-gateways', [\App\Http\Controllers\Admin\SmsGatewayController::class, 'index'])->name('admin.sms-gateways.index');
         Route::post('/sms-gateways', [\App\Http\Controllers\Admin\SmsGatewayController::class, 'save'])->name('admin.sms-gateways.save');
