@@ -28,10 +28,12 @@ class PaymentTransactionController extends Controller
 
         // فیلتر بر اساس تاریخ
         if ($request->filled('from_date')) {
-            $query->whereDate('created_at', '>=', $request->from_date);
+            $fromDate = $this->parseJalaliDate($request->from_date);
+            if ($fromDate) $query->whereDate('created_at', '>=', $fromDate);
         }
         if ($request->filled('to_date')) {
-            $query->whereDate('created_at', '<=', $request->to_date);
+            $toDate = $this->parseJalaliDate($request->to_date);
+            if ($toDate) $query->whereDate('created_at', '<=', $toDate);
         }
 
         // جستجو بر اساس کاربر یا شناسه تراکنش
@@ -72,10 +74,12 @@ class PaymentTransactionController extends Controller
             $query->where('gateway', $request->gateway);
         }
         if ($request->filled('from_date')) {
-            $query->whereDate('created_at', '>=', $request->from_date);
+            $fromDate = $this->parseJalaliDate($request->from_date);
+            if ($fromDate) $query->whereDate('created_at', '>=', $fromDate);
         }
         if ($request->filled('to_date')) {
-            $query->whereDate('created_at', '<=', $request->to_date);
+            $toDate = $this->parseJalaliDate($request->to_date);
+            if ($toDate) $query->whereDate('created_at', '<=', $toDate);
         }
         if ($request->filled('search')) {
             $search = $request->search;
@@ -109,18 +113,23 @@ class PaymentTransactionController extends Controller
                 'شناسه',
                 'نام کاربر',
                 'موبایل',
-                'مبلغ (تومان)',
+                'مبلغ واریز به کیف پول (تومان)',
                 'مالیات (تومان)',
-                'مبلغ نهایی (تومان)',
+                'مبلغ پرداخت شده (تومان)',
                 'درگاه',
                 'شناسه تراکنش',
                 'کد پیگیری',
                 'وضعیت',
-                'تاریخ',
+                'تاریخ شمسی',
+                'تاریخ میلادی',
             ]);
 
             // داده‌ها
             foreach ($transactions as $transaction) {
+                $jalaliDate = $transaction->created_at
+                    ? \Morilog\Jalali\Jalalian::fromCarbon($transaction->created_at)->format('Y/m/d H:i')
+                    : '-';
+
                 fputcsv($file, [
                     $transaction->id,
                     $transaction->wallet->user->name,
@@ -132,6 +141,7 @@ class PaymentTransactionController extends Controller
                     $transaction->transaction_id ?? '-',
                     $transaction->reference_id ?? '-',
                     $this->getStatusLabel($transaction->status),
+                    $jalaliDate,
                     $transaction->created_at->format('Y-m-d H:i:s'),
                 ]);
             }
@@ -155,10 +165,12 @@ class PaymentTransactionController extends Controller
 
         // اعمال فیلترهای تاریخ
         if ($request->filled('from_date')) {
-            $query->whereDate('created_at', '>=', $request->from_date);
+            $fromDate = $this->parseJalaliDate($request->from_date);
+            if ($fromDate) $query->whereDate('created_at', '>=', $fromDate);
         }
         if ($request->filled('to_date')) {
-            $query->whereDate('created_at', '<=', $request->to_date);
+            $toDate = $this->parseJalaliDate($request->to_date);
+            if ($toDate) $query->whereDate('created_at', '<=', $toDate);
         }
 
         return [
@@ -174,6 +186,30 @@ class PaymentTransactionController extends Controller
                 ->groupBy('gateway')
                 ->get(),
         ];
+    }
+
+    // تبدیل تاریخ شمسی (1404/02/07) یا میلادی (2025-04-27) به میلادی
+    private function parseJalaliDate(?string $date): ?string
+    {
+        if (!$date) return null;
+
+        // اگر میلادی بود (YYYY-MM-DD) همونطور برگردون
+        if (preg_match('/^\d{4}-\d{2}-\d{2}$/', $date)) {
+            return $date;
+        }
+
+        // شمسی: 1404/02/07
+        if (preg_match('/^(\d{4})\/(\d{2})\/(\d{2})/', $date, $m)) {
+            try {
+                return \Morilog\Jalali\Jalalian::fromFormat('Y/m/d', "{$m[1]}/{$m[2]}/{$m[3]}")
+                    ->toCarbon()
+                    ->format('Y-m-d');
+            } catch (\Exception $e) {
+                return null;
+            }
+        }
+
+        return null;
     }
 
     private function getStatusLabel($status)

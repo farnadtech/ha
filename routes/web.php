@@ -360,6 +360,8 @@ Route::middleware('auth')->group(function () {
         Route::post('/homepage/blocks/{blockId}', [\App\Http\Controllers\Admin\HomepageController::class, 'updateBlock'])->name('admin.homepage.blocks.update');
         Route::post('/homepage/blocks/{blockId}/upload', [\App\Http\Controllers\Admin\HomepageController::class, 'uploadBlockImage'])->name('admin.homepage.blocks.upload');
         Route::post('/homepage/card-style', [\App\Http\Controllers\Admin\HomepageController::class, 'updateCardStyle'])->name('admin.homepage.card-style');
+        Route::get('/homepage/export', [\App\Http\Controllers\Admin\HomepageExportController::class, 'export'])->name('admin.homepage.export');
+        Route::post('/homepage/import', [\App\Http\Controllers\Admin\HomepageExportController::class, 'import'])->name('admin.homepage.import');
 
         // Newsletter
         Route::get('/newsletter', [\App\Http\Controllers\Admin\NewsletterController::class, 'index'])->name('admin.newsletter.index');

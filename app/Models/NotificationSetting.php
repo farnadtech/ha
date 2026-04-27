@@ -160,6 +160,15 @@ class NotificationSetting extends Model
                     '{1}' => 'دلیل رد (reject_reason)',
                 ],
             ],
+            'withdrawal_requested_admin' => [
+                'label'     => 'درخواست برداشت جدید (ادمین)',
+                'recipient' => 'admin',
+                'sms_pattern_text' => 'ادمین گرامی، درخواست برداشت جدید {0} تومان از کاربر {1} ثبت شد.',
+                'sms_vars'  => [
+                    '{0}' => 'مبلغ (amount)',
+                    '{1}' => 'نام کاربر (user_name)',
+                ],
+            ],
             'seller_approved' => [
                 'label'     => 'تایید درخواست فروشندگی (کاربر)',
                 'recipient' => 'buyer',

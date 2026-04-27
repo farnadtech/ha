@@ -5,7 +5,7 @@
 @section('page-subtitle', 'مدیریت اطلاعات و تصاویر فروشگاه')
 
 @section('content')
-<div class="max-w-4xl mx-auto">
+<div class="max-w-4xl mx-auto pb-24 sm:pb-6">
     @if(session('success'))
         <div class="bg-green-100 border border-green-400 text-green-700 px-4 py-3 rounded-lg mb-6">
             {{ session('success') }}

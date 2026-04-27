@@ -81,9 +81,9 @@
     <form method="POST" action="{{ route('admin.notification-settings.update') }}" id="settings-form">
         @csrf @method('PUT')
 
-        <div class="bg-white border border-gray-200 rounded-xl overflow-hidden">
+        <div class="bg-white border border-gray-200 rounded-xl overflow-x-auto">
             {{-- Desktop header --}}
-            <div class="p-4 bg-gray-50 border-b border-gray-200 grid grid-cols-12 gap-2 text-xs font-semibold text-gray-600 hidden lg:grid">
+            <div class="p-4 bg-gray-50 border-b border-gray-200 text-xs font-semibold text-gray-600 lg:grid grid-cols-12 gap-2" style="display:none" id="desktop-header">
                 <div class="col-span-3">رویداد</div>
                 <div class="col-span-1 text-center">گیرنده</div>
                 <div class="col-span-1 text-center">داخل سایت</div>
@@ -98,14 +98,18 @@
             @foreach($settings as $setting)
             <div class="border-b border-gray-100 hover:bg-gray-50 transition-colors">
                 {{-- Desktop Row --}}
-                <div class="p-4 hidden lg:grid grid-cols-12 gap-2 items-center">
+                <div class="p-4 grid-cols-12 gap-2 items-center desktop-row" style="display:none">
                     <div class="col-span-3">
                         <p class="text-sm font-medium text-gray-800">{{ $setting->event_label }}</p>
                         <p class="text-xs text-gray-400 font-mono">{{ $setting->event_key }}</p>
                     </div>
                     <div class="col-span-1 text-center">
-                        <span class="text-xs px-2 py-0.5 rounded-full {{ $setting->recipient === 'buyer' ? 'bg-blue-100 text-blue-700' : 'bg-green-100 text-green-700' }}">
-                            {{ $setting->recipient === 'buyer' ? 'خریدار' : 'فروشنده' }}
+                        @php
+                            $recipientLabels = ['buyer' => 'خریدار', 'seller' => 'فروشنده', 'admin' => 'ادمین'];
+                            $recipientColors = ['buyer' => 'bg-blue-100 text-blue-700', 'seller' => 'bg-green-100 text-green-700', 'admin' => 'bg-red-100 text-red-700'];
+                        @endphp
+                        <span class="text-xs px-2 py-0.5 rounded-full {{ $recipientColors[$setting->recipient] ?? 'bg-gray-100 text-gray-700' }}">
+                            {{ $recipientLabels[$setting->recipient] ?? $setting->recipient }}
                         </span>
                     </div>
                     <div class="col-span-1 text-center">
@@ -159,14 +163,14 @@
                 </div>
 
                 {{-- Mobile Card --}}
-                <div class="p-4 lg:hidden">
+                <div class="p-4 mobile-row lg:hidden">
                     <div class="flex items-start justify-between mb-3">
                         <div>
                             <p class="text-sm font-medium text-gray-800">{{ $setting->event_label }}</p>
                             <p class="text-xs text-gray-400 font-mono mt-0.5">{{ $setting->event_key }}</p>
                         </div>
-                        <span class="text-xs px-2 py-0.5 rounded-full {{ $setting->recipient === 'buyer' ? 'bg-blue-100 text-blue-700' : 'bg-green-100 text-green-700' }} flex-shrink-0 mr-2">
-                            {{ $setting->recipient === 'buyer' ? 'خریدار' : 'فروشنده' }}
+                        <span class="text-xs px-2 py-0.5 rounded-full {{ $recipientColors[$setting->recipient] ?? 'bg-gray-100 text-gray-700' }} flex-shrink-0 mr-2">
+                            {{ $recipientLabels[$setting->recipient] ?? $setting->recipient }}
                         </span>
                     </div>
                     {{-- Checkboxes --}}
@@ -308,6 +312,23 @@
 </div>
 
 <script>
+// نمایش صحیح desktop/mobile rows
+function applyLayout() {
+    const isDesktop = window.innerWidth >= 1024;
+    
+    document.getElementById('desktop-header').style.display = isDesktop ? 'grid' : 'none';
+    
+    document.querySelectorAll('.desktop-row').forEach(el => {
+        el.style.display = isDesktop ? 'grid' : 'none';
+    });
+    document.querySelectorAll('.mobile-row').forEach(el => {
+        el.style.display = isDesktop ? 'none' : 'block';
+    });
+}
+
+applyLayout();
+window.addEventListener('resize', applyLayout);
+
 let toastTimer = null;
 
 function showToast(msg, type) {

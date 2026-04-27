@@ -178,11 +178,6 @@
                 <span class="material-symbols-outlined text-[20px]">person</span>
                 مشاهده پروفایل کاربر
             </a>
-            <a href="{{ route('admin.wallet.show', $transaction->wallet->user->id) }}" 
-               class="inline-flex items-center gap-2 px-4 py-2 bg-gray-100 text-gray-700 rounded-xl hover:bg-gray-200 transition-colors">
-                <span class="material-symbols-outlined text-[20px]">account_balance_wallet</span>
-                مشاهده کیف پول
-            </a>
         </div>
     </div>
 

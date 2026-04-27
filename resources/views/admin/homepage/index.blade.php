@@ -23,6 +23,18 @@
             <span class="material-symbols-outlined" style="font-size:16px;">open_in_new</span>
             پیش‌نمایش
         </a>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <a href="{{ route('admin.homepage.export') }}"
+               style="display:flex; align-items:center; gap:6px; background:#059669; color:white; padding:8px 16px; border-radius:8px; text-decoration:none; font-size:13px;">
+                <span class="material-symbols-outlined" style="font-size:16px;">download</span>
+                خروجی طراحی
+            </a>
+            <button onclick="document.getElementById('importModal').style.display='flex'"
+               style="display:flex; align-items:center; gap:6px; background:#7c3aed; color:white; padding:8px 16px; border-radius:8px; font-size:13px; border:none; cursor:pointer;">
+                <span class="material-symbols-outlined" style="font-size:16px;">upload</span>
+                وارد کردن طراحی
+            </button>
+        </div>
     </div>
 
     @if(session('success'))
@@ -1207,3 +1219,67 @@ document.addEventListener('keydown', e => {
 </style>
 @endpush
 @endsection
+
+{{-- Modal وارد کردن طراحی --}}
+<div id="importModal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.5); z-index:9999; align-items:center; justify-content:center; padding:16px;">
+    <div style="background:white; border-radius:16px; padding:24px; width:100%; max-width:440px; box-shadow:0 20px 60px rgba(0,0,0,0.2);">
+        <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:20px;">
+            <h3 style="font-size:16px; font-weight:700; color:#111827; margin:0; display:flex; align-items:center; gap:8px;">
+                <span class="material-symbols-outlined" style="color:#7c3aed;">upload</span>
+                وارد کردن طراحی صفحه اول
+            </h3>
+            <button onclick="document.getElementById('importModal').style.display='none'" style="background:none; border:none; cursor:pointer; color:#6b7280;">
+                <span class="material-symbols-outlined">close</span>
+            </button>
+        </div>
+
+        <div style="background:#fef3c7; border:1px solid #fcd34d; border-radius:8px; padding:12px; margin-bottom:16px; font-size:13px; color:#92400e;">
+            <span class="material-symbols-outlined" style="font-size:16px; vertical-align:middle; margin-left:4px;">warning</span>
+            این عملیات طراحی فعلی را جایگزین می‌کند. قبل از ادامه یک خروجی بگیرید.
+        </div>
+
+        <form action="{{ route('admin.homepage.import') }}" method="POST" enctype="multipart/form-data" id="importForm">
+            @csrf
+            <div style="margin-bottom:16px;">
+                <label style="display:block; font-size:13px; font-weight:600; color:#374151; margin-bottom:8px;">
+                    فایل طراحی (JSON یا ZIP)
+                </label>
+                <input type="file" name="file" accept=".json,.zip" required
+                    style="width:100%; border:2px dashed #d1d5db; border-radius:8px; padding:12px; font-size:13px; color:#6b7280; cursor:pointer;">
+                <p style="font-size:11px; color:#9ca3af; margin-top:6px;">فرمت‌های مجاز: .json یا .zip (حداکثر 50MB)</p>
+            </div>
+
+            {{-- حالت عادی --}}
+            <div id="importActions" style="display:flex; gap:10px;">
+                <button type="submit" id="importSubmitBtn"
+                    style="flex:1; background:#7c3aed; color:white; border:none; padding:10px; border-radius:8px; font-size:14px; font-weight:600; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:6px; font-family:inherit;">
+                    <span class="material-symbols-outlined" style="font-size:18px;">upload</span>
+                    وارد کردن
+                </button>
+                <button type="button" onclick="document.getElementById('importModal').style.display='none'"
+                    style="flex:1; background:#f3f4f6; color:#374151; border:none; padding:10px; border-radius:8px; font-size:14px; font-weight:600; cursor:pointer; font-family:inherit;">
+                    انصراف
+                </button>
+            </div>
+
+            {{-- حالت loading --}}
+            <div id="importLoading" style="display:none; text-align:center; padding:16px 0;">
+                <div style="display:inline-flex; flex-direction:column; align-items:center; gap:12px;">
+                    <div style="width:48px; height:48px; border:4px solid #e9d5ff; border-top-color:#7c3aed; border-radius:50%; animation:spin 0.8s linear infinite;"></div>
+                    <p style="font-size:14px; font-weight:600; color:#7c3aed; margin:0;">در حال پردازش...</p>
+                    <p style="font-size:12px; color:#9ca3af; margin:0;">لطفاً صبر کنید، صفحه را نبندید</p>
+                </div>
+            </div>
+        </form>
+        <style>
+            @keyframes spin { to { transform: rotate(360deg); } }
+        </style>
+        <script>
+        document.getElementById('importForm').addEventListener('submit', function() {
+            document.getElementById('importActions').style.display = 'none';
+            document.getElementById('importLoading').style.display = 'block';
+            document.getElementById('importSubmitBtn').disabled = true;
+        });
+        </script>
+    </div>
+</div>

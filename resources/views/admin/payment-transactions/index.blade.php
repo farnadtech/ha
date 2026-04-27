@@ -5,7 +5,7 @@
 @section('header-subtitle', 'مدیریت و پیگیری تمام تراکنش‌های واریز کیف پول')
 
 @push('styles')
-<link href="{{ asset('css/persian-datepicker.css') }}" rel="stylesheet"/>
+<link href="{{ asset('css/persian-datepicker-package.css') }}" rel="stylesheet"/>
 @endpush
 
 @section('content')
@@ -70,9 +70,9 @@
                     <span class="material-symbols-outlined text-blue-600 text-2xl">payments</span>
                 </div>
             </div>
-            <p class="text-sm text-gray-600 mb-1">مجموع مبلغ واریزی</p>
+            <p class="text-sm text-gray-600 mb-1">مجموع واریز به کیف پول</p>
             <p class="text-2xl font-bold text-gray-900">@persian(number_format($stats['total_amount']))</p>
-            <p class="text-xs text-gray-500 mt-1">تومان</p>
+            <p class="text-xs text-gray-500 mt-1">تومان — مبلغی که به کیف پول اضافه شده</p>
         </div>
 
         <div class="bg-white rounded-2xl p-6 border-2 border-purple-100">
@@ -81,9 +81,9 @@
                     <span class="material-symbols-outlined text-purple-600 text-2xl">receipt</span>
                 </div>
             </div>
-            <p class="text-sm text-gray-600 mb-1">مجموع مالیات</p>
+            <p class="text-sm text-gray-600 mb-1">مجموع مالیات دریافتی</p>
             <p class="text-2xl font-bold text-gray-900">@persian(number_format($stats['total_tax']))</p>
-            <p class="text-xs text-gray-500 mt-1">تومان</p>
+            <p class="text-xs text-gray-500 mt-1">تومان — 9% مالیات بر ارزش افزوده</p>
         </div>
 
         <div class="bg-white rounded-2xl p-6 border-2 border-green-100">
@@ -92,9 +92,9 @@
                     <span class="material-symbols-outlined text-green-600 text-2xl">account_balance_wallet</span>
                 </div>
             </div>
-            <p class="text-sm text-gray-600 mb-1">مجموع نهایی</p>
+            <p class="text-sm text-gray-600 mb-1">مجموع پرداخت کاربران</p>
             <p class="text-2xl font-bold text-gray-900">@persian(number_format($stats['total_final_amount']))</p>
-            <p class="text-xs text-gray-500 mt-1">تومان</p>
+            <p class="text-xs text-gray-500 mt-1">تومان — مبلغ واقعی پرداخت شده (شامل مالیات)</p>
         </div>
     </div>
 
@@ -158,14 +158,14 @@
 
             <div>
                 <label class="block text-sm font-medium text-gray-700 mb-2">از تاریخ</label>
-                <input type="text" id="from_date" name="from_date" value="{{ request('from_date') }}" readonly
+                <input type="text" id="from_date" name="from_date" value="{{ request('from_date') }}"
                        placeholder="انتخاب تاریخ"
                        class="w-full px-4 py-2 border border-gray-300 rounded-xl focus:ring-2 focus:ring-primary focus:border-transparent cursor-pointer">
             </div>
 
             <div>
                 <label class="block text-sm font-medium text-gray-700 mb-2">تا تاریخ</label>
-                <input type="text" id="to_date" name="to_date" value="{{ request('to_date') }}" readonly
+                <input type="text" id="to_date" name="to_date" value="{{ request('to_date') }}"
                        placeholder="انتخاب تاریخ"
                        class="w-full px-4 py-2 border border-gray-300 rounded-xl focus:ring-2 focus:ring-primary focus:border-transparent cursor-pointer">
             </div>
@@ -199,6 +199,7 @@
                         <th class="px-6 py-4 text-right text-xs font-bold text-gray-600 uppercase">مالیات</th>
                         <th class="px-6 py-4 text-right text-xs font-bold text-gray-600 uppercase">مبلغ نهایی</th>
                         <th class="px-6 py-4 text-right text-xs font-bold text-gray-600 uppercase">درگاه</th>
+                        <th class="px-6 py-4 text-right text-xs font-bold text-gray-600 uppercase">کد پیگیری</th>
                         <th class="px-6 py-4 text-right text-xs font-bold text-gray-600 uppercase">وضعیت</th>
                         <th class="px-6 py-4 text-right text-xs font-bold text-gray-600 uppercase">تاریخ</th>
                         <th class="px-6 py-4 text-right text-xs font-bold text-gray-600 uppercase">عملیات</th>
@@ -227,6 +228,13 @@
                         </td>
                         <td class="px-6 py-4">
                             <span class="text-sm text-gray-700">{{ $transaction->gateway }}</span>
+                        </td>
+                        <td class="px-6 py-4">
+                            @if($transaction->reference_id)
+                                <span class="text-xs font-mono text-gray-700 bg-gray-100 px-2 py-1 rounded">{{ $transaction->reference_id }}</span>
+                            @else
+                                <span class="text-xs text-gray-400">-</span>
+                            @endif
                         </td>
                         <td class="px-6 py-4">
                             @if($transaction->status === 'completed')
@@ -282,33 +290,22 @@
 @endsection
 
 @push('scripts')
-<script src="{{ asset('js/persian-datepicker.js') }}"></script>
+<script src="{{ asset('js/persian-datepicker-package.js') }}"></script>
 <script>
 document.addEventListener('DOMContentLoaded', function() {
-    // تقویم شمسی برای فیلد "از تاریخ"
-    new PersianDatePicker('#from_date', {
-        format: 'YYYY-MM-DD',
-        autoClose: true,
-        initialValue: false,
-        persianDigit: false,
-        calendar: {
-            persian: {
-                locale: 'fa'
-            }
-        }
-    });
+    var fromInput = document.getElementById('from_date');
+    var toInput   = document.getElementById('to_date');
 
-    // تقویم شمسی برای فیلد "تا تاریخ"
-    new PersianDatePicker('#to_date', {
-        format: 'YYYY-MM-DD',
-        autoClose: true,
-        initialValue: false,
-        persianDigit: false,
-        calendar: {
-            persian: {
-                locale: 'fa'
+    new PersianDatePicker(fromInput, { timePicker: false, autoClose: true });
+    new PersianDatePicker(toInput,   { timePicker: false, autoClose: true });
+
+    // خروجی تقویم datetime-local هست، فقط بخش تاریخ رو نگه دار
+    [fromInput, toInput].forEach(function(el) {
+        el.addEventListener('change', function() {
+            if (this.value && this.value.includes('T')) {
+                this.value = this.value.split('T')[0];
             }
-        }
+        });
     });
 });
 </script>

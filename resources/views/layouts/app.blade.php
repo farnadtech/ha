@@ -676,6 +676,75 @@
                             {{ $navLink['label'] ?? '' }}
                         </a>
                     @endforeach
+                    @if($thDiscount)
+                        <a href="{{ $thDiscountUrl }}" class="flex items-center gap-3 px-3 py-2.5 text-red-500 hover:bg-red-50 rounded-xl transition-colors">
+                            <span class="material-symbols-outlined text-red-400">local_offer</span>{{ $thDiscountText }}
+                        </a>
+                    @endif
+                @endif
+                @if($thCats)
+                    <div class="border-t border-gray-100 my-2"></div>
+                    <p class="px-3 py-1 text-xs font-bold text-gray-400 uppercase">دسته‌بندی‌ها</p>
+                    @php
+                        $mobileCategories = \App\Models\Category::with(['children.children'])
+                            ->where('is_active', true)
+                            ->whereNull('parent_id')
+                            ->orderBy('order')
+                            ->get();
+                    @endphp
+                    @foreach($mobileCategories as $cat)
+                        @if($cat->children->isNotEmpty())
+                            <div x-data="{ open: false }">
+                                <button @click="open = !open"
+                                    class="w-full flex items-center gap-3 px-3 py-2.5 text-gray-700 hover:bg-gray-50 rounded-xl transition-colors text-right">
+                                    @if($cat->icon)<span class="material-symbols-outlined text-gray-400 text-[18px]">{{ $cat->icon }}</span>@endif
+                                    <span class="flex-1">{{ $cat->name }}</span>
+                                    <span class="material-symbols-outlined text-gray-400 text-[18px] transition-transform" :class="open ? 'rotate-180' : ''">expand_more</span>
+                                </button>
+                                <div x-show="open" x-transition class="pr-4 space-y-0.5">
+                                    <a href="{{ route('listings.index', ['category' => $cat->slug]) }}"
+                                        class="flex items-center gap-2 px-3 py-2 text-sm text-primary font-medium hover:bg-primary/5 rounded-xl transition-colors">
+                                        <span class="material-symbols-outlined text-[16px]">apps</span>
+                                        همه {{ $cat->name }}
+                                    </a>
+                                    @foreach($cat->children as $child)
+                                        @if($child->children->isNotEmpty())
+                                            <div x-data="{ open2: false }">
+                                                <button @click="open2 = !open2"
+                                                    class="w-full flex items-center gap-2 px-3 py-2 text-sm text-gray-600 hover:bg-gray-50 rounded-xl transition-colors text-right">
+                                                    <span class="flex-1">{{ $child->name }}</span>
+                                                    <span class="material-symbols-outlined text-gray-400 text-[16px] transition-transform" :class="open2 ? 'rotate-180' : ''">expand_more</span>
+                                                </button>
+                                                <div x-show="open2" x-transition class="pr-4 space-y-0.5">
+                                                    <a href="{{ route('listings.index', ['category' => $child->slug]) }}"
+                                                        class="flex items-center gap-2 px-3 py-1.5 text-xs text-primary hover:bg-primary/5 rounded-lg transition-colors">
+                                                        همه {{ $child->name }}
+                                                    </a>
+                                                    @foreach($child->children as $grandchild)
+                                                        <a href="{{ route('listings.index', ['category' => $grandchild->slug]) }}"
+                                                            class="flex items-center gap-2 px-3 py-1.5 text-xs text-gray-500 hover:bg-gray-50 rounded-lg transition-colors">
+                                                            {{ $grandchild->name }}
+                                                        </a>
+                                                    @endforeach
+                                                </div>
+                                            </div>
+                                        @else
+                                            <a href="{{ route('listings.index', ['category' => $child->slug]) }}"
+                                                class="flex items-center gap-2 px-3 py-2 text-sm text-gray-600 hover:bg-gray-50 rounded-xl transition-colors">
+                                                {{ $child->name }}
+                                            </a>
+                                        @endif
+                                    @endforeach
+                                </div>
+                            </div>
+                        @else
+                            <a href="{{ route('listings.index', ['category' => $cat->slug]) }}"
+                                class="flex items-center gap-3 px-3 py-2.5 text-gray-700 hover:bg-gray-50 rounded-xl transition-colors">
+                                @if($cat->icon)<span class="material-symbols-outlined text-gray-400 text-[18px]">{{ $cat->icon }}</span>@endif
+                                {{ $cat->name }}
+                            </a>
+                        @endif
+                    @endforeach
                 @endif
             </nav>
         </div>

@@ -186,22 +186,25 @@
                     خانه
                 </a>
             </li>
-            <li>
-                <div class="flex items-center">
-                    <span class="material-symbols-outlined text-gray-300 mx-1 rtl:rotate-180">chevron_right</span>
-                    <a class="hover:text-primary transition-colors" href="{{ route('listings.index') }}">کالای دیجیتال</a>
-                </div>
-            </li>
-            <li>
-                <div class="flex items-center">
-                    <span class="material-symbols-outlined text-gray-300 mx-1 rtl:rotate-180">chevron_right</span>
-                    @if($listing->category)
-                        <a class="hover:text-primary transition-colors" href="{{ route('listings.index', ['category' => $listing->category->slug]) }}">{{ $listing->category->name }}</a>
-                    @else
-                        <span class="text-gray-500">بدون دسته‌بندی</span>
-                    @endif
-                </div>
-            </li>
+            @if($listing->category)
+                @php
+                    // ساخت مسیر کامل دسته‌بندی از ریشه تا برگ
+                    $breadcrumbCats = collect();
+                    $cat = $listing->category;
+                    while ($cat) {
+                        $breadcrumbCats->prepend($cat);
+                        $cat = $cat->parent;
+                    }
+                @endphp
+                @foreach($breadcrumbCats as $breadCat)
+                    <li>
+                        <div class="flex items-center">
+                            <span class="material-symbols-outlined text-gray-300 mx-1 rtl:rotate-180">chevron_right</span>
+                            <a class="hover:text-primary transition-colors" href="{{ route('listings.index', ['category' => $breadCat->slug]) }}">{{ $breadCat->name }}</a>
+                        </div>
+                    </li>
+                @endforeach
+            @endif
             <li aria-current="page">
                 <div class="flex items-center">
                     <span class="material-symbols-outlined text-gray-300 mx-1 rtl:rotate-180">chevron_right</span>
@@ -725,7 +728,7 @@
                                     </button>
                                     
                                     <p class="text-xs text-center text-gray-500 mt-2">
-                                        با ثبت پیشنهاد، <a class="text-primary hover:underline" href="#">قوانین مزایده</a> را می‌پذیرید.
+                                        با ثبت پیشنهاد، <a class="text-primary hover:underline" href="{{ url('page/terms') }}">قوانین مزایده</a> را می‌پذیرید.
                                     </p>
                                 </form>
 

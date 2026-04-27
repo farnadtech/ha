@@ -132,7 +132,7 @@
             </div>
 
             <div class="flex gap-3">
-                <button type="submit" :disabled="!listingId || !ticketType"
+                <button type="submit" :disabled="!ticketType || (ticketType === 'seller_to_buyer' || ticketType === 'buyer_to_seller') && !listingId"
                     class="flex-1 bg-primary text-white py-3 rounded-xl font-medium hover:bg-primary/90 transition-colors disabled:opacity-50 disabled:cursor-not-allowed">
                     ارسال تیکت
                 </button>
