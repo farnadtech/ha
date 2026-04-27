@@ -547,11 +547,15 @@
                                  class="absolute top-12 left-0 right-0 bg-white rounded-xl shadow-xl border border-gray-200 z-50 overflow-hidden"
                                  style="display:none">
                                 <template x-for="(result, index) in results" :key="index">
-                                    <a :href="result.url" class="flex items-center gap-3 px-4 py-3 hover:bg-gray-50 border-b border-gray-50 transition-colors" :class="{'bg-primary/5': index === activeIndex}" @click="open = false; toggleAdminMobileSearch()">
-                                        <span class="material-symbols-outlined text-gray-400 text-[18px]" x-text="result.icon || 'link'"></span>
+                                    <a :href="result.url" 
+                                       class="flex items-center gap-3 px-4 py-3 border-b border-gray-100 transition-colors" 
+                                       style="background:white; color:#111827;"
+                                       :style="index === active ? 'background:#eff6ff;' : ''"
+                                       @click="open = false; toggleAdminMobileSearch()">
+                                        <span class="material-symbols-outlined text-[18px]" style="color:#9ca3af;" x-text="result.icon || 'link'"></span>
                                         <div>
-                                            <p class="text-sm font-medium text-gray-800" x-text="result.title"></p>
-                                            <p class="text-xs text-gray-400" x-text="result.description || ''"></p>
+                                            <p class="text-sm font-medium" style="color:#1f2937;" x-text="result.title"></p>
+                                            <p class="text-xs" style="color:#9ca3af;" x-text="result.description || result.group || ''"></p>
                                         </div>
                                     </a>
                                 </template>

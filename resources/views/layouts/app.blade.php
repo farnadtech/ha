@@ -905,7 +905,7 @@
             var query = this.value.trim();
             if (query.length < 2) { mobileSuggestions.classList.add('hidden'); return; }
             mobileTimeout = setTimeout(function() {
-                fetch('/api/search/suggestions?q=' + encodeURIComponent(query), {
+                fetch('{{ url("/api/listings/search") }}?q=' + encodeURIComponent(query), {
                     headers: { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest',
                                'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.content || '' }
                 })
