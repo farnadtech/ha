@@ -8,6 +8,7 @@
 @section('content')
 @php
     $cronCommand = "{$phpPath} {$artisanPath} schedule:run >> /dev/null 2>&1";
+    $cronCommandSimple = "{$phpPath} {$artisanPath} schedule:run";
 @endphp
 <div class="max-w-3xl mx-auto space-y-6">
 
@@ -34,12 +35,28 @@
 
         <div class="relative group rounded-xl overflow-hidden mb-3" style="background:#1e1e2e">
             <pre id="cron-cmd" class="p-4 text-sm font-mono leading-relaxed overflow-x-auto whitespace-pre-wrap break-all" style="color:#a6e3a1;margin:0">{{ $cronCommand }}</pre>
-            <button onclick="copyCron()" class="absolute top-3 left-3 opacity-0 group-hover:opacity-100 transition-opacity text-white text-xs px-3 py-1.5 rounded-lg flex items-center gap-1" style="background:rgba(255,255,255,0.15)">
+            <button onclick="copyCron('cron-cmd')" class="absolute top-3 left-3 opacity-0 group-hover:opacity-100 transition-opacity text-white text-xs px-3 py-1.5 rounded-lg flex items-center gap-1" style="background:rgba(255,255,255,0.15)">
                 <span class="material-symbols-outlined text-[14px]">content_copy</span>
                 کپی
             </button>
         </div>
-        <p class="text-xs text-gray-400">زمان‌بندی: هر دقیقه یک بار (استاندارد Laravel)</p>
+        <p class="text-xs text-gray-400 mb-4">زمان‌بندی: هر دقیقه یک بار (استاندارد Laravel)</p>
+
+        {{-- نسخه ساده برای هاست‌هایی که >> رو قبول نمیکنن --}}
+        <div class="bg-amber-50 border border-amber-200 rounded-xl p-4">
+            <p class="text-xs font-bold text-amber-800 mb-2 flex items-center gap-1">
+                <span class="material-symbols-outlined text-sm">warning</span>
+                اگر هاست شما خطای "Command chaining operators are not allowed" داد (مثل پارس‌پک):
+            </p>
+            <div class="relative group rounded-lg overflow-hidden" style="background:#1e1e2e">
+                <pre id="cron-cmd-simple" class="p-3 text-sm font-mono overflow-x-auto whitespace-pre-wrap break-all" style="color:#a6e3a1;margin:0">{{ $cronCommandSimple }}</pre>
+                <button onclick="copyCron('cron-cmd-simple')" class="absolute top-2 left-2 opacity-0 group-hover:opacity-100 transition-opacity text-white text-xs px-2 py-1 rounded flex items-center gap-1" style="background:rgba(255,255,255,0.15)">
+                    <span class="material-symbols-outlined text-[14px]">content_copy</span>
+                    کپی
+                </button>
+            </div>
+            <p class="text-xs text-amber-700 mt-2">این نسخه بدون ریدایرکت خروجی است و با همه هاست‌ها سازگار است.</p>
+        </div>
     </div>
 
     {{-- آموزش cPanel --}}
@@ -147,8 +164,8 @@
 </div>
 
 <script>
-function copyCron() {
-    const text = document.getElementById('cron-cmd').textContent.trim();
+function copyCron(id) {
+    const text = document.getElementById(id).textContent.trim();
     navigator.clipboard.writeText(text).then(() => {
         const btn = event.target.closest('button');
         const orig = btn.innerHTML;
