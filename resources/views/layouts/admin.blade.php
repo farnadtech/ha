@@ -491,6 +491,11 @@
                         type="text"
                         autocomplete="off"
                     />
+
+                {{-- Mobile search button --}}
+                <button onclick="toggleAdminMobileSearch()" class="sm:hidden p-2 text-gray-500 hover:text-primary rounded-lg transition-colors">
+                    <span class="material-symbols-outlined">search</span>
+                </button>
                     {{-- Dropdown --}}
                     <div x-show="open && results.length > 0"
                          x-transition:enter="transition ease-out duration-150"
@@ -514,6 +519,46 @@
                          class="absolute top-12 left-0 w-72 bg-white rounded-xl shadow-xl border border-gray-200 z-50 px-4 py-6 text-center text-sm text-gray-400"
                          style="display:none">
                         نتیجه‌ای یافت نشد
+                    </div>
+                </div>
+
+                {{-- Admin Mobile Search Overlay --}}
+                <div id="adminMobileSearchOverlay" class="hidden fixed inset-0 z-50 bg-black/50 sm:hidden" onclick="toggleAdminMobileSearch()"></div>
+                <div id="adminMobileSearchBar" class="hidden fixed top-0 left-0 right-0 z-50 bg-white shadow-lg p-3 sm:hidden">
+                    <div class="flex gap-2" x-data="adminSearch()" @click.away="open = false">
+                        <div class="relative flex-1">
+                            <span class="material-symbols-outlined absolute left-3 top-2.5 text-gray-400 text-[18px] pointer-events-none">search</span>
+                            <input
+                                x-model="query"
+                                @input.debounce.200ms="search()"
+                                @focus="if(query.length > 0) open = true"
+                                @keydown.escape="open = false; toggleAdminMobileSearch()"
+                                @keydown.arrow-down.prevent="moveDown()"
+                                @keydown.arrow-up.prevent="moveUp()"
+                                @keydown.enter.prevent="goTo()"
+                                class="w-full h-11 pl-10 pr-4 bg-gray-50 border border-gray-200 rounded-xl text-sm focus:border-primary focus:ring-1 focus:ring-primary outline-none"
+                                placeholder="جستجو در پنل..."
+                                type="text"
+                                autocomplete="off"
+                                id="adminMobileSearchInput"
+                            />
+                            <div x-show="open && results.length > 0"
+                                 class="absolute top-12 left-0 right-0 bg-white rounded-xl shadow-xl border border-gray-200 z-50 overflow-hidden"
+                                 style="display:none">
+                                <template x-for="(result, index) in results" :key="index">
+                                    <a :href="result.url" class="flex items-center gap-3 px-4 py-3 hover:bg-gray-50 border-b border-gray-50 transition-colors" :class="{'bg-primary/5': index === activeIndex}" @click="open = false; toggleAdminMobileSearch()">
+                                        <span class="material-symbols-outlined text-gray-400 text-[18px]" x-text="result.icon || 'link'"></span>
+                                        <div>
+                                            <p class="text-sm font-medium text-gray-800" x-text="result.title"></p>
+                                            <p class="text-xs text-gray-400" x-text="result.description || ''"></p>
+                                        </div>
+                                    </a>
+                                </template>
+                            </div>
+                        </div>
+                        <button type="button" onclick="toggleAdminMobileSearch()" class="p-2 text-gray-500 rounded-xl border border-gray-200">
+                            <span class="material-symbols-outlined">close</span>
+                        </button>
                     </div>
                 </div>
                 
@@ -980,6 +1025,22 @@
     </script>
     <script src="{{ asset('js/alpine.min.js') }}"></script>
     @stack('scripts')
+    <script>
+    function toggleAdminMobileSearch() {
+        var overlay = document.getElementById('adminMobileSearchOverlay');
+        var bar = document.getElementById('adminMobileSearchBar');
+        if (!overlay || !bar) return;
+        var isHidden = overlay.classList.contains('hidden');
+        overlay.classList.toggle('hidden');
+        bar.classList.toggle('hidden');
+        if (isHidden) {
+            setTimeout(function() {
+                var inp = document.getElementById('adminMobileSearchInput');
+                if (inp) inp.focus();
+            }, 100);
+        }
+    }
+    </script>
 
     {{-- Global Confirm Modal — جایگزین browser confirm() --}}
     <div id="g-confirm-modal" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,0.45);align-items:center;justify-content:center">

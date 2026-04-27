@@ -191,6 +191,30 @@
                         </div>
                     </div>
                 </div>
+
+                {{-- Mobile Search Button --}}
+                <button onclick="toggleMobileSearch()" class="md:hidden p-2 text-gray-500 hover:text-primary rounded-lg transition-colors" aria-label="جستجو">
+                    <span class="material-symbols-outlined">search</span>
+                </button>
+
+                {{-- Mobile Search Overlay --}}
+                <div id="mobileSearchOverlay" class="hidden fixed inset-0 z-50 bg-black/50 md:hidden" onclick="toggleMobileSearch()"></div>
+                <div id="mobileSearchBar" class="hidden fixed top-0 left-0 right-0 z-50 bg-white shadow-lg p-3 md:hidden">
+                    <form method="GET" action="{{ route('listings.index') }}" class="flex gap-2">
+                        <input name="search" value="{{ request('search') }}"
+                               class="flex-1 h-11 px-4 bg-gray-100 border border-gray-200 rounded-xl text-sm focus:outline-none focus:border-primary"
+                               placeholder="جستجو در بین هزاران کالا..."
+                               type="text"
+                               autocomplete="off"
+                               id="mobileSearchInput"/>
+                        <button type="submit" class="bg-primary text-white px-4 rounded-xl text-sm font-medium flex items-center gap-1">
+                            <span class="material-symbols-outlined text-lg">search</span>
+                        </button>
+                        <button type="button" onclick="toggleMobileSearch()" class="p-2 text-gray-500 rounded-xl border border-gray-200">
+                            <span class="material-symbols-outlined">close</span>
+                        </button>
+                    </form>
+                </div>
                 @endif
                 
                 <script>
@@ -840,5 +864,21 @@
     @livewireScripts
     <script defer src="{{ asset('js/alpine.min.js') }}"></script>
     @stack('scripts')
+    <script>
+    function toggleMobileSearch() {
+        var overlay = document.getElementById('mobileSearchOverlay');
+        var bar = document.getElementById('mobileSearchBar');
+        if (!overlay || !bar) return;
+        var isHidden = overlay.classList.contains('hidden');
+        overlay.classList.toggle('hidden');
+        bar.classList.toggle('hidden');
+        if (isHidden) {
+            setTimeout(function() {
+                var inp = document.getElementById('mobileSearchInput');
+                if (inp) inp.focus();
+            }, 100);
+        }
+    }
+    </script>
 </body>
 </html>
