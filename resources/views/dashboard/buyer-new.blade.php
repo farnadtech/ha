@@ -79,6 +79,18 @@
         .dropdown.active .dropdown-menu {
             display: block;
         }
+        @media (max-width: 640px) {
+            .dropdown-menu {
+                position: fixed !important;
+                top: 60px !important;
+                left: 8px !important;
+                right: 8px !important;
+                width: auto !important;
+                min-width: 0 !important;
+                max-width: 100% !important;
+                z-index: 9999 !important;
+            }
+        }
     </style>
     <script>
         function toggleDropdown(id) {
