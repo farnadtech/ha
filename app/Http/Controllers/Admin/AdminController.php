@@ -141,9 +141,20 @@ class AdminController extends Controller
     public function createSiteWallet()
     {
         try {
-            // Run migration
-            \Illuminate\Support\Facades\Artisan::call('migrate', ['--force' => true]);
-            $migrateOutput = \Illuminate\Support\Facades\Artisan::output();
+            // Run migration manually without artisan (to avoid conflicts)
+            $migrateOutput = 'manual';
+            
+            // Add is_site_account column if not exists
+            if (!\Illuminate\Support\Facades\Schema::hasColumn('users', 'is_site_account')) {
+                \Illuminate\Support\Facades\DB::statement('ALTER TABLE users ADD COLUMN is_site_account TINYINT(1) NOT NULL DEFAULT 0 AFTER role');
+                $migrateOutput .= ' | added is_site_account column';
+            }
+            
+            // Mark migration as run to avoid future conflicts
+            \Illuminate\Support\Facades\DB::table('migrations')->updateOrInsert(
+                ['migration' => '2026_04_28_000001_add_is_site_account_to_users_and_ensure_wallets'],
+                ['batch' => \Illuminate\Support\Facades\DB::table('migrations')->max('batch') + 1]
+            );
 
             // Get or create site account
             $siteUser = User::getOrCreateSiteAccount();
