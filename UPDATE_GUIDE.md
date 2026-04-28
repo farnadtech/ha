@@ -11,7 +11,40 @@ git add -A ; git commit -m "hide backup/rollback section temporarily" ; git tag 
 .\build-update.ps1 -Version "1.3.42" -FromTag "v1.0.0"
 
 
-## گام به گام کامل
+ .\build-package.ps1 -Version "1.3.59"
+
+
+## گام به گام کامل<form method="GET" action="http://localhost/haraj/public/listings" class="relative w-full" id="searchForm">
+
+                            <input name="search" value="" class="block w-full h-12 pr-4 pl-12 bg-[#f1f3f7] border-transparent rounded-xl focus:bg-white focus:border-primary focus:ring-primary sm:text-sm transition-all duration-200" placeholder="جستجو در بین هزاران کالا..." type="text" autocomplete="off" id="searchInput">
+
+                            <button type="submit" class="absolute inset-y-1 left-1 bg-primary text-white px-4 rounded-lg text-sm font-medium hover:bg-blue-700 transition-colors flex items-center gap-1">
+
+                                <span class="material-symbols-outlined text-lg">search</span>
+
+                                <span class="hidden lg:inline">جستجو</span>
+
+                            </button>
+
+                        </form>
+
+
+
+اولا که اینو یکم فاصله بده از بالای هدر
+
+
+
+دوما هنوزم سرچ در صفحات اصلی در نسخه موبایل به صورت زنده سرچ نمی کنه بین حراجی ها
+
+
+
+سوما الان هنوزم توی نسخه دسکتاپ  ایکون سرچ نشون داده میشه
+
+<button onclick="toggleMobileSearch()" class="md:hidden p-2 text-gray-500 hover:text-primary rounded-lg transition-colors" aria-label="جستجو">
+
+                        <span class="material-symbols-outlined">search</span>
+
+                    </button>
 
 ### گام ۱ — تغییرات رو commit کن
 ```bash

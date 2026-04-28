@@ -887,6 +887,12 @@
                         مهلت پرداخت: <span class="font-bold">{{ \App\Services\PersianNumberService::convertToPersian(\App\Services\JalaliDateService::toJalali($listing->finalization_deadline, 'Y/m/d H:i')) }}</span>
                         ({{ \App\Services\PersianNumberService::convertToPersian($deadlineHours) }} ساعت)
                     </p>
+                    <div class="bg-red-50 border border-red-200 rounded-lg px-4 py-3 mb-4 flex items-start gap-2">
+                        <span class="material-symbols-outlined text-red-500 text-base mt-0.5 flex-shrink-0">warning</span>
+                        <p class="text-red-700 text-xs leading-relaxed">
+                            <strong>توجه:</strong> در صورت عدم تکمیل پرداخت تا مهلت مقرر، مبلغ سپرده پرداخت شده (<strong>{{ \App\Services\PersianNumberService::convertToPersian(number_format($depositAmount)) }} تومان</strong>) به نفع سایت ضبط خواهد شد.
+                        </p>
+                    </div>
                     <a href="{{ route('checkout.auction', $listing) }}" class="inline-flex items-center gap-2 px-6 py-3 bg-green-600 hover:bg-green-700 text-white rounded-xl font-bold transition-colors">
                         <span class="material-symbols-outlined">shopping_cart_checkout</span>
                         ادامه خرید و انتخاب آدرس
