@@ -135,6 +135,57 @@ class AdminController extends Controller
         ));
     }
 
+    /**
+     * Release all pending deposits for completed listings
+     */
+    public function releaseAllPendingDeposits()
+    {
+        $walletService = app(\App\Services\WalletService::class);
+
+        // Find all completed listings with unreleased deposits
+        $pendingParticipations = \App\Models\AuctionParticipation::whereIn('deposit_status', ['paid', 'frozen'])
+            ->whereHas('listing', fn($q) => $q->whereIn('status', ['completed', 'ended', 'failed']))
+            ->with(['user', 'listing'])
+            ->get();
+
+        $released = [];
+        $errors = [];
+
+        foreach ($pendingParticipations as $participation) {
+            if (!$participation->user || !$participation->listing) continue;
+
+            try {
+                $depositAmt = $participation->deposit_amount > 0
+                    ? $participation->deposit_amount
+                    : ($participation->listing->required_deposit ?? 0);
+
+                if ($depositAmt > 0) {
+                    $walletService->releaseDeposit(
+                        $participation->user,
+                        $depositAmt,
+                        $participation->listing
+                    );
+                }
+                $participation->update(['deposit_status' => 'released']);
+                $released[] = [
+                    'user_id'    => $participation->user_id,
+                    'email'      => $participation->user->email,
+                    'listing_id' => $participation->listing_id,
+                    'amount'     => $depositAmt,
+                ];
+            } catch (\Exception $e) {
+                $errors[] = "user {$participation->user_id} listing {$participation->listing_id}: " . $e->getMessage();
+            }
+        }
+
+        return response()->json([
+            'success'  => true,
+            'released' => $released,
+            'errors'   => $errors,
+            'total'    => count($released),
+        ]);
+    }
+
     public function debugListing(int $listingId)
     {
         $listing = \App\Models\Listing::find($listingId);
