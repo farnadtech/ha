@@ -136,6 +136,91 @@ class AdminController extends Controller
     }
 
     /**
+     * Fix penalty split for a specific order (transfer seller's share from site wallet)
+     */
+    public function fixPenaltySplit(string $orderNumber)
+    {
+        try {
+            $order = \App\Models\Order::where('order_number', $orderNumber)
+                ->with('seller')
+                ->firstOrFail();
+
+            $siteUser = User::getSiteAccount();
+            $siteWallet = $siteUser->wallet;
+
+            // Get current split setting
+            $sitePercentage = (float) \App\Models\SiteSetting::get('cancellation_penalty_site_percentage', 100);
+            $sellerPercentage = 100 - $sitePercentage;
+
+            if ($sellerPercentage <= 0) {
+                return response()->json(['success' => false, 'message' => 'سهم فروشنده 0 است، نیازی به تصحیح نیست']);
+            }
+
+            // Find the penalty revenue transaction for this order
+            $penaltyTx = \App\Models\WalletTransaction::where('wallet_id', $siteWallet->id)
+                ->where('type', 'order_cancellation_penalty_revenue')
+                ->where('description', 'like', '%' . $orderNumber . '%')
+                ->first();
+
+            if (!$penaltyTx) {
+                return response()->json(['success' => false, 'message' => 'تراکنش جریمه یافت نشد']);
+            }
+
+            // Check if seller share already paid
+            $sellerSharePaid = \App\Models\WalletTransaction::where('wallet_id', '!=', $siteWallet->id)
+                ->where('type', 'deposit')
+                ->where('description', 'like', '%سهم فروشنده از جریمه%' . $orderNumber . '%')
+                ->exists();
+
+            if ($sellerSharePaid) {
+                return response()->json(['success' => false, 'message' => 'سهم فروشنده قبلاً پرداخت شده']);
+            }
+
+            $totalPenalty = $penaltyTx->amount;
+            $sellerAmount = (int) ($totalPenalty * $sellerPercentage / 100);
+
+            // Deduct from site wallet
+            $siteWallet->balance = max(0, $siteWallet->balance - $sellerAmount);
+            $siteWallet->save();
+
+            // Add to seller wallet
+            $sellerWallet = \App\Models\Wallet::where('user_id', $order->seller_id)->first();
+            if ($sellerWallet) {
+                $sellerWallet->balance += $sellerAmount;
+                $sellerWallet->save();
+
+                \App\Models\WalletTransaction::create([
+                    'wallet_id'      => $sellerWallet->id,
+                    'user_id'        => $order->seller_id,
+                    'type'           => 'deposit',
+                    'amount'         => $sellerAmount,
+                    'final_amount'   => $sellerAmount,
+                    'balance_before' => $sellerWallet->balance - $sellerAmount,
+                    'balance_after'  => $sellerWallet->balance,
+                    'frozen_before'  => $sellerWallet->frozen,
+                    'frozen_after'   => $sellerWallet->frozen,
+                    'reference_type' => \App\Models\Order::class,
+                    'reference_id'   => $order->id,
+                    'status'         => 'completed',
+                    'description'    => sprintf('سهم فروشنده از جریمه لغو سفارش #%s (اصلاح دستی)', $orderNumber),
+                ]);
+            }
+
+            return response()->json([
+                'success'          => true,
+                'order_number'     => $orderNumber,
+                'total_penalty'    => $totalPenalty,
+                'seller_share'     => $sellerAmount,
+                'seller_percentage' => $sellerPercentage,
+                'site_new_balance' => $siteWallet->fresh()->balance,
+            ]);
+
+        } catch (\Exception $e) {
+            return response()->json(['success' => false, 'message' => $e->getMessage()]);
+        }
+    }
+
+    /**
      * Fix penalty revenue that went to wrong wallet (admin user instead of site account)
      */
     public function fixPenaltyRevenue()
