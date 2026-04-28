@@ -309,7 +309,7 @@
 <script>
 function activateListing() {
     if (confirm('آیا از فعال‌سازی این آگهی اطمینان دارید؟')) {
-        fetch(`/admin/listings/{{ $listing->id }}/activate`, {
+        fetch('{{ route('admin.listings.activate', $listing) }}', {
             method: 'POST',
             headers: {
                 'X-CSRF-TOKEN': '{{ csrf_token() }}',
@@ -328,7 +328,7 @@ function activateListing() {
 function suspendListing() {
     const reason = prompt('لطفاً دلیل تعلیق را وارد کنید:');
     if (reason) {
-        fetch(`/admin/listings/{{ $listing->id }}/suspend`, {
+        fetch('{{ route('admin.listings.suspend', $listing) }}', {
             method: 'POST',
             headers: {
                 'X-CSRF-TOKEN': '{{ csrf_token() }}',
