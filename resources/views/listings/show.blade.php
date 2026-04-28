@@ -186,7 +186,7 @@
                     خانه
                 </a>
             </li>
-            @if($listing->category)
+            @if($listing->category_id && $categoryPath->isNotEmpty())
                 @foreach($categoryPath as $breadCat)
                     <li>
                         <div class="flex items-center">
@@ -427,7 +427,7 @@
                     <div class="flex items-center gap-2 flex-wrap text-sm text-gray-500">
                         <span class="flex items-center gap-1">
                             <span class="material-symbols-outlined text-lg">category</span>
-                            @if($listing->category)
+                            @if($categoryPath->isNotEmpty())
                                 {{ $categoryPath->pluck('name')->join(' > ') }}
                             @else
                                 بدون دسته‌بندی
@@ -938,7 +938,7 @@
                                     <tr class="bg-gray-50">
                                         <td class="px-6 py-4 font-medium text-gray-900 w-1/3">دسته‌بندی</td>
                                         <td class="px-6 py-4 text-gray-600">
-                                            @if($listing->category)
+                                            @if($categoryPath->isNotEmpty())
                                                 {{ $categoryPath->pluck('name')->join(' > ') }}
                                             @else
                                                 بدون دسته‌بندی

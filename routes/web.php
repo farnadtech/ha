@@ -24,6 +24,23 @@ use App\Http\Controllers\Admin\{
 Route::get('/', [ListingController::class, 'index'])->name('home');
 Route::get('/categories', [\App\Http\Controllers\CategoryPageController::class, 'index'])->name('categories.index');
 
+// Debug route - موقت برای بررسی مشکل دسته‌بندی روی سرور
+Route::get('/debug-category/{id}', function($id) {
+    $listing = \App\Models\Listing::find($id);
+    if (!$listing) return response()->json(['error' => 'listing not found']);
+    
+    $cat = \App\Models\Category::find($listing->category_id);
+    
+    return response()->json([
+        'listing_id' => $listing->id,
+        'listing_category_id' => $listing->category_id,
+        'category_found' => $cat ? true : false,
+        'category' => $cat ? ['id' => $cat->id, 'name' => $cat->name, 'parent_id' => $cat->parent_id, 'is_active' => $cat->is_active] : null,
+        'total_categories' => \App\Models\Category::count(),
+        'active_categories' => \App\Models\Category::where('is_active', true)->count(),
+    ]);
+})->middleware('auth');
+
 // Authentication Routes - فقط برای کاربران لاگین نشده
 Route::middleware('guest')->group(function () {
     Route::get('/login', function () { return view('auth.login'); })->name('login');

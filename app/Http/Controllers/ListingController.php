@@ -554,16 +554,20 @@ class ListingController extends Controller
             }
         }
 
-        // Build category path from already-loaded relations (no extra queries)
+        // Build category path - با query مستقیم برای اطمینان از کارکرد روی سرور
         $categoryPath = collect();
-        if ($listing->category) {
-            $cat = $listing->category;
-            // Use already loaded relations: category.parent.parent
-            $categoryPath->prepend($cat);
-            if ($cat->parent) {
-                $categoryPath->prepend($cat->parent);
-                if ($cat->parent->parent) {
-                    $categoryPath->prepend($cat->parent->parent);
+        if ($listing->category_id) {
+            // query مستقیم بدون فیلتر is_active برای اطمینان
+            $cat = \App\Models\Category::withoutGlobalScopes()
+                ->with(['parent' => function($q) { $q->withoutGlobalScopes()->with('parent'); }])
+                ->find($listing->category_id);
+            if ($cat) {
+                $categoryPath->prepend($cat);
+                if ($cat->parent) {
+                    $categoryPath->prepend($cat->parent);
+                    if ($cat->parent->parent) {
+                        $categoryPath->prepend($cat->parent->parent);
+                    }
                 }
             }
         }
