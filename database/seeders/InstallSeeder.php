@@ -39,7 +39,7 @@ class InstallSeeder extends Seeder
             ['key' => 'forfeit_to_site_percentage',   'value' => '100',        'type' => 'decimal'],
             ['key' => 'order_cancellation_penalty_type',  'value' => 'percentage', 'type' => 'string'],
             ['key' => 'order_cancellation_penalty_value', 'value' => '10',     'type' => 'decimal'],
-            ['key' => 'cancellation_penalty_site_percentage', 'value' => '100', 'type' => 'decimal'],
+            ['key' => 'cancellation_penalty_site_percentage', 'value' => '80', 'type' => 'decimal'],
             ['key' => 'order_test_period_days',       'value' => '7',          'type' => 'integer'],
         ];
 

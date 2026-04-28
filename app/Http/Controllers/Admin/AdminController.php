@@ -391,12 +391,18 @@ class AdminController extends Controller
                 $migrateOutput .= ' | added is_site_account column';
             }
             
-            // Add cancellation_penalty_site_percentage setting if not exists
-            \Illuminate\Support\Facades\DB::table('site_settings')->updateOrInsert(
-                ['key' => 'cancellation_penalty_site_percentage'],
-                ['value' => '100', 'type' => 'decimal']
-            );
-            $migrateOutput .= ' | added cancellation_penalty_site_percentage setting';
+            // Add cancellation_penalty_site_percentage setting ONLY if not exists
+            $exists = \Illuminate\Support\Facades\DB::table('site_settings')
+                ->where('key', 'cancellation_penalty_site_percentage')
+                ->exists();
+            if (!$exists) {
+                \Illuminate\Support\Facades\DB::table('site_settings')->insert(
+                    ['key' => 'cancellation_penalty_site_percentage', 'value' => '100', 'type' => 'decimal']
+                );
+                $migrateOutput .= ' | added cancellation_penalty_site_percentage setting';
+            } else {
+                $migrateOutput .= ' | cancellation_penalty_site_percentage already exists';
+            }
             
             // Mark migration as run to avoid future conflicts
             \Illuminate\Support\Facades\DB::table('migrations')->updateOrInsert(
