@@ -77,7 +77,7 @@ class CacheService
         $cacheKey = "listing:{$listingId}";
         
         return Cache::remember($cacheKey, self::TTL, function () use ($listingId) {
-            return Listing::with(['seller', 'images', 'bids.user', 'shippingMethods'])
+            return Listing::with(['seller', 'category', 'images', 'bids.user', 'shippingMethods'])
                 ->find($listingId);
         });
     }

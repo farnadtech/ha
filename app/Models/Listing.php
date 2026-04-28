@@ -266,7 +266,7 @@ class Listing extends Model
     // Performance optimization scopes
     public function scopeWithRelations($query)
     {
-        return $query->with(['seller', 'images', 'shippingMethods']);
+        return $query->with(['seller', 'category', 'images', 'shippingMethods']);
     }
 
     public function scopeForSeller($query, $sellerId)
