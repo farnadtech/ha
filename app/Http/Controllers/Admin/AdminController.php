@@ -136,6 +136,60 @@ class AdminController extends Controller
     }
 
     /**
+     * Fix penalty revenue that went to wrong wallet (admin user instead of site account)
+     */
+    public function fixPenaltyRevenue()
+    {
+        try {
+            $siteUser = User::getOrCreateSiteAccount();
+            $siteWallet = $siteUser->wallet;
+
+            // Find all penalty revenue transactions NOT in site wallet
+            $wrongTransactions = \App\Models\WalletTransaction::where('type', 'order_cancellation_penalty_revenue')
+                ->where('wallet_id', '!=', $siteWallet->id)
+                ->get();
+
+            $moved = [];
+            foreach ($wrongTransactions as $tx) {
+                // Move amount from wrong wallet to site wallet
+                $wrongWallet = \App\Models\Wallet::find($tx->wallet_id);
+                if ($wrongWallet) {
+                    // Deduct from wrong wallet
+                    $wrongWallet->balance = max(0, $wrongWallet->balance - $tx->amount);
+                    $wrongWallet->save();
+                }
+
+                // Add to site wallet
+                $siteWallet->balance += $tx->amount;
+                $siteWallet->save();
+
+                // Update transaction to point to site wallet
+                $tx->wallet_id = $siteWallet->id;
+                $tx->user_id   = $siteUser->id;
+                $tx->save();
+
+                $moved[] = [
+                    'tx_id'       => $tx->id,
+                    'amount'      => $tx->amount,
+                    'description' => $tx->description,
+                ];
+            }
+
+            $siteUser->refresh();
+
+            return response()->json([
+                'success'          => true,
+                'moved_count'      => count($moved),
+                'moved'            => $moved,
+                'site_new_balance' => $siteUser->wallet->balance,
+            ]);
+
+        } catch (\Exception $e) {
+            return response()->json(['success' => false, 'message' => $e->getMessage()]);
+        }
+    }
+
+    /**
      * Fix unreleased deposits for a listing (after buy-now purchase)
      */
     public function fixUnreleasedDeposits(int $listingId)
