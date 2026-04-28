@@ -19,8 +19,8 @@ class AdminController extends Controller
         $weekAgo = $now->copy()->subDays(7);
         $twoWeeksAgo = $now->copy()->subDays(14);
 
-        // درآمد سایت = واریزی‌های کمیسیون به کیف پول سایت (user_id = 1)
-        $siteUser = User::find(1);
+        // درآمد سایت = واریزی‌های کمیسیون به کیف پول سایت
+        $siteUser = User::getSiteAccount();
         $siteWalletId = $siteUser?->wallet?->id;
         
         if ($siteWalletId) {
@@ -141,43 +141,42 @@ class AdminController extends Controller
     public function createSiteWallet()
     {
         try {
-            $siteUser = User::find(1);
+            // Run the migration
+            \Illuminate\Support\Facades\Artisan::call('migrate', ['--force' => true]);
+            $migrateOutput = \Illuminate\Support\Facades\Artisan::output();
+
+            $siteUser = User::getSiteAccount();
             
             if (!$siteUser) {
-                // Create site user
-                $siteUser = User::create([
-                    'name' => 'سایت',
-                    'email' => 'site@system.local',
-                    'password' => bcrypt('random_password_' . time()),
-                    'role' => 'admin',
-                    'email_verified_at' => now(),
-                ]);
+                $siteUser = User::getOrCreateSiteAccount();
             }
             
-            // Check if wallet exists
-            $wallet = \App\Models\Wallet::where('user_id', $siteUser->id)->first();
-            
-            if (!$wallet) {
-                // Create wallet
-                $wallet = \App\Models\Wallet::create([
-                    'user_id' => $siteUser->id,
+            // Ensure all users have wallets
+            $usersWithoutWallet = User::whereDoesntHave('wallet')->get();
+            $walletsCreated = 0;
+            foreach ($usersWithoutWallet as $user) {
+                \App\Models\Wallet::create([
+                    'user_id' => $user->id,
                     'balance' => 0,
-                    'frozen' => 0,
+                    'frozen'  => 0,
                 ]);
+                $walletsCreated++;
             }
             
             return response()->json([
-                'success' => true,
-                'message' => 'کیف پول سایت با موفقیت ایجاد شد',
-                'user_id' => $siteUser->id,
-                'wallet_id' => $wallet->id,
-                'balance' => $wallet->balance
+                'success'         => true,
+                'message'         => 'عملیات با موفقیت انجام شد',
+                'site_user_id'    => $siteUser->id,
+                'wallet_id'       => $siteUser->wallet?->id,
+                'balance'         => $siteUser->wallet?->balance,
+                'wallets_created' => $walletsCreated,
+                'migrate_output'  => $migrateOutput,
             ]);
             
         } catch (\Exception $e) {
             return response()->json([
                 'success' => false,
-                'message' => 'خطا در ایجاد کیف پول سایت: ' . $e->getMessage()
+                'message' => 'خطا: ' . $e->getMessage()
             ]);
         }
     }

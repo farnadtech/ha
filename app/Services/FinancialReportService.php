@@ -20,7 +20,7 @@ class FinancialReportService
         $endDate = $endDate ?? Carbon::now()->endOfMonth();
 
         // کمیسیون‌های دریافتی (تراکنش‌های واریز به کیف پول سایت)
-        $siteWallet = User::find(1)?->wallet;
+        $siteWallet = User::getSiteAccount()?->wallet;
         
         if (!$siteWallet) {
             return $this->getEmptyRevenueSummary();
@@ -86,7 +86,7 @@ class FinancialReportService
         $startDate = $startDate ?? Carbon::now()->subDays(30);
         $endDate = $endDate ?? Carbon::now();
 
-        $siteWallet = User::find(1)?->wallet;
+        $siteWallet = User::getSiteAccount()?->wallet;
         
         if (!$siteWallet) {
             return [];
@@ -117,7 +117,7 @@ class FinancialReportService
     public function getMonthlyRevenue(int $year = null): array
     {
         $year = $year ?? Carbon::now()->year;
-        $siteWallet = User::find(1)?->wallet;
+        $siteWallet = User::getSiteAccount()?->wallet;
         
         if (!$siteWallet) {
             return [];
@@ -150,7 +150,7 @@ class FinancialReportService
         $startDate = $startDate ?? Carbon::now()->startOfMonth();
         $endDate = $endDate ?? Carbon::now()->endOfMonth();
 
-        $siteWallet = User::find(1)?->wallet;
+        $siteWallet = User::getSiteAccount()?->wallet;
         
         if (!$siteWallet) {
             return collect([]);
@@ -248,7 +248,7 @@ class FinancialReportService
      */
     public function getSiteWalletBalance(): array
     {
-        $siteWallet = User::find(1)?->wallet;
+        $siteWallet = User::getSiteAccount()?->wallet;
         
         if (!$siteWallet) {
             return [

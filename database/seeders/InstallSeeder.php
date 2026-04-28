@@ -67,6 +67,28 @@ class InstallSeeder extends Seeder
             );
         }
 
+        // ایجاد حساب سایت برای کیف پول درآمد
+        $siteUser = DB::table('users')->where('is_site_account', true)->first();
+        if (!$siteUser) {
+            $siteUserId = DB::table('users')->insertGetId([
+                'name'              => 'حساب سایت',
+                'email'             => 'site@system.local',
+                'password'          => bcrypt('site_account_' . time()),
+                'role'              => 'admin',
+                'is_site_account'   => true,
+                'email_verified_at' => now(),
+                'created_at'        => now(),
+                'updated_at'        => now(),
+            ]);
+            DB::table('wallets')->insert([
+                'user_id'    => $siteUserId,
+                'balance'    => 0,
+                'frozen'     => 0,
+                'created_at' => now(),
+                'updated_at' => now(),
+            ]);
+        }
+
         // روش ارسال پیش‌فرض
         DB::table('shipping_methods')->updateOrInsert(
             ['name' => 'پست پیشتاز'],

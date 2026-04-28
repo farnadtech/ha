@@ -519,8 +519,8 @@ class AuctionService
             ]);
             
             // Transfer commission to site
-            $siteUser = User::find(1);
-            if ($siteUser && $commission > 0) {
+            $siteUser = User::getOrCreateSiteAccount();
+            if ($commission > 0) {
                 $this->walletService->addFunds(
                     $siteUser,
                     $commission,

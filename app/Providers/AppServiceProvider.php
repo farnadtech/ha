@@ -21,6 +21,9 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        // Register User observer to auto-create wallet
+        \App\Models\User::observe(\App\Observers\UserObserver::class);
+
         // Auto-detect APP_URL from request — works on any domain/subdirectory
         $appUrl = config('app.url');
         if (!$this->app->runningInConsole()) {

@@ -22,6 +22,7 @@ class User extends Authenticatable
         'phone',
         'password',
         'role',
+        'is_site_account',
         'is_demo',
         'seller_status',
         'seller_requested_at',
@@ -44,6 +45,7 @@ class User extends Authenticatable
         'phone_verified_at' => 'datetime',
         'password' => 'hashed',
         'is_demo' => 'boolean',
+        'is_site_account' => 'boolean',
         'seller_requested_at' => 'datetime',
         'seller_approved_at' => 'datetime',
         'seller_request_data' => 'array',
@@ -154,6 +156,45 @@ class User extends Authenticatable
     public function isAdmin(): bool
     {
         return $this->role === 'admin';
+    }
+
+    /**
+     * Get the site account user (used for commission deposits)
+     */
+    public static function getSiteAccount(): ?self
+    {
+        return static::where('is_site_account', true)->first();
+    }
+
+    /**
+     * Get or create the site account user
+     */
+    public static function getOrCreateSiteAccount(): self
+    {
+        $siteUser = static::where('is_site_account', true)->first();
+
+        if (!$siteUser) {
+            $siteUser = static::create([
+                'name'            => 'حساب سایت',
+                'email'           => 'site@system.local',
+                'password'        => bcrypt('site_account_' . time()),
+                'role'            => 'admin',
+                'is_site_account' => true,
+                'email_verified_at' => now(),
+            ]);
+        }
+
+        // Ensure wallet exists
+        if (!$siteUser->wallet) {
+            \App\Models\Wallet::create([
+                'user_id' => $siteUser->id,
+                'balance' => 0,
+                'frozen'  => 0,
+            ]);
+            $siteUser->refresh();
+        }
+
+        return $siteUser;
     }
 
     /**

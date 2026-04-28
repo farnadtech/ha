@@ -158,17 +158,13 @@ class CommissionService
      */
     protected function depositToSiteWallet(int $amount, string $description, Listing $listing): void
     {
-        // فرض می‌کنیم user_id = 1 حساب سایت است
-        // یا می‌توانید یک جدول جداگانه برای کیف پول سایت داشته باشید
-        $siteUser = User::find(1);
+        $siteUser = User::getOrCreateSiteAccount();
         
-        if ($siteUser) {
-            $this->walletService->addFunds(
-                $siteUser,
-                $amount,
-                $description
-            );
-        }
+        $this->walletService->addFunds(
+            $siteUser,
+            $amount,
+            $description
+        );
     }
 
     /**
