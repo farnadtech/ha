@@ -138,9 +138,23 @@ class AdminController extends Controller
     /**
      * Fix penalty split for a specific order (transfer seller's share from site wallet)
      */
-    public function fixPenaltySplit(string $orderNumber)
+    public function fixPenaltySplit(string $orderNumber, int $sellerPct = 0)
     {
         try {
+            // If sellerPct not provided, read from settings
+            if ($sellerPct === 0) {
+                $sitePercentage = (float) \App\Models\SiteSetting::get('cancellation_penalty_site_percentage', 100);
+                $sellerPct = (int)(100 - $sitePercentage);
+            }
+
+            if ($sellerPct <= 0) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'سهم فروشنده 0 است. مقدار را در URL مشخص کنید: /fix-penalty-split/' . $orderNumber . '/20',
+                    'current_site_pct' => \App\Models\SiteSetting::get('cancellation_penalty_site_percentage', 100),
+                ]);
+            }
+
             $order = \App\Models\Order::where('order_number', $orderNumber)
                 ->with('seller')
                 ->firstOrFail();
@@ -148,15 +162,7 @@ class AdminController extends Controller
             $siteUser = User::getSiteAccount();
             $siteWallet = $siteUser->wallet;
 
-            // Get current split setting
-            $sitePercentage = (float) \App\Models\SiteSetting::get('cancellation_penalty_site_percentage', 100);
-            $sellerPercentage = 100 - $sitePercentage;
-
-            if ($sellerPercentage <= 0) {
-                return response()->json(['success' => false, 'message' => 'سهم فروشنده 0 است، نیازی به تصحیح نیست']);
-            }
-
-            // Find the penalty revenue transaction for this order
+            $sellerPercentage = $sellerPct;
             $penaltyTx = \App\Models\WalletTransaction::where('wallet_id', $siteWallet->id)
                 ->where('type', 'order_cancellation_penalty_revenue')
                 ->where('description', 'like', '%' . $orderNumber . '%')
