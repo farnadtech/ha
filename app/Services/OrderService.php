@@ -118,6 +118,7 @@ class OrderService
                             );
                         }
                         $participation->update(['deposit_status' => 'released']);
+                        \Log::info("Released deposit for user {$participation->user_id} on listing {$listing->id}, amount: {$depositAmt}");
                     } catch (\Exception $e) {
                         \Log::error("Failed to release deposit for user {$participation->user_id} on listing {$listing->id}: " . $e->getMessage());
                     }
