@@ -325,6 +325,7 @@ class ListingController extends Controller
     public function manage(Listing $listing)
     {
         $listing->load([
+            'category.parent.parent',
             'store.user',
             'images',
             'bids.user',
@@ -341,7 +342,24 @@ class ListingController extends Controller
 
         $categories = \App\Models\Category::getMenuStructure();
 
-        return view('admin.listings.manage', compact('listing', 'activityLogs', 'categories'));
+        // Build category path
+        $categoryPath = collect();
+        if ($listing->category_id) {
+            $cat = $listing->category ?? \App\Models\Category::withoutGlobalScopes()
+                ->with(['parent' => function($q) { $q->withoutGlobalScopes()->with('parent'); }])
+                ->find($listing->category_id);
+            if ($cat) {
+                $categoryPath->prepend($cat);
+                if ($cat->parent) {
+                    $categoryPath->prepend($cat->parent);
+                    if ($cat->parent->parent) {
+                        $categoryPath->prepend($cat->parent->parent);
+                    }
+                }
+            }
+        }
+
+        return view('admin.listings.manage', compact('listing', 'activityLogs', 'categories', 'categoryPath'));
     }
 
     public function updateSettings(Listing $listing)

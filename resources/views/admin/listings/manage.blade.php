@@ -490,7 +490,7 @@
                         <div class="grid grid-cols-2 gap-4">
                             <div class="p-3 bg-gray-50 rounded-xl border border-gray-100">
                                 <span class="block text-xs text-gray-500 mb-1">دسته‌بندی</span>
-                                <span class="font-bold text-gray-900 text-sm">{{ $listing->category ? $listing->category->name : 'بدون دسته‌بندی' }}</span>
+                                <span class="font-bold text-gray-900 text-sm">{{ $categoryPath->isNotEmpty() ? $categoryPath->pluck('name')->join(' > ') : 'بدون دسته‌بندی' }}</span>
                             </div>
                             
                             <div class="p-3 bg-gray-50 rounded-xl border border-gray-100">
