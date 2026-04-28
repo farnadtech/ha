@@ -188,20 +188,20 @@ class AdminController extends Controller
 
     public function debugListing(int $listingId)
     {
-        // Check recent listings and their category_id
-        $recentListings = \App\Models\Listing::latest()->take(5)->get(['id', 'title', 'category_id', 'status']);
+        // Check categories with is_active status
+        $cats = \Illuminate\Support\Facades\DB::table('categories')
+            ->whereIn('id', [79, 82])
+            ->get(['id', 'name', 'is_active', 'parent_id']);
         
-        // Check if categories exist
-        $categories = \App\Models\Category::take(5)->get(['id', 'name']);
-        
-        // Check specific listing
-        $listing = \App\Models\Listing::with('category')->find($listingId);
+        // Activate all inactive categories
+        $activated = \Illuminate\Support\Facades\DB::table('categories')
+            ->where('is_active', 0)
+            ->update(['is_active' => 1]);
 
         return response()->json([
-            'listing'         => $listing ? ['id' => $listing->id, 'category_id' => $listing->category_id, 'category_name' => $listing->category?->name] : null,
-            'recent_listings' => $recentListings,
-            'categories'      => $categories,
-            'controller_file_mtime' => filemtime(app_path('Http/Controllers/ListingController.php')),
+            'categories_before' => $cats,
+            'activated_count'   => $activated,
+            'message'           => 'All inactive categories have been activated',
         ]);
     }
 
