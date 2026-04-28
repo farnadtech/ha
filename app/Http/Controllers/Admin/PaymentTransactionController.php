@@ -14,6 +14,7 @@ class PaymentTransactionController extends Controller
     {
         $query = WalletTransaction::with(['wallet.user'])
             ->where('type', 'deposit')
+            ->whereNotNull('gateway')
             ->orderBy('created_at', 'desc');
 
         // فیلتر بر اساس وضعیت
@@ -64,6 +65,7 @@ class PaymentTransactionController extends Controller
     {
         $query = WalletTransaction::with(['wallet.user'])
             ->where('type', 'deposit')
+            ->whereNotNull('gateway')
             ->orderBy('created_at', 'desc');
 
         // اعمال فیلترها
@@ -161,7 +163,8 @@ class PaymentTransactionController extends Controller
 
     private function getStats(Request $request)
     {
-        $query = WalletTransaction::where('type', 'deposit');
+        $query = WalletTransaction::where('type', 'deposit')
+            ->whereNotNull('gateway');
 
         // اعمال فیلترهای تاریخ
         if ($request->filled('from_date')) {
