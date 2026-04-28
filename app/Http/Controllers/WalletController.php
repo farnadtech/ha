@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Services\WalletService;
 use App\Services\PaymentGatewayService;
+use App\Models\User;
 use Illuminate\Http\Request;
 
 class WalletController extends Controller
@@ -20,11 +21,25 @@ class WalletController extends Controller
     {
         $user = auth()->user();
 
-        // اگه wallet نداشت، بساز
-        $wallet = $user->wallet ?? \App\Models\Wallet::firstOrCreate(
-            ['user_id' => $user->id],
-            ['balance' => 0, 'frozen' => 0]
-        );
+        // For admin users, show site wallet instead of personal wallet
+        if ($user->role === 'admin') {
+            $siteUser = User::getSiteAccount();
+            if ($siteUser) {
+                $wallet = $siteUser->wallet;
+            } else {
+                // Fallback to admin's own wallet if site account not found
+                $wallet = $user->wallet ?? \App\Models\Wallet::firstOrCreate(
+                    ['user_id' => $user->id],
+                    ['balance' => 0, 'frozen' => 0]
+                );
+            }
+        } else {
+            // اگه wallet نداشت، بساز
+            $wallet = $user->wallet ?? \App\Models\Wallet::firstOrCreate(
+                ['user_id' => $user->id],
+                ['balance' => 0, 'frozen' => 0]
+            );
+        }
         
         // فقط تراکنش‌های موفق نمایش داده شوند
         $query = $wallet->transactions()->where('status', 'completed');

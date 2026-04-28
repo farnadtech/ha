@@ -1,8 +1,8 @@
 @extends('layouts.admin')
 
-@section('title', 'کیف پول')
-@section('page-title', 'مدیریت کیف پول')
-@section('page-subtitle', 'مشاهده و مدیریت موجودی کیف پول')
+@section('title', 'کیف پول سایت')
+@section('page-title', 'کیف پول سایت')
+@section('page-subtitle', 'درآمدها و تراکنش‌های مالی سایت')
 
 @push('styles')
 <link rel="stylesheet" href="{{ url('css/persian-datepicker-package.css') }}?v={{ now()->timestamp }}">
@@ -12,8 +12,8 @@
 <div class="max-w-7xl mx-auto py-8 px-4 sm:px-6 lg:px-8">
     <!-- Page Header -->
     <div class="mb-8">
-        <h1 class="text-3xl font-bold text-gray-900">کیف پول من</h1>
-        <p class="text-gray-600 mt-2">مدیریت موجودی و تراکنش‌های مالی</p>
+        <h1 class="text-3xl font-bold text-gray-900">کیف پول سایت</h1>
+        <p class="text-gray-600 mt-2">درآمدهای سایت شامل کمیسیون‌ها، جریمه‌ها و سپرده‌های ضبط شده</p>
     </div>
 
     <!-- Wallet Balance Card -->
