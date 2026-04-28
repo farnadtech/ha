@@ -188,32 +188,20 @@ class AdminController extends Controller
 
     public function debugListing(int $listingId)
     {
-        $listing = \App\Models\Listing::find($listingId);
-        if (!$listing) {
-            return response()->json(['error' => 'Listing not found']);
-        }
-
-        $participations = \App\Models\AuctionParticipation::where('listing_id', $listingId)
-            ->with('user')
-            ->get()
-            ->map(fn($p) => [
-                'user_id'        => $p->user_id,
-                'email'          => $p->user?->email,
-                'deposit_amount' => $p->deposit_amount,
-                'deposit_status' => $p->deposit_status,
-            ]);
-
-        $wallets = \App\Models\Wallet::whereIn('user_id', $participations->pluck('user_id'))
-            ->get()
-            ->keyBy('user_id')
-            ->map(fn($w) => ['balance' => $w->balance, 'frozen' => $w->frozen]);
+        // Check recent listings and their category_id
+        $recentListings = \App\Models\Listing::latest()->take(5)->get(['id', 'title', 'category_id', 'status']);
+        
+        // Check if categories exist
+        $categories = \App\Models\Category::take(5)->get(['id', 'name']);
+        
+        // Check specific listing
+        $listing = \App\Models\Listing::with('category')->find($listingId);
 
         return response()->json([
-            'listing_id'     => $listingId,
-            'listing_status' => $listing->status,
-            'required_deposit' => $listing->required_deposit,
-            'participations' => $participations,
-            'wallets'        => $wallets,
+            'listing'         => $listing ? ['id' => $listing->id, 'category_id' => $listing->category_id, 'category_name' => $listing->category?->name] : null,
+            'recent_listings' => $recentListings,
+            'categories'      => $categories,
+            'controller_file_mtime' => filemtime(app_path('Http/Controllers/ListingController.php')),
         ]);
     }
 
