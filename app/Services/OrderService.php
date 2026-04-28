@@ -92,7 +92,30 @@ class OrderService
 
             // End the auction
             $listing->status = 'completed';
+            $listing->current_winner_id = null; // خریدار فوری برنده است، نه بیدر
             $listing->save();
+
+            // Release deposits for all bidders who participated
+            $participations = \App\Models\AuctionParticipation::where('listing_id', $listing->id)
+                ->where('user_id', '!=', $buyer->id)
+                ->where('deposit_status', 'paid')
+                ->with('user')
+                ->get();
+
+            foreach ($participations as $participation) {
+                if ($participation->user && $participation->deposit_amount > 0) {
+                    try {
+                        $this->walletService->releaseDeposit(
+                            $participation->user,
+                            $participation->deposit_amount,
+                            $listing
+                        );
+                        $participation->update(['deposit_status' => 'released']);
+                    } catch (\Exception $e) {
+                        \Log::error("Failed to release deposit for user {$participation->user_id} on listing {$listing->id}: " . $e->getMessage());
+                    }
+                }
+            }
 
             // Send notifications
             $buyer->notify(new \App\Notifications\OrderPlacedNotification($order, false));

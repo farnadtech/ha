@@ -57,10 +57,10 @@
                         </span>
 
                         <!-- Winner Badge -->
-                        @if(in_array($listing->status, ['ended', 'completed']) && ($listing->current_winner_id === auth()->id() || $listing->is_buy_now_winner))
+                        @if(in_array($listing->status, ['ended', 'completed']) && $listing->current_winner_id === auth()->id())
                             <span class="absolute top-3 left-3 px-3 py-1 bg-yellow-500 text-white text-xs font-bold rounded-full flex items-center gap-1">
                                 <span class="material-symbols-outlined text-sm">emoji_events</span>
-                                {{ $listing->is_buy_now_winner && !$listing->current_winner_id ? 'خرید فوری' : 'برنده' }}
+                                برنده
                             </span>
                         @endif
                     </div>
@@ -88,19 +88,31 @@
                             </div>
                         @elseif($listing->my_bid)
                             @php
+                                $isAuctionOver = in_array($listing->status, ['ended', 'completed', 'failed']);
+                                $isWinner = $listing->current_winner_id === auth()->id();
                                 $currentHighest = $listing->current_highest_bid ?? $listing->starting_price;
-                                $isWinning = $listing->my_bid->amount >= $currentHighest;
+                                $isWinning = !$isAuctionOver && $listing->my_bid->amount >= $currentHighest;
                             @endphp
-                            <div class="bg-{{ $isWinning ? 'green' : 'orange' }}-50 border border-{{ $isWinning ? 'green' : 'orange' }}-200 rounded-xl p-3 mb-3">
+                            <div class="bg-{{ ($isAuctionOver && !$isWinner) ? 'red' : ($isWinning || $isWinner ? 'green' : 'orange') }}-50 border border-{{ ($isAuctionOver && !$isWinner) ? 'red' : ($isWinning || $isWinner ? 'green' : 'orange') }}-200 rounded-xl p-3 mb-3">
                                 <div class="flex items-center justify-between mb-1">
                                     <span class="text-xs text-gray-600">پیشنهاد من:</span>
-                                    <span class="text-sm font-bold text-{{ $isWinning ? 'green' : 'orange' }}-600">@price($listing->my_bid->amount) تومان</span>
+                                    <span class="text-sm font-bold text-{{ ($isAuctionOver && !$isWinner) ? 'red' : ($isWinning || $isWinner ? 'green' : 'orange') }}-600">@price($listing->my_bid->amount) تومان</span>
                                 </div>
                                 <div class="flex items-center justify-between">
                                     <span class="text-xs text-gray-600">بالاترین پیشنهاد:</span>
                                     <span class="text-sm font-bold text-gray-900">@price($currentHighest) تومان</span>
                                 </div>
-                                @if($isWinning)
+                                @if($isAuctionOver && $isWinner)
+                                    <div class="flex items-center gap-1 mt-2 text-xs text-green-600">
+                                        <span class="material-symbols-outlined text-sm">emoji_events</span>
+                                        <span>شما برنده این مزایده شدید</span>
+                                    </div>
+                                @elseif($isAuctionOver && !$isWinner)
+                                    <div class="flex items-center gap-1 mt-2 text-xs text-red-600">
+                                        <span class="material-symbols-outlined text-sm">cancel</span>
+                                        <span>شما برنده این مزایده نشدید</span>
+                                    </div>
+                                @elseif($isWinning)
                                     <div class="flex items-center gap-1 mt-2 text-xs text-green-600">
                                         <span class="material-symbols-outlined text-sm">check_circle</span>
                                         <span>شما در حال حاضر برنده هستید</span>

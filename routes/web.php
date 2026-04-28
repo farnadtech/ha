@@ -208,6 +208,7 @@ Route::middleware('auth')->group(function () {
         // Temporary route to create site wallet - remove after use
         Route::get('/create-site-wallet', [AdminController::class, 'createSiteWallet'])->name('admin.create-site-wallet');
         Route::get('/fix-commission/{order_number}', [AdminController::class, 'fixMissingCommission'])->name('admin.fix-commission');
+        Route::get('/fix-deposits/{listing_id}', [AdminController::class, 'fixUnreleasedDeposits'])->name('admin.fix-deposits');
         
         // Settings
         Route::get('/settings', [SettingsController::class, 'index'])->name('admin.settings.index');

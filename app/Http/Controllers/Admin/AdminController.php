@@ -136,6 +136,48 @@ class AdminController extends Controller
     }
 
     /**
+     * Fix unreleased deposits for a listing (after buy-now purchase)
+     */
+    public function fixUnreleasedDeposits(int $listingId)
+    {
+        try {
+            $listing = \App\Models\Listing::findOrFail($listingId);
+            $walletService = app(\App\Services\WalletService::class);
+
+            $participations = \App\Models\AuctionParticipation::where('listing_id', $listingId)
+                ->where('deposit_status', 'paid')
+                ->with('user')
+                ->get();
+
+            $released = [];
+            foreach ($participations as $participation) {
+                if ($participation->user && $participation->deposit_amount > 0) {
+                    $walletService->releaseDeposit(
+                        $participation->user,
+                        $participation->deposit_amount,
+                        $listing
+                    );
+                    $participation->update(['deposit_status' => 'released']);
+                    $released[] = [
+                        'user_id'   => $participation->user_id,
+                        'email'     => $participation->user->email,
+                        'amount'    => $participation->deposit_amount,
+                    ];
+                }
+            }
+
+            return response()->json([
+                'success'  => true,
+                'listing'  => $listing->title,
+                'released' => $released,
+            ]);
+
+        } catch (\Exception $e) {
+            return response()->json(['success' => false, 'message' => $e->getMessage()]);
+        }
+    }
+
+    /**
      * Fix missing commission for an order
      */
     public function fixMissingCommission(string $orderNumber)
