@@ -17,9 +17,21 @@ class ReleaseCompletedAuctionDeposits implements ShouldQueue
 
     public function handle(WalletService $walletService): void
     {
-        // Find all unreleased deposits for completed/ended/failed listings
+        // Only release deposits for:
+        // 1. 'completed' listings (buy-now winner) - release ALL participants
+        // 2. 'failed' listings - release ALL participants
+        // 3. 'ended' listings - release LOSERS only (not the winner who still needs to pay)
+        // NOTE: 'ended' winner's deposit status is 'applied' not 'paid', so they won't be touched
+
         $pending = AuctionParticipation::whereIn('deposit_status', ['paid', 'frozen'])
-            ->whereHas('listing', fn($q) => $q->whereIn('status', ['completed', 'ended', 'failed']))
+            ->whereHas('listing', function ($q) {
+                $q->whereIn('status', ['completed', 'failed'])
+                  ->orWhere(function ($q2) {
+                      // For 'ended' listings, only release non-winners
+                      $q2->where('status', 'ended')
+                         ->whereColumn('auction_participations.user_id', '!=', 'listings.current_winner_id');
+                  });
+            })
             ->with(['user', 'listing'])
             ->get();
 
@@ -34,16 +46,22 @@ class ReleaseCompletedAuctionDeposits implements ShouldQueue
                 continue;
             }
 
+            // Double-check: don't release winner's deposit for 'ended' listings
+            $listing = $participation->listing;
+            if ($listing->status === 'ended' && $listing->current_winner_id === $participation->user_id) {
+                continue;
+            }
+
             try {
                 $depositAmt = $participation->deposit_amount > 0
                     ? $participation->deposit_amount
-                    : ($participation->listing->required_deposit ?? 0);
+                    : ($listing->required_deposit ?? 0);
 
                 if ($depositAmt > 0) {
                     $walletService->releaseDeposit(
                         $participation->user,
                         $depositAmt,
-                        $participation->listing
+                        $listing
                     );
                 }
 
