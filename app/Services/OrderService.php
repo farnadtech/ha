@@ -445,28 +445,62 @@ class OrderService
                 'description' => sprintf('جریمه لغو سفارش #%s', $order->order_number),
             ]);
 
-            // Add penalty to admin wallet (site revenue)
-            $adminUser = User::where('role', 'admin')->first();
-            if ($adminUser && $adminUser->wallet) {
-                $adminWallet = $adminUser->wallet;
-                $adminWallet->balance += $penalty;
-                $adminWallet->save();
+            // Add penalty to site wallet and seller wallet based on settings
+            $siteUser = User::getOrCreateSiteAccount();
+            $siteWallet = $siteUser->wallet;
+
+            // Get split settings: what % goes to site vs seller
+            $sitePercentage = (float) \App\Models\SiteSetting::get('cancellation_penalty_site_percentage', 100);
+            $sellerPercentage = 100 - $sitePercentage;
+
+            $siteAmount = (int) ($penalty * $sitePercentage / 100);
+            $sellerAmount = (int) ($penalty - $siteAmount);
+
+            // Deposit site share
+            if ($siteAmount > 0) {
+                $siteWallet->balance += $siteAmount;
+                $siteWallet->save();
 
                 \App\Models\WalletTransaction::create([
-                    'wallet_id' => $adminWallet->id,
-                    'user_id' => $adminUser->id,
-                    'type' => 'order_cancellation_penalty_revenue',
-                    'amount' => $penalty,
-                    'final_amount' => $penalty,
-                    'balance_before' => $adminWallet->balance - $penalty,
-                    'balance_after' => $adminWallet->balance,
-                    'frozen_before' => $adminWallet->frozen,
-                    'frozen_after' => $adminWallet->frozen,
+                    'wallet_id' => $siteWallet->id,
+                    'user_id'   => $siteUser->id,
+                    'type'      => 'order_cancellation_penalty_revenue',
+                    'amount'    => $siteAmount,
+                    'final_amount' => $siteAmount,
+                    'balance_before' => $siteWallet->balance - $siteAmount,
+                    'balance_after'  => $siteWallet->balance,
+                    'frozen_before'  => $siteWallet->frozen,
+                    'frozen_after'   => $siteWallet->frozen,
                     'reference_type' => Order::class,
-                    'reference_id' => $order->id,
-                    'status' => 'completed',
-                    'description' => sprintf('درآمد جریمه لغو سفارش #%s', $order->order_number),
+                    'reference_id'   => $order->id,
+                    'status'         => 'completed',
+                    'description'    => sprintf('درآمد جریمه لغو سفارش #%s', $order->order_number),
                 ]);
+            }
+
+            // Deposit seller share
+            if ($sellerAmount > 0) {
+                $sellerWallet = \App\Models\Wallet::where('user_id', $order->seller_id)->lockForUpdate()->first();
+                if ($sellerWallet) {
+                    $sellerWallet->balance += $sellerAmount;
+                    $sellerWallet->save();
+
+                    \App\Models\WalletTransaction::create([
+                        'wallet_id' => $sellerWallet->id,
+                        'user_id'   => $order->seller_id,
+                        'type'      => 'deposit',
+                        'amount'    => $sellerAmount,
+                        'final_amount' => $sellerAmount,
+                        'balance_before' => $sellerWallet->balance - $sellerAmount,
+                        'balance_after'  => $sellerWallet->balance,
+                        'frozen_before'  => $sellerWallet->frozen,
+                        'frozen_after'   => $sellerWallet->frozen,
+                        'reference_type' => Order::class,
+                        'reference_id'   => $order->id,
+                        'status'         => 'completed',
+                        'description'    => sprintf('سهم فروشنده از جریمه لغو سفارش #%s', $order->order_number),
+                    ]);
+                }
             }
 
             // Unfreeze buyer's money and refund

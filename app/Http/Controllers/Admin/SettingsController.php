@@ -254,12 +254,14 @@ class SettingsController extends Controller
     public function updateCancellationPenalty(Request $request)
     {
         $validated = $request->validate([
-            'order_cancellation_penalty_type' => 'required|in:percentage,fixed',
-            'order_cancellation_penalty_value' => 'required|numeric|min:0',
+            'order_cancellation_penalty_type'       => 'required|in:percentage,fixed',
+            'order_cancellation_penalty_value'      => 'required|numeric|min:0',
+            'cancellation_penalty_site_percentage'  => 'required|numeric|min:0|max:100',
         ]);
 
         SiteSetting::set('order_cancellation_penalty_type', $validated['order_cancellation_penalty_type']);
         SiteSetting::set('order_cancellation_penalty_value', $validated['order_cancellation_penalty_value'], 'decimal');
+        SiteSetting::set('cancellation_penalty_site_percentage', $validated['cancellation_penalty_site_percentage'], 'decimal');
 
         return redirect()->route('admin.settings.index')
             ->with('success', 'تنظیمات جریمه لغو سفارش با موفقیت به‌روزرسانی شد.');

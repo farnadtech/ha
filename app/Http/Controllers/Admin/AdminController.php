@@ -246,6 +246,13 @@ class AdminController extends Controller
                 $migrateOutput .= ' | added is_site_account column';
             }
             
+            // Add cancellation_penalty_site_percentage setting if not exists
+            \Illuminate\Support\Facades\DB::table('site_settings')->updateOrInsert(
+                ['key' => 'cancellation_penalty_site_percentage'],
+                ['value' => '100', 'type' => 'decimal']
+            );
+            $migrateOutput .= ' | added cancellation_penalty_site_percentage setting';
+            
             // Mark migration as run to avoid future conflicts
             \Illuminate\Support\Facades\DB::table('migrations')->updateOrInsert(
                 ['migration' => '2026_04_28_000001_add_is_site_account_to_users_and_ensure_wallets'],

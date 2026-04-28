@@ -157,8 +157,8 @@ class AuctionService
                         ]);
                         
                         // واریز کارمزد به کیف پول سایت
-                        $siteUser = User::find(1);
-                        if ($siteUser) {
+                        $siteUser = User::getOrCreateSiteAccount();
+                        if ($actualFee > 0) {
                             $this->walletService->addFunds(
                                 $siteUser,
                                 $actualFee,
@@ -229,9 +229,18 @@ class AuctionService
             
             $currentWinner = User::find($listing->current_winner_id);
             
-            // Get deposit amount from settings
-            $depositPercentage = (float) \App\Models\SiteSetting::get('auction_deposit_percentage', 20);
-            $depositAmount = (int) (($listing->base_price ?? $listing->starting_price) * ($depositPercentage / 100));
+            // Get actual deposit amount from participation record (not from settings)
+            $participation = \App\Models\AuctionParticipation::where('listing_id', $listing->id)
+                ->where('user_id', $listing->current_winner_id)
+                ->first();
+            
+            $depositAmount = $participation?->deposit_amount ?? 0;
+            
+            // Fallback to settings-based calculation if no participation record
+            if ($depositAmount <= 0) {
+                $depositPercentage = (float) \App\Models\SiteSetting::get('auction_deposit_percentage', 20);
+                $depositAmount = (int) (($listing->base_price ?? $listing->starting_price) * ($depositPercentage / 100));
+            }
             
             if ($depositAmount > 0) {
                 // تنظیمات تقسیم سپرده ضبط شده
@@ -263,16 +272,19 @@ class AuctionService
                     'description' => sprintf('ضبط سپرده به دلیل عدم پرداخت: %s', $listing->title),
                 ]);
                 
+                // Update participation status
+                if ($participation) {
+                    $participation->update(['deposit_status' => 'forfeited']);
+                }
+                
                 // واریز سهم سایت
                 if ($siteAmount > 0) {
-                    $siteUser = User::find(1);
-                    if ($siteUser) {
-                        $this->walletService->addFunds(
-                            $siteUser,
-                            $siteAmount,
-                            sprintf('سهم سایت از سپرده ضبط شده: %s', $listing->title)
-                        );
-                    }
+                    $siteUser = User::getOrCreateSiteAccount();
+                    $this->walletService->addFunds(
+                        $siteUser,
+                        $siteAmount,
+                        sprintf('سهم سایت از سپرده ضبط شده: %s', $listing->title)
+                    );
                 }
                 
                 // واریز سهم فروشنده

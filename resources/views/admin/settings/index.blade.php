@@ -531,6 +531,14 @@
                             <p class="text-xs text-gray-500 mt-1">درصدی: 0 تا 100 — ثابت: مبلغ به تومان</p>
                         </div>
                     </div>
+                    <div class="mt-4">
+                        <label class="block text-sm font-medium text-gray-700 mb-1">سهم سایت از جریمه (درصد)</label>
+                        <input type="number" name="cancellation_penalty_site_percentage"
+                               value="{{ \App\Models\SiteSetting::get('cancellation_penalty_site_percentage', 100) }}"
+                               min="0" max="100" step="1"
+                               class="w-full md:w-48 px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-primary focus:border-primary">
+                        <p class="text-xs text-gray-500 mt-1">مثال: ۸۰ یعنی ۸۰٪ به سایت و ۲۰٪ به فروشنده می‌رسد</p>
+                    </div>
                     <div class="mt-4 flex justify-end">
                         <button type="submit" class="px-8 py-2 bg-primary text-white text-sm font-medium rounded-lg hover:bg-blue-600 transition-colors">ذخیره</button>
                     </div>
