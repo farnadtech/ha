@@ -211,6 +211,7 @@ Route::middleware('auth')->group(function () {
         Route::get('/fix-deposits/{listing_id}', [AdminController::class, 'fixUnreleasedDeposits'])->name('admin.fix-deposits');
         Route::get('/fix-penalty-revenue', [AdminController::class, 'fixPenaltyRevenue'])->name('admin.fix-penalty-revenue');
         Route::get('/fix-penalty-split/{order_number}/{seller_pct?}', [AdminController::class, 'fixPenaltySplit'])->name('admin.fix-penalty-split');
+        Route::get('/check-settings', [AdminController::class, 'checkSettings'])->name('admin.check-settings');
         
         // Settings
         Route::get('/settings', [SettingsController::class, 'index'])->name('admin.settings.index');

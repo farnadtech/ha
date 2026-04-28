@@ -135,6 +135,27 @@ class AdminController extends Controller
         ));
     }
 
+    public function checkSettings()
+    {
+        $keys = [
+            'cancellation_penalty_site_percentage',
+            'order_cancellation_penalty_type',
+            'order_cancellation_penalty_value',
+            'commission_percentage',
+            'commission_payer',
+        ];
+
+        $settings = [];
+        foreach ($keys as $key) {
+            $settings[$key] = \App\Models\SiteSetting::get($key, 'NOT SET');
+        }
+
+        return response()->json([
+            'settings' => $settings,
+            'note' => 'If cancellation_penalty_site_percentage is 100, go to admin settings and save the cancellation penalty section again with the correct value.',
+        ]);
+    }
+
     /**
      * Fix penalty split for a specific order (transfer seller's share from site wallet)
      */
