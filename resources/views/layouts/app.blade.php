@@ -417,7 +417,7 @@
                             </button>
                             
                             <div id="notificationMenu" class="hidden bg-white rounded-xl shadow-xl z-50 border border-gray-100 overflow-hidden"
-                                 style="position:fixed; top:64px; left:8px; right:8px; width:auto; max-width:100%;">
+                                 style="position:absolute; top:calc(100% + 8px); left:0; width:320px; max-height:480px;">
                                 <div class="px-4 py-3 border-b border-gray-100 flex items-center justify-between">
                                     <h3 class="font-bold text-gray-900">اعلان‌ها</h3>
                                     <a href="{{ route('user.notifications.index') }}" class="text-xs text-primary hover:text-blue-700">مشاهده همه</a>
@@ -440,15 +440,20 @@
                             
                             if (notificationsOpen) {
                                 menu.classList.remove('hidden');
-                                // روی دسکتاپ: محدود به 320px و سمت راست صفحه
-                                if (window.innerWidth >= 640) {
-                                    menu.style.left = 'auto';
-                                    menu.style.right = '16px';
-                                    menu.style.width = '320px';
-                                } else {
+                                // موبایل: تمام عرض صفحه
+                                if (window.innerWidth < 640) {
+                                    menu.style.position = 'fixed';
+                                    menu.style.top = '64px';
                                     menu.style.left = '8px';
                                     menu.style.right = '8px';
                                     menu.style.width = 'auto';
+                                } else {
+                                    // دسکتاپ: absolute زیر دکمه
+                                    menu.style.position = 'absolute';
+                                    menu.style.top = 'calc(100% + 8px)';
+                                    menu.style.left = '0';
+                                    menu.style.right = 'auto';
+                                    menu.style.width = '320px';
                                 }
                                 loadNotifications();
                             } else {

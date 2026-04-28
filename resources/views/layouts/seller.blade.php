@@ -193,7 +193,7 @@
 
                     <div id="sellerNotifPanel"
                          class="hidden bg-white rounded-xl shadow-xl border border-gray-100 z-50 overflow-hidden"
-                         style="position:fixed; top:64px; left:8px; right:8px; width:auto; max-width:100%;">
+                         style="position:absolute; top:calc(100% + 8px); left:0; width:320px; max-height:480px;">
                         <div class="px-4 py-3 border-b border-gray-100 flex items-center justify-between">
                             <h3 class="font-bold text-gray-800 text-sm">اعلان‌ها</h3>
                             <a href="{{ route('user.notifications.index') }}" class="text-xs text-primary hover:underline">همه</a>
@@ -214,14 +214,20 @@
                     var panel = document.getElementById('sellerNotifPanel');
                     if (sellerNotifOpen) {
                         panel.classList.remove('hidden');
-                        if (window.innerWidth >= 640) {
-                            panel.style.left = 'auto';
-                            panel.style.right = '16px';
-                            panel.style.width = '320px';
-                        } else {
+                        if (window.innerWidth < 640) {
+                            // موبایل: تمام عرض
+                            panel.style.position = 'fixed';
+                            panel.style.top = '64px';
                             panel.style.left = '8px';
                             panel.style.right = '8px';
                             panel.style.width = 'auto';
+                        } else {
+                            // دسکتاپ: absolute زیر دکمه
+                            panel.style.position = 'absolute';
+                            panel.style.top = 'calc(100% + 8px)';
+                            panel.style.left = '0';
+                            panel.style.right = 'auto';
+                            panel.style.width = '320px';
                         }
                         loadSellerNotifs();
                     } else {
