@@ -554,7 +554,21 @@ class ListingController extends Controller
             }
         }
 
-        return view('listings.show', compact('listing', 'totalAmount', 'depositAmount', 'remainingAmount'));
+        // Build category path from already-loaded relations (no extra queries)
+        $categoryPath = collect();
+        if ($listing->category) {
+            $cat = $listing->category;
+            // Use already loaded relations: category.parent.parent
+            $categoryPath->prepend($cat);
+            if ($cat->parent) {
+                $categoryPath->prepend($cat->parent);
+                if ($cat->parent->parent) {
+                    $categoryPath->prepend($cat->parent->parent);
+                }
+            }
+        }
+
+        return view('listings.show', compact('listing', 'totalAmount', 'depositAmount', 'remainingAmount', 'categoryPath'));
     }
 
     /**

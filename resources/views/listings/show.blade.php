@@ -187,16 +187,7 @@
                 </a>
             </li>
             @if($listing->category)
-                @php
-                    // ساخت مسیر کامل دسته‌بندی از ریشه تا برگ
-                    $breadcrumbCats = collect();
-                    $cat = $listing->category;
-                    while ($cat) {
-                        $breadcrumbCats->prepend($cat);
-                        $cat = $cat->parent;
-                    }
-                @endphp
-                @foreach($breadcrumbCats as $breadCat)
+                @foreach($categoryPath as $breadCat)
                     <li>
                         <div class="flex items-center">
                             <span class="material-symbols-outlined text-gray-300 mx-1 rtl:rotate-180">chevron_right</span>
@@ -437,15 +428,6 @@
                         <span class="flex items-center gap-1">
                             <span class="material-symbols-outlined text-lg">category</span>
                             @if($listing->category)
-                                @php
-                                    // ساخت مسیر کامل دسته‌بندی
-                                    $categoryPath = collect();
-                                    $cat = $listing->category;
-                                    while ($cat) {
-                                        $categoryPath->prepend($cat);
-                                        $cat = $cat->parent;
-                                    }
-                                @endphp
                                 {{ $categoryPath->pluck('name')->join(' > ') }}
                             @else
                                 بدون دسته‌بندی
@@ -957,15 +939,6 @@
                                         <td class="px-6 py-4 font-medium text-gray-900 w-1/3">دسته‌بندی</td>
                                         <td class="px-6 py-4 text-gray-600">
                                             @if($listing->category)
-                                                @php
-                                                    // ساخت مسیر کامل دسته‌بندی
-                                                    $categoryPath = collect();
-                                                    $cat = $listing->category;
-                                                    while ($cat) {
-                                                        $categoryPath->prepend($cat);
-                                                        $cat = $cat->parent;
-                                                    }
-                                                @endphp
                                                 {{ $categoryPath->pluck('name')->join(' > ') }}
                                             @else
                                                 بدون دسته‌بندی
