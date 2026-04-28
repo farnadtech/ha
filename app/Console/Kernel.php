@@ -18,6 +18,9 @@ class Kernel extends ConsoleKernel
         // Process auction ending every minute
         $schedule->job(new \App\Jobs\ProcessAuctionEnding)->everyMinute();
         
+        // Release unreleased deposits for completed auctions every minute
+        $schedule->job(new \App\Jobs\ReleaseCompletedAuctionDeposits)->everyMinute();
+        
         // Process finalization timeout every hour
         $schedule->job(new \App\Jobs\ProcessFinalizationTimeout)->hourly();
         
