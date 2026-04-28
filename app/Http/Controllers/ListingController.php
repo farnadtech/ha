@@ -48,7 +48,7 @@ class ListingController extends Controller
                 $query->whereIn('status', ['active', 'suspended', 'ended', 'completed']);
             }
             
-            $listings = $query->with('seller', 'images')
+            $listings = $query->with('seller', 'images', 'category')
                 ->withCount('bids')
                 ->orderBy('ends_at', 'asc')
                 ->get(); // همه رو می‌گیریم، فیلتر در view انجام میشه
@@ -114,7 +114,7 @@ class ListingController extends Controller
             // تگ‌ها به صورت Unicode escaped در دیتابیس ذخیره می‌شن
             // باید با PHP فیلتر کنیم
             $query->whereRaw("1=1"); // placeholder - will filter in PHP
-            $listings = $query->with('seller', 'images')
+            $listings = $query->with('seller', 'images', 'category')
                 ->withCount('bids')
                 ->get()
                 ->filter(function($listing) use ($tag) {
@@ -256,7 +256,7 @@ class ListingController extends Controller
                 break;
         }
 
-        $listings = $query->with('seller', 'images')
+        $listings = $query->with('seller', 'images', 'category')
             ->withCount('bids')
             ->paginate(20)
             ->appends($request->except('page'));
