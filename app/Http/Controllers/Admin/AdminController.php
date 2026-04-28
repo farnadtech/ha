@@ -137,8 +137,13 @@ class AdminController extends Controller
 
     public function checkSettings()
     {
+        // Also fix cancellation_penalty_site_percentage to match forfeit_to_site_percentage
+        $forfeitPct = (float) \App\Models\SiteSetting::get('forfeit_to_site_percentage', 100);
+        \App\Models\SiteSetting::set('cancellation_penalty_site_percentage', $forfeitPct, 'decimal');
+
         $keys = [
             'cancellation_penalty_site_percentage',
+            'forfeit_to_site_percentage',
             'order_cancellation_penalty_type',
             'order_cancellation_penalty_value',
             'commission_percentage',
@@ -152,7 +157,7 @@ class AdminController extends Controller
 
         return response()->json([
             'settings' => $settings,
-            'note' => 'If cancellation_penalty_site_percentage is 100, go to admin settings and save the cancellation penalty section again with the correct value.',
+            'fixed' => 'cancellation_penalty_site_percentage synced to forfeit_to_site_percentage = ' . $forfeitPct,
         ]);
     }
 

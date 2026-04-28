@@ -98,18 +98,25 @@ class OrderService
             // Release deposits for all bidders who participated
             $participations = \App\Models\AuctionParticipation::where('listing_id', $listing->id)
                 ->where('user_id', '!=', $buyer->id)
-                ->where('deposit_status', 'paid')
+                ->whereIn('deposit_status', ['paid', 'frozen'])
                 ->with('user')
                 ->get();
 
             foreach ($participations as $participation) {
-                if ($participation->user && $participation->deposit_amount > 0) {
+                if ($participation->user) {
                     try {
-                        $this->walletService->releaseDeposit(
-                            $participation->user,
-                            $participation->deposit_amount,
-                            $listing
-                        );
+                        // Use actual deposit_amount from participation record
+                        $depositAmt = $participation->deposit_amount > 0
+                            ? $participation->deposit_amount
+                            : ($listing->required_deposit ?? 0);
+
+                        if ($depositAmt > 0) {
+                            $this->walletService->releaseDeposit(
+                                $participation->user,
+                                $depositAmt,
+                                $listing
+                            );
+                        }
                         $participation->update(['deposit_status' => 'released']);
                     } catch (\Exception $e) {
                         \Log::error("Failed to release deposit for user {$participation->user_id} on listing {$listing->id}: " . $e->getMessage());
@@ -450,7 +457,10 @@ class OrderService
             $siteWallet = $siteUser->wallet;
 
             // Get split settings: what % goes to site vs seller
-            $sitePercentage = (float) \App\Models\SiteSetting::get('cancellation_penalty_site_percentage', 100);
+            // Use forfeit_to_site_percentage (same setting as auction deposit forfeit)
+            $sitePercentage = (float) \App\Models\SiteSetting::get('cancellation_penalty_site_percentage',
+                \App\Models\SiteSetting::get('forfeit_to_site_percentage', 100)
+            );
             $sellerPercentage = 100 - $sitePercentage;
 
             $siteAmount = (int) ($penalty * $sitePercentage / 100);
