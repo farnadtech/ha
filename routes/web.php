@@ -205,6 +205,9 @@ Route::middleware('auth')->group(function () {
     Route::prefix('admin')->middleware('admin')->group(function () {
         Route::get('/dashboard', [AdminController::class, 'dashboard'])->name('admin.dashboard');
         
+        // Temporary route to create site wallet - remove after use
+        Route::get('/create-site-wallet', [AdminController::class, 'createSiteWallet'])->name('admin.create-site-wallet');
+        
         // Settings
         Route::get('/settings', [SettingsController::class, 'index'])->name('admin.settings.index');
         Route::put('/settings/deposit', [SettingsController::class, 'updateDeposit'])->name('admin.settings.deposit.update');

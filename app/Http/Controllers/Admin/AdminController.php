@@ -13,8 +13,9 @@ class AdminController extends Controller
     public function dashboard()
     {
         $now = now();
-        $monthAgo = $now->copy()->subDays(30);
-        $twoMonthsAgo = $now->copy()->subDays(60);
+        $monthAgo = $now->copy()->startOfMonth();
+        $twoMonthsAgo = $now->copy()->subMonth()->startOfMonth();
+        $prevMonthEnd = $now->copy()->subMonth()->endOfMonth();
         $weekAgo = $now->copy()->subDays(7);
         $twoWeeksAgo = $now->copy()->subDays(14);
 
@@ -43,7 +44,7 @@ class AdminController extends Controller
             
             // کمیسیون‌های ماه قبل
             $siteRevenuePrevMonth = \App\Models\WalletTransaction::where('wallet_id', $siteWalletId)
-                ->whereBetween('created_at', [$twoMonthsAgo, $monthAgo])
+                ->whereBetween('created_at', [$twoMonthsAgo, $prevMonthEnd])
                 ->where(function($q) {
                     $q->where('type', 'order_cancellation_penalty_revenue')
                       ->orWhere(function($q2) {
@@ -132,5 +133,52 @@ class AdminController extends Controller
         return view('admin.dashboard', compact(
             'stats', 'pendingSellers', 'recentListings', 'chartData', 'chartLabels'
         ));
+    }
+
+    /**
+     * Temporary method to create site wallet - remove after use
+     */
+    public function createSiteWallet()
+    {
+        try {
+            $siteUser = User::find(1);
+            
+            if (!$siteUser) {
+                // Create site user
+                $siteUser = User::create([
+                    'name' => 'سایت',
+                    'email' => 'site@system.local',
+                    'password' => bcrypt('random_password_' . time()),
+                    'role' => 'admin',
+                    'email_verified_at' => now(),
+                ]);
+            }
+            
+            // Check if wallet exists
+            $wallet = \App\Models\Wallet::where('user_id', $siteUser->id)->first();
+            
+            if (!$wallet) {
+                // Create wallet
+                $wallet = \App\Models\Wallet::create([
+                    'user_id' => $siteUser->id,
+                    'balance' => 0,
+                    'frozen' => 0,
+                ]);
+            }
+            
+            return response()->json([
+                'success' => true,
+                'message' => 'کیف پول سایت با موفقیت ایجاد شد',
+                'user_id' => $siteUser->id,
+                'wallet_id' => $wallet->id,
+                'balance' => $wallet->balance
+            ]);
+            
+        } catch (\Exception $e) {
+            return response()->json([
+                'success' => false,
+                'message' => 'خطا در ایجاد کیف پول سایت: ' . $e->getMessage()
+            ]);
+        }
     }
 }
