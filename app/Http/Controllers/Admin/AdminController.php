@@ -19,21 +19,46 @@ class AdminController extends Controller
         $twoWeeksAgo = $now->copy()->subDays(14);
 
         // درآمد سایت = واریزی‌های کمیسیون به کیف پول سایت (user_id = 1)
-        $siteUserId = 1;
-        $siteRevenue = \App\Models\WalletTransaction::where('user_id', $siteUserId)
-            ->where('type', 'deposit')
-            ->where('status', 'completed')
-            ->sum('amount');
-        $siteRevenueLastMonth = \App\Models\WalletTransaction::where('user_id', $siteUserId)
-            ->where('type', 'deposit')
-            ->where('status', 'completed')
-            ->where('created_at', '>=', $monthAgo)
-            ->sum('amount');
-        $siteRevenuePrevMonth = \App\Models\WalletTransaction::where('user_id', $siteUserId)
-            ->where('type', 'deposit')
-            ->where('status', 'completed')
-            ->whereBetween('created_at', [$twoMonthsAgo, $monthAgo])
-            ->sum('amount');
+        $siteUser = User::find(1);
+        $siteWalletId = $siteUser?->wallet?->id;
+        
+        if ($siteWalletId) {
+            // کمیسیون‌های ماه جاری
+            $siteRevenueLastMonth = \App\Models\WalletTransaction::where('wallet_id', $siteWalletId)
+                ->where('type', 'deposit')
+                ->where('created_at', '>=', $monthAgo)
+                ->where(function($q) {
+                    $q->where('description', 'LIKE', '%کمیسیون%')
+                      ->orWhere('type', 'order_cancellation_penalty_revenue')
+                      ->orWhere(function($q2) {
+                          $q2->where('description', 'LIKE', '%سهم سایت از سپرده ضبط شده%')
+                             ->orWhere('description', 'LIKE', '%کارمزد بازنده مزایده%')
+                             ->orWhere('description', 'LIKE', '%ضبط سپرده%')
+                             ->orWhere('description', 'LIKE', '%جریمه%');
+                      });
+                })
+                ->sum('amount');
+            
+            // کمیسیون‌های ماه قبل
+            $siteRevenuePrevMonth = \App\Models\WalletTransaction::where('wallet_id', $siteWalletId)
+                ->where('type', 'deposit')
+                ->whereBetween('created_at', [$twoMonthsAgo, $monthAgo])
+                ->where(function($q) {
+                    $q->where('description', 'LIKE', '%کمیسیون%')
+                      ->orWhere('type', 'order_cancellation_penalty_revenue')
+                      ->orWhere(function($q2) {
+                          $q2->where('description', 'LIKE', '%سهم سایت از سپرده ضبط شده%')
+                             ->orWhere('description', 'LIKE', '%کارمزد بازنده مزایده%')
+                             ->orWhere('description', 'LIKE', '%ضبط سپرده%')
+                             ->orWhere('description', 'LIKE', '%جریمه%');
+                      });
+                })
+                ->sum('amount');
+        } else {
+            $siteRevenueLastMonth = 0;
+            $siteRevenuePrevMonth = 0;
+        }
+        
         $revenueGrowth = $siteRevenuePrevMonth > 0
             ? round((($siteRevenueLastMonth - $siteRevenuePrevMonth) / $siteRevenuePrevMonth) * 100)
             : ($siteRevenueLastMonth > 0 ? 100 : 0);
