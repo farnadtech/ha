@@ -191,6 +191,8 @@ class AdminController extends Controller
             ]);
         }
     }
+
+    public function createSiteWallet()
     {
         try {
             // Run migration manually without artisan (to avoid conflicts)
