@@ -268,7 +268,14 @@
                                 $allNotifications = auth()->user()->notifications()->orderBy('created_at', 'desc')->limit(10)->get();
                             @endphp
                             @forelse($allNotifications as $notification)
-                                <a href="{{ $notification->link ?? '#' }}" class="block p-4 hover:bg-gray-50 transition-colors border-b border-gray-50 {{ !$notification->is_read ? 'bg-blue-50' : '' }}">
+                                @php
+                                    $notifLink = $notification->link ?? '#';
+                                    if ($notifLink !== '#' && (str_starts_with($notifLink, 'http://') || str_starts_with($notifLink, 'https://'))) {
+                                        $parsed = parse_url($notifLink);
+                                        $notifLink = ($parsed['path'] ?? '/') . (isset($parsed['query']) ? '?' . $parsed['query'] : '');
+                                    }
+                                @endphp
+                                <a href="{{ $notifLink }}" class="block p-4 hover:bg-gray-50 transition-colors border-b border-gray-50 {{ !$notification->is_read ? 'bg-blue-50' : '' }}">
                                     <div class="flex items-start gap-3">
                                         <div class="w-10 h-10 rounded-full bg-{{ $notification->color }}-100 flex items-center justify-center shrink-0">
                                             <span class="material-symbols-outlined text-{{ $notification->color }}-600 text-xl">{{ $notification->icon ?? 'notifications' }}</span>
