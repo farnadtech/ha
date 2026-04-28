@@ -25,32 +25,36 @@ class AdminController extends Controller
         if ($siteWalletId) {
             // کمیسیون‌های ماه جاری
             $siteRevenueLastMonth = \App\Models\WalletTransaction::where('wallet_id', $siteWalletId)
-                ->where('type', 'deposit')
                 ->where('created_at', '>=', $monthAgo)
                 ->where(function($q) {
-                    $q->where('description', 'LIKE', '%کمیسیون%')
-                      ->orWhere('type', 'order_cancellation_penalty_revenue')
+                    $q->where('type', 'order_cancellation_penalty_revenue')
                       ->orWhere(function($q2) {
-                          $q2->where('description', 'LIKE', '%سهم سایت از سپرده ضبط شده%')
-                             ->orWhere('description', 'LIKE', '%کارمزد بازنده مزایده%')
-                             ->orWhere('description', 'LIKE', '%ضبط سپرده%')
-                             ->orWhere('description', 'LIKE', '%جریمه%');
+                          $q2->where('type', 'deposit')
+                             ->where(function($q3) {
+                                 $q3->where('description', 'LIKE', '%کمیسیون%')
+                                    ->orWhere('description', 'LIKE', '%سهم سایت از سپرده ضبط شده%')
+                                    ->orWhere('description', 'LIKE', '%کارمزد بازنده مزایده%')
+                                    ->orWhere('description', 'LIKE', '%ضبط سپرده%')
+                                    ->orWhere('description', 'LIKE', '%جریمه%');
+                             });
                       });
                 })
                 ->sum('amount');
             
             // کمیسیون‌های ماه قبل
             $siteRevenuePrevMonth = \App\Models\WalletTransaction::where('wallet_id', $siteWalletId)
-                ->where('type', 'deposit')
                 ->whereBetween('created_at', [$twoMonthsAgo, $monthAgo])
                 ->where(function($q) {
-                    $q->where('description', 'LIKE', '%کمیسیون%')
-                      ->orWhere('type', 'order_cancellation_penalty_revenue')
+                    $q->where('type', 'order_cancellation_penalty_revenue')
                       ->orWhere(function($q2) {
-                          $q2->where('description', 'LIKE', '%سهم سایت از سپرده ضبط شده%')
-                             ->orWhere('description', 'LIKE', '%کارمزد بازنده مزایده%')
-                             ->orWhere('description', 'LIKE', '%ضبط سپرده%')
-                             ->orWhere('description', 'LIKE', '%جریمه%');
+                          $q2->where('type', 'deposit')
+                             ->where(function($q3) {
+                                 $q3->where('description', 'LIKE', '%کمیسیون%')
+                                    ->orWhere('description', 'LIKE', '%سهم سایت از سپرده ضبط شده%')
+                                    ->orWhere('description', 'LIKE', '%کارمزد بازنده مزایده%')
+                                    ->orWhere('description', 'LIKE', '%ضبط سپرده%')
+                                    ->orWhere('description', 'LIKE', '%جریمه%');
+                             });
                       });
                 })
                 ->sum('amount');
