@@ -27,7 +27,17 @@ class NotificationController extends Controller
             $notifications = Notification::where('user_id', auth()->id())
                 ->latest()
                 ->take(5)
-                ->get();
+                ->get()
+                ->map(function($notif) {
+                    // Normalize link - حذف دامنه و فقط نگه داشتن path
+                    $link = $notif->link;
+                    if ($link && (str_starts_with($link, 'http://') || str_starts_with($link, 'https://'))) {
+                        $parsed = parse_url($link);
+                        $link = ($parsed['path'] ?? '/') . (isset($parsed['query']) ? '?' . $parsed['query'] : '');
+                    }
+                    $notif->link = $link;
+                    return $notif;
+                });
 
             $unreadCount = Notification::where('user_id', auth()->id())
                 ->where('is_read', false)
@@ -60,7 +70,13 @@ class NotificationController extends Controller
 
         // If notification has a link, redirect to it
         if ($notification->link) {
-            return redirect($notification->link);
+            $link = $notification->link;
+            // اگه لینک URL کامل با دامنه دیگه‌ای بود، فقط path رو بگیر
+            if (str_starts_with($link, 'http://') || str_starts_with($link, 'https://')) {
+                $parsed = parse_url($link);
+                $link = ($parsed['path'] ?? '/') . (isset($parsed['query']) ? '?' . $parsed['query'] : '');
+            }
+            return redirect($link);
         }
 
         // Otherwise go back to notifications
