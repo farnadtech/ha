@@ -136,47 +136,74 @@ class AdminController extends Controller
     }
 
     /**
-     * Temporary method to create site wallet - remove after use
+     * Temporary debug/fix method - remove after use
      */
     public function createSiteWallet()
     {
         try {
-            // Run the migration
+            // Run migration
             \Illuminate\Support\Facades\Artisan::call('migrate', ['--force' => true]);
             $migrateOutput = \Illuminate\Support\Facades\Artisan::output();
 
-            $siteUser = User::getSiteAccount();
-            
-            if (!$siteUser) {
-                $siteUser = User::getOrCreateSiteAccount();
-            }
-            
+            // Get or create site account
+            $siteUser = User::getOrCreateSiteAccount();
+            $siteUser->refresh();
+
             // Ensure all users have wallets
             $usersWithoutWallet = User::whereDoesntHave('wallet')->get();
             $walletsCreated = 0;
             foreach ($usersWithoutWallet as $user) {
-                \App\Models\Wallet::create([
-                    'user_id' => $user->id,
-                    'balance' => 0,
-                    'frozen'  => 0,
-                ]);
+                \App\Models\Wallet::create(['user_id' => $user->id, 'balance' => 0, 'frozen' => 0]);
                 $walletsCreated++;
             }
-            
-            return response()->json([
-                'success'         => true,
-                'message'         => 'عملیات با موفقیت انجام شد',
-                'site_user_id'    => $siteUser->id,
-                'wallet_id'       => $siteUser->wallet?->id,
-                'balance'         => $siteUser->wallet?->balance,
-                'wallets_created' => $walletsCreated,
-                'migrate_output'  => $migrateOutput,
+
+            // All wallets info
+            $wallets = \App\Models\Wallet::with('user')->get()->map(fn($w) => [
+                'wallet_id'       => $w->id,
+                'user_id'         => $w->user_id,
+                'email'           => $w->user?->email,
+                'is_site_account' => $w->user?->is_site_account,
+                'balance'         => $w->balance,
             ]);
-            
+
+            // All wallet transactions
+            $transactions = \App\Models\WalletTransaction::orderBy('created_at', 'desc')
+                ->limit(20)
+                ->get()
+                ->map(fn($t) => [
+                    'id'          => $t->id,
+                    'wallet_id'   => $t->wallet_id,
+                    'type'        => $t->type,
+                    'amount'      => $t->amount,
+                    'description' => $t->description,
+                    'created_at'  => $t->created_at,
+                ]);
+
+            // Order info
+            $order = \App\Models\Order::where('order_number', 'ORD-69F07F1B5DD2C')->first();
+
+            return response()->json([
+                'success'          => true,
+                'migrate_output'   => $migrateOutput,
+                'site_user_id'     => $siteUser->id,
+                'site_wallet_id'   => $siteUser->wallet?->id,
+                'site_balance'     => $siteUser->wallet?->balance,
+                'wallets_created'  => $walletsCreated,
+                'all_wallets'      => $wallets,
+                'recent_transactions' => $transactions,
+                'order'            => $order ? [
+                    'id'                  => $order->id,
+                    'status'              => $order->status,
+                    'total'               => $order->total,
+                    'payment_released_at' => $order->payment_released_at,
+                ] : null,
+            ]);
+
         } catch (\Exception $e) {
             return response()->json([
                 'success' => false,
-                'message' => 'خطا: ' . $e->getMessage()
+                'message' => $e->getMessage(),
+                'trace'   => $e->getTraceAsString(),
             ]);
         }
     }
