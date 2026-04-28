@@ -63,7 +63,9 @@ class TicketController extends Controller
             'type'       => 'required|in:buyer_to_seller,buyer_to_admin,seller_to_buyer,seller_to_admin',
         ]);
 
-        $listing = $request->listing_id ? Listing::findOrFail($request->listing_id) : null;
+        $listing = ($request->listing_id && $request->listing_id !== 'null' && $request->listing_id !== '')
+            ? Listing::findOrFail($request->listing_id)
+            : null;
 
         // بررسی مجاز بودن ارسال تیکت (فقط اگر listing انتخاب شده)
         if ($listing) {
