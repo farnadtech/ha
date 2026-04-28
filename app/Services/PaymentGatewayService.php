@@ -55,6 +55,11 @@ class PaymentGatewayService
                 return $this->initiateZarinpalSandbox($transaction, $amountInRial, $user, $gatewayConfig);
             }
             
+            // PayPing نیاز به Authorization header دارد - مستقیم پیاده می‌کنیم
+            if ($gatewayName === 'payping') {
+                return $this->initiatePayPing($transaction, $finalAmount, $user, $gatewayConfig);
+            }
+            
             $larapay = app('larapay')->gateway($this->getGatewayClassName($gatewayName), $gatewayConfig);
             
             $result = $larapay->request(
@@ -109,6 +114,11 @@ class PaymentGatewayService
             // برای زرین‌پال در حالت sandbox، از API sandbox استفاده می‌کنیم
             if ($gatewayName === 'zarinpal' && $gateway->sandbox_mode) {
                 return $this->verifyZarinpalSandbox($transaction, $amountInRial, $token, $params);
+            }
+            
+            // PayPing نیاز به Authorization header دارد - مستقیم پیاده می‌کنیم
+            if ($gatewayName === 'payping') {
+                return $this->verifyPayPing($transaction, $gatewayConfig, $params);
             }
             
             $larapay = app('larapay')->gateway($this->getGatewayClassName($gatewayName), $gatewayConfig);
@@ -327,5 +337,82 @@ class PaymentGatewayService
 
             throw $e;
         }
+    }
+
+    /**
+     * ایجاد پرداخت با PayPing - مستقیم با Authorization header
+     */
+    private function initiatePayPing($transaction, int $amountInToman, $user, array $config)
+    {
+        $apiToken = $config['token'];
+        
+        $response = \Illuminate\Support\Facades\Http::withHeaders([
+            'Authorization' => 'Bearer ' . $apiToken,
+            'Content-Type'  => 'application/json',
+        ])->post('https://api.payping.ir/v2/pay', [
+            'amount'      => $amountInToman,
+            'returnUrl'   => route('wallet.payment.callback'),
+            'clientRefId' => (string) $transaction->id,
+            'description' => 'شارژ کیف پول',
+        ]);
+
+        if (!$response->successful()) {
+            throw new \Exception('PayPing error ' . $response->status() . ': ' . $response->body());
+        }
+
+        $code = $response->json('code');
+        if (!$code) {
+            throw new \Exception('PayPing: کد پرداخت دریافت نشد - ' . $response->body());
+        }
+
+        $transaction->update(['transaction_id' => $code]);
+        session(['payment_gateway' => 'payping']);
+
+        return [
+            'transaction'  => $transaction,
+            'token'        => $code,
+            'redirect_url' => 'https://api.payping.ir/v2/pay/gotoipg/' . $code,
+        ];
+    }
+
+    /**
+     * تایید پرداخت با PayPing
+     */
+    private function verifyPayPing($transaction, array $config, array $params)
+    {
+        $refId    = $params['refid'] ?? null;
+        $code     = $params['code'] ?? null;
+        $apiToken = $config['token'];
+
+        if (!$refId) {
+            throw new \Exception('PayPing: refid دریافت نشد');
+        }
+
+        $response = \Illuminate\Support\Facades\Http::withHeaders([
+            'Authorization' => 'Bearer ' . $apiToken,
+            'Content-Type'  => 'application/json',
+        ])->post('https://api.payping.ir/v2/pay/verify', [
+            'amount' => $transaction->final_amount,
+            'refId'  => $refId,
+        ]);
+
+        if (!$response->successful()) {
+            throw new \Exception('PayPing verify error ' . $response->status() . ': ' . $response->body());
+        }
+
+        DB::transaction(function () use ($transaction, $refId) {
+            $transaction->update([
+                'status'       => 'completed',
+                'reference_id' => $refId,
+                'balance_after' => $transaction->wallet->balance + $transaction->amount,
+            ]);
+            $transaction->wallet->increment('balance', $transaction->amount);
+        });
+
+        return [
+            'success'       => true,
+            'transaction'   => $transaction->fresh(),
+            'tracking_code' => $refId,
+        ];
     }
 }
