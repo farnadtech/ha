@@ -95,9 +95,8 @@ class OrderService
             $listing->current_winner_id = null; // خریدار فوری برنده است، نه بیدر
             $listing->save();
 
-            // Release deposits for all bidders who participated
+            // Release deposits for ALL bidders who participated (including buyer if they had a deposit)
             $participations = \App\Models\AuctionParticipation::where('listing_id', $listing->id)
-                ->where('user_id', '!=', $buyer->id)
                 ->whereIn('deposit_status', ['paid', 'frozen'])
                 ->with('user')
                 ->get();
@@ -105,7 +104,6 @@ class OrderService
             foreach ($participations as $participation) {
                 if ($participation->user) {
                     try {
-                        // Use actual deposit_amount from participation record
                         $depositAmt = $participation->deposit_amount > 0
                             ? $participation->deposit_amount
                             : ($listing->required_deposit ?? 0);
