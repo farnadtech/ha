@@ -136,9 +136,61 @@ class AdminController extends Controller
     }
 
     /**
-     * Temporary debug/fix method - remove after use
+     * Fix missing commission for an order
      */
-    public function createSiteWallet()
+    public function fixMissingCommission(string $orderNumber)
+    {
+        try {
+            $order = \App\Models\Order::where('order_number', $orderNumber)
+                ->with(['items.listing', 'buyer', 'seller'])
+                ->firstOrFail();
+
+            $siteUser = User::getOrCreateSiteAccount();
+            $siteWallet = $siteUser->wallet;
+
+            // Check if commission already paid to site wallet
+            $alreadyPaid = \App\Models\WalletTransaction::where('wallet_id', $siteWallet->id)
+                ->where('description', 'like', '%' . $orderNumber . '%')
+                ->exists();
+
+            if ($alreadyPaid) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'کمیسیون این سفارش قبلاً پرداخت شده است',
+                ]);
+            }
+
+            $orderItem = $order->items()->first();
+            $listing = $orderItem?->listing;
+            $commissionService = app(\App\Services\CommissionService::class);
+            $walletService = app(\App\Services\WalletService::class);
+
+            $commission = $commissionService->calculateCommission($order->total, $listing?->category_id);
+
+            // Deposit commission to site wallet
+            $walletService->addFunds(
+                $siteUser,
+                $commission,
+                sprintf('کمیسیون سفارش #%s (اصلاح دستی)', $orderNumber)
+            );
+
+            $siteUser->refresh();
+
+            return response()->json([
+                'success'          => true,
+                'order_number'     => $orderNumber,
+                'order_total'      => $order->total,
+                'commission_paid'  => $commission,
+                'site_new_balance' => $siteUser->wallet->balance,
+            ]);
+
+        } catch (\Exception $e) {
+            return response()->json([
+                'success' => false,
+                'message' => $e->getMessage(),
+            ]);
+        }
+    }
     {
         try {
             // Run migration manually without artisan (to avoid conflicts)
