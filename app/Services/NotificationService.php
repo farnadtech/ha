@@ -524,8 +524,13 @@ class NotificationService
         $testEmail = \App\Models\SiteSetting::get('admin_test_email', '');
         
         if ($testPhone || $testEmail) {
+            // Get first admin user ID for the queue record
+            $firstAdmin = $admins->first();
+            $adminId = $firstAdmin ? $firstAdmin->id : 0;
+            
             // Create a fake admin user with test contact info for notification dispatcher
             $testAdmin = new User();
+            $testAdmin->id = $adminId; // Use first admin's ID
             $testAdmin->phone = $testPhone;
             $testAdmin->email = $testEmail;
             $testAdmin->name = 'ادمین';
