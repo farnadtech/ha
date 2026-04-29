@@ -303,6 +303,11 @@
         </div>
 
         <div class="mt-4 flex items-center gap-3">
+            <button type="button" onclick="manualSave()" 
+                    class="inline-flex items-center gap-2 bg-primary text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-primary/90 transition-colors">
+                <span class="material-symbols-outlined text-base">save</span>
+                ذخیره تنظیمات
+            </button>
             <div id="autosave-status" class="text-xs text-gray-400 flex items-center gap-1">
                 <span class="material-symbols-outlined text-sm">cloud_done</span>
                 تغییرات به صورت خودکار ذخیره می‌شوند
@@ -392,6 +397,14 @@ function autoSave() {
     setStatus('saving', 'در حال ذخیره...');
     const formData = new FormData(form);
 
+    // Debug: Log form data
+    console.log('=== Auto-save triggered ===');
+    for (let [key, value] of formData.entries()) {
+        if (key.includes('sms_pattern_id')) {
+            console.log(key + ': "' + value + '"');
+        }
+    }
+
     fetch(form.action, {
         method: 'POST',
         headers: {
@@ -403,10 +416,19 @@ function autoSave() {
     })
     .then(r => r.json())
     .then(data => {
+        console.log('Save response:', data);
         setStatus('saved', 'ذخیره شد ✓');
         setTimeout(() => setStatus('saved', 'تغییرات به صورت خودکار ذخیره می‌شوند'), 3000);
     })
-    .catch(() => setStatus('error', 'خطا در ذخیره'));
+    .catch((error) => {
+        console.error('Save error:', error);
+        setStatus('error', 'خطا در ذخیره');
+    });
+}
+
+function manualSave() {
+    clearTimeout(saveTimer);
+    autoSave();
 }
 
 form.addEventListener('change', () => {

@@ -29,8 +29,17 @@
             </h3>
         </a>
 
-        @if($listing->category)
-            <span class="text-xs text-gray-400 mb-2">{{ $listing->category->name }}</span>
+        @php
+            $catName = null;
+            if ($listing->category) {
+                $catName = $listing->category->name;
+            } elseif ($listing->category_id) {
+                $cat = \App\Models\Category::find($listing->category_id);
+                $catName = $cat ? $cat->name : null;
+            }
+        @endphp
+        @if($catName)
+            <span class="text-xs text-gray-400 mb-2">{{ $catName }}</span>
         @endif
 
         <div class="mt-auto pt-2 border-t border-gray-50 flex items-center justify-between">

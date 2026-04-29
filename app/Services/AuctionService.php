@@ -500,16 +500,36 @@ class AuctionService
             $listing = $orderItem->listing;
             $totalAmount = $order->total;
             
-            // Calculate commission
+            // Calculate commission based on payer setting
             $commission = $this->commissionService->calculateCommission($totalAmount, $listing->category_id);
-            $sellerAmount = $totalAmount - $commission;
+            $payer = \App\Models\SiteSetting::get('commission_payer', 'seller');
+            $splitPercentage = (float) \App\Models\SiteSetting::get('commission_split_percentage', 50);
+
+            $buyerCommission = 0;
+            $sellerCommission = 0;
+
+            if ($payer === 'buyer') {
+                $buyerCommission = $commission;
+            } elseif ($payer === 'both') {
+                $buyerCommission = (int) ($commission * ($splitPercentage / 100));
+                $sellerCommission = $commission - $buyerCommission;
+            } else {
+                // seller (default)
+                $sellerCommission = $commission;
+            }
+
+            $sellerAmount = $totalAmount - $sellerCommission;
             
-            // Get buyer wallet
-            $buyerWallet = $order->buyer->wallet;
-            
-            // Release frozen amount from buyer and record as payment
+            // Release frozen amount from buyer (minus buyer commission which stays as payment)
             $buyerWallet = \App\Models\Wallet::where('user_id', $order->buyer_id)->lockForUpdate()->first();
+            
+            // مبلغی که از frozen آزاد میشه = کل مبلغ منهای کمیسیون خریدار
+            // کمیسیون خریدار مستقیم از frozen به سایت میره (نه به balance)
+            $frozenToRelease = $totalAmount - $buyerCommission;
             $actualFrozen = min($totalAmount, max(0, $buyerWallet->frozen));
+            $actualRelease = min($frozenToRelease, $actualFrozen);
+            $actualBuyerCommission = min($buyerCommission, max(0, $actualFrozen - $actualRelease));
+            
             $buyerWallet->frozen = max(0, $buyerWallet->frozen - $actualFrozen);
             $buyerWallet->save();
             
@@ -522,13 +542,32 @@ class AuctionService
                 'final_amount' => $totalAmount,
                 'balance_before' => $buyerWallet->balance,
                 'balance_after' => $buyerWallet->balance,
-                'frozen_before' => $buyerWallet->frozen + $totalAmount,
+                'frozen_before' => $buyerWallet->frozen + $actualFrozen,
                 'frozen_after' => $buyerWallet->frozen,
                 'reference_type' => \App\Models\Order::class,
                 'reference_id' => $order->id,
                 'status' => 'completed',
                 'description' => sprintf('پرداخت سفارش #%s', $order->order_number),
             ]);
+
+            // ثبت تراکنش کمیسیون خریدار (از frozen کسر شد)
+            if ($actualBuyerCommission > 0) {
+                \App\Models\WalletTransaction::create([
+                    'wallet_id' => $buyerWallet->id,
+                    'user_id' => $order->buyer_id,
+                    'type' => 'withdrawal',
+                    'amount' => $actualBuyerCommission,
+                    'final_amount' => $actualBuyerCommission,
+                    'balance_before' => $buyerWallet->balance,
+                    'balance_after' => $buyerWallet->balance,
+                    'frozen_before' => $buyerWallet->frozen,
+                    'frozen_after' => $buyerWallet->frozen,
+                    'reference_type' => \App\Models\Listing::class,
+                    'reference_id' => $listing->id,
+                    'status' => 'completed',
+                    'description' => sprintf('کمیسیون سایت (سهم خریدار) - سفارش #%s', $order->order_number),
+                ]);
+            }
             
             // Transfer commission to site
             $siteUser = User::getOrCreateSiteAccount();
@@ -540,7 +579,7 @@ class AuctionService
                 );
             }
             
-            // Transfer seller amount to seller (this creates a deposit transaction)
+            // Transfer seller amount to seller (minus seller commission)
             if ($sellerAmount > 0) {
                 $this->walletService->addFunds(
                     $order->seller,

@@ -18,7 +18,6 @@ class ReleaseCompletedAuctionDeposits implements ShouldQueue
     public function handle(WalletService $walletService): void
     {
         // Find unreleased deposits for completed/failed listings
-        // For 'ended' listings, only release non-winners (winner's deposit is 'applied' not 'paid')
         $pending = AuctionParticipation::whereIn('deposit_status', ['paid', 'frozen'])
             ->whereHas('listing', function ($q) {
                 $q->whereIn('status', ['completed', 'failed'])
@@ -48,32 +47,42 @@ class ReleaseCompletedAuctionDeposits implements ShouldQueue
                 continue;
             }
 
-            // Check if wallet already has no frozen amount for this user
-            // (means it was already released by createOrderFromBuyNow but deposit_status wasn't updated)
-            $wallet = $participation->user->wallet;
-            if (!$wallet) {
-                $participation->update(['deposit_status' => 'released']);
-                continue;
-            }
-
             try {
-                $depositAmt = $participation->deposit_amount > 0
-                    ? $participation->deposit_amount
-                    : ($listing->required_deposit ?? 0);
+                \Illuminate\Support\Facades\DB::transaction(function () use ($participation, $listing, $walletService) {
+                    // با lockForUpdate مطمئن میشیم race condition نداریم
+                    $fresh = AuctionParticipation::where('id', $participation->id)
+                        ->lockForUpdate()
+                        ->first();
 
-                if ($depositAmt > 0 && $wallet->frozen >= $depositAmt) {
-                    $walletService->releaseDeposit(
-                        $participation->user,
-                        $depositAmt,
-                        $listing
-                    );
-                    Log::info("ReleaseCompletedAuctionDeposits: Released deposit for user {$participation->user_id} on listing {$participation->listing_id}, amount: {$depositAmt}");
-                } else {
-                    // Frozen is less than deposit - already released, just update status
-                    Log::info("ReleaseCompletedAuctionDeposits: Deposit already released for user {$participation->user_id} on listing {$participation->listing_id}, just updating status");
-                }
+                    // اگه در این فاصله توسط OrderService آزاد شده، skip کن
+                    if (!$fresh || !in_array($fresh->deposit_status, ['paid', 'frozen'])) {
+                        return;
+                    }
 
-                $participation->update(['deposit_status' => 'released']);
+                    $wallet = $participation->user->wallet;
+                    if (!$wallet) {
+                        $fresh->update(['deposit_status' => 'released']);
+                        return;
+                    }
+
+                    $depositAmt = $fresh->deposit_amount > 0
+                        ? $fresh->deposit_amount
+                        : ($listing->required_deposit ?? 0);
+
+                    // اول status رو آپدیت کن تا دوباره پیکاپ نشه
+                    $fresh->update(['deposit_status' => 'released']);
+
+                    if ($depositAmt > 0 && $wallet->frozen >= $depositAmt) {
+                        $walletService->releaseDeposit(
+                            $participation->user,
+                            $depositAmt,
+                            $listing
+                        );
+                        Log::info("ReleaseCompletedAuctionDeposits: Released deposit for user {$participation->user_id} on listing {$participation->listing_id}, amount: {$depositAmt}");
+                    } else {
+                        Log::info("ReleaseCompletedAuctionDeposits: Deposit already released for user {$participation->user_id} on listing {$participation->listing_id}");
+                    }
+                });
 
             } catch (\Exception $e) {
                 Log::error("ReleaseCompletedAuctionDeposits: Failed for user {$participation->user_id} listing {$participation->listing_id}: " . $e->getMessage());

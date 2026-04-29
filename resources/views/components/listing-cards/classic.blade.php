@@ -16,7 +16,16 @@
 
     <div class="p-4">
         <span class="text-xs font-semibold text-gray-400 bg-gray-100 px-2 py-0.5 rounded">
-            {{ $listing->category ? $listing->category->name : 'بدون دسته' }}
+            @php
+                $catName = 'بدون دسته';
+                if ($listing->category) {
+                    $catName = $listing->category->name;
+                } elseif ($listing->category_id) {
+                    $cat = \App\Models\Category::find($listing->category_id);
+                    $catName = $cat ? $cat->name : 'بدون دسته';
+                }
+            @endphp
+            {{ $catName }}
         </span>
         <a href="{{ route('listings.show', $listing) }}">
             <h3 class="text-lg font-bold text-gray-900 mt-2 mb-1 group-hover:text-primary transition-colors line-clamp-1">

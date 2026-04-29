@@ -163,9 +163,9 @@ class WalletService
     /**
      * Release frozen deposit back to available balance
      */
-    public function releaseDeposit(User $user, float $amount, Listing $listing): bool
+    public function releaseDeposit(User $user, float $amount, Listing $listing, string $description = ''): bool
     {
-        return DB::transaction(function () use ($user, $amount, $listing) {
+        return DB::transaction(function () use ($user, $amount, $listing, $description) {
             $wallet = Wallet::where('user_id', $user->id)
                 ->lockForUpdate()
                 ->first();
@@ -201,7 +201,7 @@ class WalletService
                 'reference_type' => Listing::class,
                 'reference_id' => $listing->id,
                 'status' => 'completed',
-                'description' => sprintf('آزادسازی سپرده مزایده: %s', $listing->title),
+                'description' => $description ?: sprintf('آزادسازی سپرده مزایده: %s', $listing->title),
             ]);
             
             return true;

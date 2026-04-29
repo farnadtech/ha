@@ -28,8 +28,17 @@
     {{-- Content --}}
     <div class="flex-1 p-3 flex flex-col justify-between min-w-0">
         <div>
-            @if($listing->category)
-                <span class="text-xs text-gray-400 block mb-0.5">{{ $listing->category->name }}</span>
+            @php
+                $catName = null;
+                if ($listing->category) {
+                    $catName = $listing->category->name;
+                } elseif ($listing->category_id) {
+                    $cat = \App\Models\Category::find($listing->category_id);
+                    $catName = $cat ? $cat->name : null;
+                }
+            @endphp
+            @if($catName)
+                <span class="text-xs text-gray-400 block mb-0.5">{{ $catName }}</span>
             @endif
             <a href="{{ route('listings.show', $listing) }}">
                 <h3 class="text-sm font-bold text-gray-900 line-clamp-2 group-hover:text-primary transition-colors leading-snug">

@@ -710,6 +710,36 @@ class ListingController extends Controller
                         $wallet->frozen += $totalAmount;
                         $wallet->save();
                         
+                        // آپدیت deposit_status تا scheduler دوباره آزاد نکنه
+                        $participation->update(['deposit_status' => 'released']);
+                        
+                        // آزادسازی سپرده بقیه شرکت‌کنندگان + آپدیت status
+                        $otherParticipations = \App\Models\AuctionParticipation::where('listing_id', $listing->id)
+                            ->where('user_id', '!=', auth()->id())
+                            ->whereIn('deposit_status', ['paid', 'frozen'])
+                            ->with('user')
+                            ->get();
+                        
+                        foreach ($otherParticipations as $otherParticipation) {
+                            if ($otherParticipation->user) {
+                                $otherDepositAmt = $otherParticipation->deposit_amount > 0
+                                    ? $otherParticipation->deposit_amount
+                                    : 0;
+                                if ($otherDepositAmt > 0) {
+                                    try {
+                                        app(\App\Services\WalletService::class)->releaseDeposit(
+                                            $otherParticipation->user,
+                                            $otherDepositAmt,
+                                            $listing
+                                        );
+                                    } catch (\Exception $e) {
+                                        \Log::warning("Could not release deposit for user {$otherParticipation->user_id}: " . $e->getMessage());
+                                    }
+                                }
+                            }
+                            $otherParticipation->update(['deposit_status' => 'released']);
+                        }
+                        
                         // Record unfreeze transaction
                         \App\Models\WalletTransaction::create([
                             'wallet_id' => $wallet->id,

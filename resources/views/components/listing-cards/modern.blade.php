@@ -28,9 +28,18 @@
         @endif
 
         {{-- Category --}}
-        @if($listing->category)
+        @php
+            $catName = null;
+            if ($listing->category) {
+                $catName = $listing->category->name;
+            } elseif ($listing->category_id) {
+                $cat = \App\Models\Category::find($listing->category_id);
+                $catName = $cat ? $cat->name : null;
+            }
+        @endphp
+        @if($catName)
             <span class="absolute top-3 left-3 bg-black/40 backdrop-blur-sm text-white text-xs px-2 py-0.5 rounded-full">
-                {{ $listing->category->name }}
+                {{ $catName }}
             </span>
         @endif
 

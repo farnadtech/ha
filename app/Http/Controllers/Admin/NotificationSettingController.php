@@ -91,28 +91,109 @@ class NotificationSettingController extends Controller
 
     public function update(Request $request)
     {
-        $rows = $request->input('settings', []);
+        try {
+            $rows = $request->input('settings', []);
 
-        foreach ($rows as $id => $data) {
-            $setting = NotificationSetting::find($id);
-            if (!$setting) continue;
-
-            $setting->update([
-                'via_database'   => isset($data['via_database']),
-                'via_sms'        => isset($data['via_sms']),
-                'via_email'      => isset($data['via_email']),
-                'sms_pattern_id' => $data['sms_pattern_id'] ?? null,
-                'email_subject'  => $data['email_subject'] ?? null,
-                'email_body'     => $data['email_body'] ?? null,
+            \Log::info('Notification settings update started', [
+                'total_settings' => count($rows),
+                'sample_data' => array_slice($rows, 0, 2, true)
             ]);
 
-            Cache::forget("notif_setting_{$setting->event_key}");
-        }
+            $updatedCount = 0;
 
-        if (request()->wantsJson()) {
-            return response()->json(['success' => true, 'message' => 'ذخیره شد']);
+            foreach ($rows as $id => $data) {
+                $setting = NotificationSetting::find($id);
+                if (!$setting) {
+                    \Log::warning("Setting not found: {$id}");
+                    continue;
+                }
+
+                // Clean up sms_pattern_id - convert empty string to null
+                $smsPatternId = $data['sms_pattern_id'] ?? null;
+                if ($smsPatternId === '' || $smsPatternId === 'null') {
+                    $smsPatternId = null;
+                }
+                // Trim whitespace
+                if (is_string($smsPatternId)) {
+                    $smsPatternId = trim($smsPatternId);
+                    if ($smsPatternId === '') {
+                        $smsPatternId = null;
+                    }
+                }
+
+                // Clean up email fields
+                $emailSubject = $data['email_subject'] ?? null;
+                if ($emailSubject === '') {
+                    $emailSubject = null;
+                }
+
+                $emailBody = $data['email_body'] ?? null;
+                if ($emailBody === '') {
+                    $emailBody = null;
+                }
+
+                $updateData = [
+                    'via_database'   => isset($data['via_database']),
+                    'via_sms'        => isset($data['via_sms']),
+                    'via_email'      => isset($data['via_email']),
+                    'sms_pattern_id' => $smsPatternId,
+                    'email_subject'  => $emailSubject,
+                    'email_body'     => $emailBody,
+                ];
+
+                \Log::info("Updating notification setting", [
+                    'id' => $id,
+                    'event_key' => $setting->event_key,
+                    'old_pattern_id' => $setting->sms_pattern_id,
+                    'new_pattern_id' => $smsPatternId,
+                    'update_data' => $updateData
+                ]);
+
+                // Use fill and save instead of update to ensure it works
+                $setting->fill($updateData);
+                $saved = $setting->save();
+
+                if ($saved) {
+                    $updatedCount++;
+                    \Log::info("Setting saved successfully", [
+                        'id' => $id,
+                        'saved_pattern_id' => $setting->fresh()->sms_pattern_id
+                    ]);
+                } else {
+                    \Log::error("Failed to save setting", ['id' => $id]);
+                }
+
+                // Clear cache
+                Cache::forget("notif_setting_{$setting->event_key}");
+            }
+
+            \Log::info("Notification settings update completed", [
+                'updated_count' => $updatedCount,
+                'total_count' => count($rows)
+            ]);
+
+            if (request()->wantsJson()) {
+                return response()->json([
+                    'success' => true,
+                    'message' => "ذخیره شد ({$updatedCount} مورد)"
+                ]);
+            }
+            return back()->with('success', 'تنظیمات اعلان‌ها ذخیره شد.');
+
+        } catch (\Exception $e) {
+            \Log::error('Error updating notification settings', [
+                'error' => $e->getMessage(),
+                'trace' => $e->getTraceAsString()
+            ]);
+
+            if (request()->wantsJson()) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'خطا در ذخیره: ' . $e->getMessage()
+                ], 500);
+            }
+            return back()->with('error', 'خطا در ذخیره تنظیمات: ' . $e->getMessage());
         }
-        return back()->with('success', 'تنظیمات اعلان‌ها ذخیره شد.');
     }
 
     public function testEmail(\App\Models\NotificationSetting $setting)
