@@ -59,14 +59,18 @@ class ShippingMethodController extends Controller
      */
     public function update(Request $request, ShippingMethod $shippingMethod)
     {
-        $request->validate([
+        $validated = $request->validate([
             'name' => 'required|string|max:255',
             'description' => 'nullable|string',
             'base_cost' => 'required|numeric|min:0',
+            'estimated_days' => 'nullable|integer|min:1|max:30',
             'is_active' => 'boolean',
         ]);
 
-        $shippingMethod->update($request->all());
+        // checkbox نبودن = false
+        $validated['is_active'] = $request->boolean('is_active');
+
+        $shippingMethod->update($validated);
 
         return redirect()
             ->route('admin.shipping-methods.index')

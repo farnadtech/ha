@@ -485,7 +485,7 @@
                                         </div>
                                         
                                         <div class="price-adjustment-container {{ $isSelected ? '' : 'hidden' }}" id="price-container-{{ $method->id }}">
-                                            <label class="block text-xs text-gray-600 mb-1">قیمت سفارشی برای این محصول (تومان)</label>
+                                            <label class="block text-xs text-gray-600 mb-1">مبلغ اضافه بر قیمت پایه (تومان)</label>
                                             <input type="number" 
                                                    name="shipping_costs[{{ $method->id }}]" 
                                                    id="price-input-{{ $method->id }}"
@@ -494,8 +494,10 @@
                                                    step="1000"
                                                    {{ $isSelected ? '' : 'disabled' }}
                                                    class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent"
-                                                   placeholder="قیمت ارسال برای این محصول (اختیاری)">
-                                            <p class="text-xs text-gray-500 mt-1">می‌توانید قیمت ارسال را برای این محصول تغییر دهید</p>
+                                                   placeholder="مثال: 10000">
+                                            <p class="text-xs text-blue-600 mt-1">
+                                                این مبلغ به قیمت پایه ({{ \App\Services\PersianNumberService::convertToPersian(number_format($method->base_cost)) }} تومان) اضافه می‌شود و مبلغ نهایی ارسال می‌شود.
+                                            </p>
                                         </div>
                                     </div>
                                 </label>

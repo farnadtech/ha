@@ -18,6 +18,7 @@ class ShippingService
             'name' => $data['name'],
             'description' => $data['description'] ?? null,
             'base_cost' => $data['base_cost'],
+            'estimated_days' => $data['estimated_days'] ?? null,
             'is_active' => $data['is_active'] ?? true,
             'created_by' => $admin->id,
         ]);

@@ -17,6 +17,7 @@ class CreateShippingMethodRequest extends FormRequest
             'name' => ['required', 'string', 'max:255'],
             'description' => ['nullable', 'string', 'max:1000'],
             'base_cost' => ['required', 'numeric', 'min:0'],
+            'estimated_days' => ['nullable', 'integer', 'min:1', 'max:30'],
             'is_active' => ['boolean'],
         ];
     }
