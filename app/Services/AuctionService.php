@@ -609,6 +609,15 @@ class AuctionService
             $listing->status = 'completed';
             $listing->save();
             
+            // آپدیت deposit_status برنده به applied
+            $winnerParticipation = \App\Models\AuctionParticipation::where('listing_id', $listing->id)
+                ->where('user_id', $order->buyer_id)
+                ->whereIn('deposit_status', ['paid', 'frozen', 'applied'])
+                ->first();
+            if ($winnerParticipation) {
+                $winnerParticipation->update(['deposit_status' => 'applied']);
+            }
+            
             // Mark payment as released
             $order->payment_released_at = now();
             $order->save();
@@ -745,6 +754,11 @@ class AuctionService
             // Update listing status
             $listing->status = 'completed';
             $listing->save();
+            
+            // آپدیت deposit_status برنده به applied تا scheduler دوباره آزادش نکنه
+            if ($participation) {
+                $participation->update(['deposit_status' => 'applied']);
+            }
             
             // Send notifications
             $notificationService = app(\App\Services\NotificationService::class);

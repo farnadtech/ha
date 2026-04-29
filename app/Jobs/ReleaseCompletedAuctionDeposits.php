@@ -22,8 +22,12 @@ class ReleaseCompletedAuctionDeposits implements ShouldQueue
             ->whereHas('listing', function ($q) {
                 $q->whereIn('status', ['completed', 'failed'])
                   ->orWhere(function ($q2) {
+                      // برای ended listings: همه شرکت‌کنندگان غیر از برنده
                       $q2->where('status', 'ended')
-                         ->whereColumn('auction_participations.user_id', '!=', 'listings.current_winner_id');
+                         ->where(function ($q3) {
+                             $q3->whereNull('listings.current_winner_id')
+                                ->orWhereColumn('auction_participations.user_id', '!=', 'listings.current_winner_id');
+                         });
                   });
             })
             ->with(['user', 'listing'])
@@ -72,15 +76,25 @@ class ReleaseCompletedAuctionDeposits implements ShouldQueue
                     // اول status رو آپدیت کن تا دوباره پیکاپ نشه
                     $fresh->update(['deposit_status' => 'released']);
 
-                    if ($depositAmt > 0 && $wallet->frozen >= $depositAmt) {
-                        $walletService->releaseDeposit(
-                            $participation->user,
-                            $depositAmt,
-                            $listing
-                        );
-                        Log::info("ReleaseCompletedAuctionDeposits: Released deposit for user {$participation->user_id} on listing {$participation->listing_id}, amount: {$depositAmt}");
-                    } else {
-                        Log::info("ReleaseCompletedAuctionDeposits: Deposit already released for user {$participation->user_id} on listing {$participation->listing_id}");
+                    if ($depositAmt > 0) {
+                        if ($wallet->frozen >= $depositAmt) {
+                            $walletService->releaseDeposit(
+                                $participation->user,
+                                $depositAmt,
+                                $listing
+                            );
+                            Log::info("ReleaseCompletedAuctionDeposits: Released deposit for user {$participation->user_id} on listing {$participation->listing_id}, amount: {$depositAmt}");
+                        } elseif ($wallet->frozen > 0) {
+                            // frozen کمتر از سپرده است - آزاد کن هر چقدر که هست
+                            $walletService->releaseDeposit(
+                                $participation->user,
+                                $wallet->frozen,
+                                $listing
+                            );
+                            Log::warning("ReleaseCompletedAuctionDeposits: Partial release for user {$participation->user_id} on listing {$participation->listing_id}, expected: {$depositAmt}, actual: {$wallet->frozen}");
+                        } else {
+                            Log::info("ReleaseCompletedAuctionDeposits: Deposit already released (frozen=0) for user {$participation->user_id} on listing {$participation->listing_id}");
+                        }
                     }
                 });
 

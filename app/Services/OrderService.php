@@ -540,15 +540,32 @@ class OrderService
                 'type' => 'unfreeze_refund',
                 'amount' => $frozenAmount,
                 'final_amount' => $frozenAmount,
-                'balance_before' => $buyerWallet->balance - $frozenAmount,
+                'balance_before' => $buyerWallet->balance - $actualFrozen,
                 'balance_after' => $buyerWallet->balance,
-                'frozen_before' => $buyerWallet->frozen + $frozenAmount,
+                'frozen_before' => $buyerWallet->frozen + $actualFrozen,
                 'frozen_after' => $buyerWallet->frozen,
                 'reference_type' => Order::class,
                 'reference_id' => $order->id,
                 'status' => 'completed',
                 'description' => sprintf('بازگشت وجه سفارش لغو شده #%s', $order->order_number),
             ]);
+            
+            // اگه سفارش مزایده‌ای بود، participation رو reset کن
+            // تا ProcessFinalizationTimeout بتونه سپرده رو ضبط کنه
+            $auctionItem = $order->items()->with('listing')->first();
+            if ($auctionItem && $auctionItem->listing) {
+                $auctionListing = $auctionItem->listing;
+                // سپرده اولیه رو دوباره freeze کن (چون هنوز در ended state هست)
+                $winnerParticipation = \App\Models\AuctionParticipation::where('listing_id', $auctionListing->id)
+                    ->where('user_id', $order->buyer_id)
+                    ->first();
+                if ($winnerParticipation && $auctionListing->status === 'ended') {
+                    // listing رو به ended برگردون تا timeout بزنه
+                    $auctionListing->update(['status' => 'ended']);
+                    // participation رو به paid برگردون تا timeout بتونه ضبط کنه
+                    $winnerParticipation->update(['deposit_status' => 'paid']);
+                }
+            }
 
             // Update order
             $order->status = 'cancelled';

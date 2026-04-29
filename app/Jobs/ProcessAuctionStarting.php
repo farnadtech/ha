@@ -38,8 +38,16 @@ class ProcessAuctionStarting implements ShouldQueue
 
         foreach ($auctions as $auction) {
             try {
-                // تغییر وضعیت به active
+                // تغییر وضعیت به active و ارسال notification
                 $auction->update(['status' => 'active']);
+                
+                // ارسال notification به فروشنده
+                try {
+                    $auction->seller->notify(new \App\Notifications\AuctionStartedNotification($auction));
+                } catch (\Exception $notifEx) {
+                    \Illuminate\Support\Facades\Log::warning('ProcessAuctionStarting: Failed to notify seller for auction ' . $auction->id . ': ' . $notifEx->getMessage());
+                }
+                
                 Log::info('ProcessAuctionStarting: Started auction ' . $auction->id);
             } catch (\Exception $e) {
                 Log::error('ProcessAuctionStarting: Failed to start auction ' . $auction->id . ': ' . $e->getMessage());
