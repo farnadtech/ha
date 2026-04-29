@@ -25,7 +25,10 @@ class Kernel extends ConsoleKernel
         $schedule->job(new \App\Jobs\ProcessFinalizationTimeout)->hourly();
         
         // Release auction payments daily
-        $schedule->command('auction:release-payments')->daily();
+        //$schedule->command('auction:release-payments')->daily();
+        
+        // Process notification queue every minute
+        $schedule->command('notifications:process-queue')->everyMinute();
     }
 
     /**

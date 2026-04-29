@@ -38,35 +38,51 @@ class NotificationDispatcher
         ]);
 
         // Database notification is handled by the caller (Laravel Notification)
-        // Here we handle SMS and Email
+        // Here we handle SMS and Email by queuing them
 
         if ($setting->via_sms && $user->phone) {
-            \Log::info("Attempting to send SMS", [
+            \Log::info("Queuing SMS notification", [
                 'phone' => $user->phone,
                 'pattern_id' => $setting->sms_pattern_id
             ]);
-            $this->sendSms($setting, $user, $data);
+            $this->queueNotification($eventKey, $user, 'sms', $data);
         } else {
-            \Log::info("SMS not sent", [
+            \Log::info("SMS not queued", [
                 'via_sms' => $setting->via_sms,
                 'has_phone' => !empty($user->phone)
             ]);
         }
 
         if ($setting->via_email && $user->email) {
-            \Log::info("Attempting to send Email", [
+            \Log::info("Queuing Email notification", [
                 'email' => $user->email
             ]);
-            $this->sendEmail($setting, $user, $data);
+            $this->queueNotification($eventKey, $user, 'email', $data);
         } else {
-            \Log::info("Email not sent", [
+            \Log::info("Email not queued", [
                 'via_email' => $setting->via_email,
                 'has_email' => !empty($user->email)
             ]);
         }
     }
 
-    protected function sendSms(NotificationSetting $setting, User $user, array $data): void
+    /**
+     * Queue notification for background processing
+     */
+    protected function queueNotification(string $eventKey, User $user, string $type, array $data): void
+    {
+        \App\Models\NotificationQueue::create([
+            'event_key' => $eventKey,
+            'user_id' => $user->id,
+            'phone' => $user->phone,
+            'email' => $user->email,
+            'type' => $type,
+            'data' => $data,
+            'status' => 'pending',
+        ]);
+    }
+
+    public function sendSms(NotificationSetting $setting, User $user, array $data): void
     {
         try {
             if ($setting->sms_pattern_id) {
@@ -89,7 +105,7 @@ class NotificationDispatcher
         }
     }
 
-    protected function sendEmail(NotificationSetting $setting, User $user, array $data): void
+    public function sendEmail(NotificationSetting $setting, User $user, array $data): void
     {
         try {
             // Use saved email_subject/body if set, otherwise fallback to data
