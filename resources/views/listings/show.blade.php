@@ -100,7 +100,9 @@
     @if(($listing->hasEnded() || in_array($listing->status, ['ended', 'completed'])) && $listing->status !== 'suspended')
         @php
             $winner = $listing->current_winner_id ? \App\Models\User::find($listing->current_winner_id) : null;
-            $isBuyNow = $listing->status === 'completed';
+            // خرید فوری = buy_now_buyer_id داره، یا status=completed و current_winner_id=null (داده‌های قدیمی)
+            $isBuyNow = !is_null($listing->buy_now_buyer_id) || 
+                        ($listing->status === 'completed' && is_null($listing->current_winner_id));
             // اگر winner از current_winner_id نبود، از order پیدا کن
             if (!$winner && $isBuyNow) {
                 $buyNowOrder = \App\Models\Order::whereHas('items', fn($q) => $q->where('listing_id', $listing->id))->first();
