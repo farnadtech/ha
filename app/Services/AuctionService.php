@@ -335,7 +335,7 @@ class AuctionService
             foreach ($participants as $participation) {
                 $this->walletService->releaseDeposit(
                     $participation->user,
-                    $listing->required_deposit,
+                    $participation->deposit_amount > 0 ? $participation->deposit_amount : $listing->required_deposit,
                     $listing
                 );
                 
@@ -524,14 +524,13 @@ class AuctionService
             $buyerWallet = \App\Models\Wallet::where('user_id', $order->buyer_id)->lockForUpdate()->first();
             
             // محاسبه مبلغ frozen مربوط به این سفارش
-            // این شامل: سپرده + مبلغ باقیمانده + هزینه ارسال است
-            $orderFrozenAmount = $totalAmount + $shippingCost;
-            
-            // مبلغی که از frozen کسر میشه = کل مبلغ سفارش + کمیسیون خریدار
-            $totalToDeduct = $orderFrozenAmount + $buyerCommission;
+            // order->total شامل subtotal + shipping_cost است
+            $shippingCost = $order->shipping_cost ?? 0;
+            $orderFrozenAmount = $order->total + $buyerCommission;
             
             // فقط مبلغ این سفارش رو از frozen کم کن (نه کل frozen)
-            $actualDeduct = min($totalToDeduct, max(0, $buyerWallet->frozen));
+            // این مقدار نباید از frozen واقعی بیشتر بشه
+            $actualDeduct = min($orderFrozenAmount, max(0, $buyerWallet->frozen));
             
             $buyerWallet->frozen = max(0, $buyerWallet->frozen - $actualDeduct);
             $buyerWallet->save();
