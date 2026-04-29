@@ -113,17 +113,34 @@ class AuctionService
             $depositAmount = (int) (($listing->base_price ?? $listing->starting_price) * ($depositPercentage / 100));
             
             // Release deposits for all losers
+            // تنظیمات کارمزد بازندگان رو یکبار بخون (نه داخل loop)
+            $loserFeeEnabled = \App\Models\SiteSetting::get('loser_fee_enabled', false);
+            $loserFeePercentage = (float) \App\Models\SiteSetting::get('loser_fee_percentage', 0);
+            
             foreach ($bids->skip(1) as $bid) {
                 $user = $bid->user;
                 
-                // بررسی تنظیمات کارمزد بازندگان
-                $loserFeeEnabled = \App\Models\SiteSetting::get('loser_fee_enabled', false);
-                $loserFeePercentage = (float) \App\Models\SiteSetting::get('loser_fee_percentage', 0);
+                // مقدار واقعی سپرده رو از participation بخون
+                $participation = \App\Models\AuctionParticipation::where('listing_id', $listing->id)
+                    ->where('user_id', $user->id)
+                    ->lockForUpdate()
+                    ->first();
                 
-                if ($loserFeeEnabled && $loserFeePercentage > 0 && $depositAmount > 0) {
+                if (!$participation || !in_array($participation->deposit_status, ['paid', 'frozen'])) {
+                    continue; // قبلاً آزاد شده
+                }
+                
+                $actualDepositAmount = $participation->deposit_amount > 0
+                    ? $participation->deposit_amount
+                    : $depositAmount;
+                
+                // اول status رو آپدیت کن تا scheduler دوباره پیداش نکنه
+                $participation->update(['deposit_status' => 'released']);
+                
+                if ($loserFeeEnabled && $loserFeePercentage > 0 && $actualDepositAmount > 0) {
                     // محاسبه کارمزد
-                    $fee = (int) ($depositAmount * ($loserFeePercentage / 100));
-                    $refundAmount = $depositAmount - $fee;
+                    $fee = (int) ($actualDepositAmount * ($loserFeePercentage / 100));
+                    $refundAmount = $actualDepositAmount - $fee;
                     
                     // کسر کارمزد از موجودی مسدود - با lockForUpdate
                     $wallet = \App\Models\Wallet::where('user_id', $user->id)->lockForUpdate()->first();
@@ -158,13 +175,11 @@ class AuctionService
                         
                         // واریز کارمزد به کیف پول سایت
                         $siteUser = User::getOrCreateSiteAccount();
-                        if ($actualFee > 0) {
-                            $this->walletService->addFunds(
-                                $siteUser,
-                                $actualFee,
-                                sprintf('کارمزد بازنده مزایده: %s', $listing->title)
-                            );
-                        }
+                        $this->walletService->addFunds(
+                            $siteUser,
+                            $actualFee,
+                            sprintf('کارمزد بازنده مزایده: %s', $listing->title)
+                        );
                     }
                     
                     if ($actualRefund > 0) {
@@ -184,11 +199,11 @@ class AuctionService
                             'description' => sprintf('بازگشت سپرده (پس از کسر کارمزد): %s', $listing->title),
                         ]);
                     }
-                } else if ($depositAmount > 0) {
+                } else if ($actualDepositAmount > 0) {
                     // آزادسازی کامل سپرده بدون کارمزد
                     $this->walletService->releaseDeposit(
                         $user,
-                        $depositAmount,
+                        $actualDepositAmount,
                         $listing
                     );
                 }
@@ -199,7 +214,7 @@ class AuctionService
             $listing->current_winner_id = $winner->user_id;
             
             // Set finalization deadline from settings
-            $deadlineHours = (int) \App\Models\SiteSetting::get('auction_payment_deadline_hours', 24);
+            $deadlineHours = (int) \App\Models\SiteSetting::get('auction_finalize_deadline_hours', 24);
             $listing->finalization_deadline = now()->addHours($deadlineHours);
             
             $listing->save();

@@ -866,7 +866,7 @@
                         $remainingAmount = $totalAmount - $depositAmount;
                         
                         // مهلت پرداخت از تنظیمات
-                        $deadlineHours = (int) \App\Models\SiteSetting::get('auction_payment_deadline_hours', 24);
+                        $deadlineHours = (int) \App\Models\SiteSetting::get('auction_finalize_deadline_hours', 24);
                     @endphp
                     <div class="bg-white rounded-lg p-4 mb-4 space-y-2">
                         <div class="flex justify-between text-sm">

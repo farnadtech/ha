@@ -466,10 +466,8 @@ class OrderService
             $siteWallet = $siteUser->wallet;
 
             // Get split settings: what % goes to site vs seller
-            // Use forfeit_to_site_percentage (same setting as auction deposit forfeit)
-            $sitePercentage = (float) \App\Models\SiteSetting::get('cancellation_penalty_site_percentage',
-                \App\Models\SiteSetting::get('forfeit_to_site_percentage', 100)
-            );
+            // از همون تنظیم forfeit_to_site_percentage استفاده کن
+            $sitePercentage = (float) \App\Models\SiteSetting::get('forfeit_to_site_percentage', 100);
             $sellerPercentage = 100 - $sitePercentage;
 
             $siteAmount = (int) ($penalty * $sitePercentage / 100);
@@ -523,13 +521,18 @@ class OrderService
             }
 
             // Unfreeze buyer's money and refund
+            // فقط مبلغ این سفارش رو از frozen آزاد کن، نه کل frozen
+            // این مبلغ = order->total (که موقع finalizeAuctionWithShipping بلاک شده)
             $buyerWallet = \App\Models\Wallet::where('user_id', $order->buyer_id)->lockForUpdate()->first();
             $frozenAmount = $order->total;
+            // فقط همون مقداری که مربوط به این سفارشه رو آزاد کن
             $actualFrozen = min($frozenAmount, max(0, $buyerWallet->frozen));
             
-            $buyerWallet->frozen = max(0, $buyerWallet->frozen - $actualFrozen);
-            $buyerWallet->balance += $actualFrozen;
-            $buyerWallet->save();
+            if ($actualFrozen > 0) {
+                $buyerWallet->frozen = max(0, $buyerWallet->frozen - $actualFrozen);
+                $buyerWallet->balance += $actualFrozen;
+                $buyerWallet->save();
+            }
 
             \App\Models\WalletTransaction::create([
                 'wallet_id' => $buyerWallet->id,

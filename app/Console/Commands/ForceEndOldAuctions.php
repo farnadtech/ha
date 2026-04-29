@@ -32,7 +32,7 @@ class ForceEndOldAuctions extends Command
         }
 
         $depositPercentage = (float) SiteSetting::get('auction_deposit_percentage', 20);
-        $deadlineHours = (int) SiteSetting::get('auction_payment_deadline_hours', 24);
+        $deadlineHours = (int) SiteSetting::get('auction_finalize_deadline_hours', 24);
         $loserFeeEnabled = SiteSetting::get('loser_fee_enabled', false);
         $loserFeePercentage = (float) SiteSetting::get('loser_fee_percentage', 0);
 
