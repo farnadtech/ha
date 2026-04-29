@@ -28,7 +28,7 @@ class Kernel extends ConsoleKernel
         //$schedule->command('auction:release-payments')->daily();
         
         // Process notification queue every minute
-        $schedule->command('notifications:process-queue')->everyMinute();
+        //$schedule->command('notifications:process-queue')->everyMinute();
     }
 
     /**
