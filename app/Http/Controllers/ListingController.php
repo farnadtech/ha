@@ -374,18 +374,17 @@ class ListingController extends Controller
                 $q->where('user_id', $user->id);
             })->pluck('id');
 
-            // Listings where user won via buy-now
-            // buy_now = listing has an order from this user AND listing status is 'completed' (buy_now ends immediately as completed)
+            // Listings where user won via buy-now (has an order as buyer, but NOT via auction bid)
             $buyNowListingIds = \App\Models\Order::where('buyer_id', $user->id)
                 ->whereHas('items')
-                ->with('items')
+                ->with('items.listing')
                 ->get()
                 ->flatMap(fn($o) => $o->items->pluck('listing_id'))
                 ->unique()
-                ->filter(function($listingId) {
-                    // خرید فوری = حراجی بلافاصله completed میشه (نه ended)
-                    return \App\Models\Listing::where('id', $listingId)
-                        ->where('status', 'completed')
+                ->filter(function($listingId) use ($user) {
+                    // خرید فوری = سفارش داره ولی bid نداره
+                    return !\App\Models\Bid::where('listing_id', $listingId)
+                        ->where('user_id', $user->id)
                         ->exists();
                 });
 
