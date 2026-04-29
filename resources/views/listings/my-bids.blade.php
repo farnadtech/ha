@@ -43,7 +43,7 @@
                                 'ended' => 'bg-gray-500',
                                 'completed' => 'bg-blue-500',
                                 'cancelled' => 'bg-red-500',
-                                'failed' => 'bg-red-400',
+                                'failed' => 'bg-red-500',
                             ];
                             $statusLabels = [
                                 'active' => 'فعال',
