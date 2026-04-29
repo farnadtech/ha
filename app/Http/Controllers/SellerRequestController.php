@@ -127,6 +127,10 @@ class SellerRequestController extends Controller
                 'seller_rejection_reason' => null, // پاک کردن دلیل رد قبلی
             ]);
 
+            // ارسال نوتیفیکیشن به ادمین
+            $notificationService = app(\App\Services\NotificationService::class);
+            $notificationService->notifySellerRequest($user);
+
             // بررسی تنظیمات: آیا نیاز به تایید دستی است؟
             $requireApproval = SiteSetting::get('require_seller_approval', true);
 

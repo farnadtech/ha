@@ -204,6 +204,14 @@ class NotificationSetting extends Model
                     '{0}' => 'نام کاربر (user_name)',
                 ],
             ],
+            'seller_request_admin' => [
+                'label'     => 'درخواست فروشندگی جدید (ادمین)',
+                'recipient' => 'admin',
+                'sms_pattern_text' => 'ادمین گرامی، درخواست فروشندگی جدید از کاربر {0} ثبت شد.',
+                'sms_vars'  => [
+                    '{0}' => 'نام کاربر (user_name)',
+                ],
+            ],
             'seller_approved' => [
                 'label'     => 'تایید درخواست فروشندگی (کاربر)',
                 'recipient' => 'buyer',

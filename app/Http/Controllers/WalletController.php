@@ -205,26 +205,8 @@ class WalletController extends Controller
             ]);
 
             // ارسال notification به ادمین‌ها
-            $admins = \App\Models\User::where('role', 'admin')->get();
-            foreach ($admins as $admin) {
-                \App\Models\Notification::create([
-                    'user_id' => $admin->id,
-                    'type'    => 'withdrawal_requested',
-                    'title'   => 'درخواست برداشت جدید',
-                    'message' => 'کاربر ' . $user->name . ' درخواست برداشت ' . number_format($request->amount) . ' تومان ثبت کرد.',
-                    'icon'    => 'account_balance',
-                    'color'   => 'orange',
-                    'link'    => route('admin.withdrawals.index'),
-                    'is_read' => false,
-                ]);
-
-                // SMS/Email برای ادمین
-                $dispatcher = app(\App\Services\NotificationDispatcher::class);
-                $dispatcher->dispatch('withdrawal_requested_admin', $admin, [
-                    'amount'    => number_format($request->amount),
-                    'user_name' => $user->name,
-                ]);
-            }
+            $notificationService = app(\App\Services\NotificationService::class);
+            $notificationService->notifyWithdrawalRequested($user, $request->amount);
 
             return redirect()
                 ->route('wallet.show')

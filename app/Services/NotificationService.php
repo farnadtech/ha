@@ -49,6 +49,11 @@ class NotificationService
         return url('/admin/sellers/' . $userId);
     }
 
+    private function adminWithdrawalPath(): string
+    {
+        return url('/admin/withdrawals');
+    }
+
     public function notifyNewBid(Bid $bid): void
     {
         $listing = $bid->listing;
@@ -394,6 +399,21 @@ class NotificationService
         ]);
     }
 
+    public function notifyWithdrawalRequested(User $user, int $amount): void
+    {
+        $this->notifyAdmins('withdrawal', 'درخواست برداشت جدید', sprintf('کاربر %s درخواست برداشت %s تومان ثبت کرد', $user->name, number_format($amount)), 'account_balance', 'orange', $this->adminWithdrawalPath(), [
+            'amount' => number_format($amount),
+            'user_name' => $user->name,
+        ]);
+    }
+
+    public function notifySellerRequest(User $user): void
+    {
+        $this->notifyAdmins('seller_request', 'درخواست فروشندگی جدید', sprintf('کاربر %s درخواست فروشندگی ثبت کرد', $user->name), 'storefront', 'blue', $this->adminSellerPath($user->id), [
+            'user_name' => $user->name,
+        ]);
+    }
+
     public function notifyNewListing(Listing $listing): void
     {
         $seller = $listing->seller;
@@ -517,6 +537,8 @@ class NotificationService
                 'listing' => 'new_listing_admin',
                 'seller' => 'new_user_admin',
                 'user' => 'new_user_admin',
+                'withdrawal' => 'withdrawal_requested_admin',
+                'seller_request' => 'seller_request_admin',
             ];
             
             $eventKey = $eventKeyMap[$type] ?? 'withdrawal_requested_admin';
