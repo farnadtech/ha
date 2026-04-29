@@ -71,7 +71,10 @@ class NotificationService
             'listing_title' => $listing->title,
         ]);
 
-        $this->notifyAdmins('bid', 'پیشنهاد جدید', sprintf('پیشنهاد %s تومان برای "%s" ثبت شد', number_format($bid->amount), $listing->title), 'gavel', 'blue', $this->adminListingPath($listing->id));
+        $this->notifyAdmins('bid', 'پیشنهاد جدید', sprintf('پیشنهاد %s تومان برای "%s" ثبت شد', number_format($bid->amount), $listing->title), 'gavel', 'blue', $this->adminListingPath($listing->id), [
+            'amount' => number_format($bid->amount),
+            'listing_title' => $listing->title,
+        ]);
     }
 
     public function notifyOutbid(Bid $newBid, User $previousBidder): void
@@ -189,7 +192,10 @@ class NotificationService
             'amount' => number_format($order->total),
         ]);
 
-        $this->notifyAdmins('order', 'سفارش جدید', sprintf('سفارش #%d به مبلغ %s تومان ثبت شد', $order->id, number_format($order->total_amount)), 'shopping_bag', 'green', $this->adminOrderPath($order->id));
+        $this->notifyAdmins('order', 'سفارش جدید', sprintf('سفارش #%d به مبلغ %s تومان ثبت شد', $order->id, number_format($order->total_amount)), 'shopping_bag', 'green', $this->adminOrderPath($order->id), [
+            'order_number' => $order->order_number,
+            'amount' => number_format($order->total),
+        ]);
     }
 
     public function notifyOrderCancelled(Order $order, string $cancelledBy, float $penalty): void
@@ -240,7 +246,10 @@ class NotificationService
             ]);
         }
 
-        $this->notifyAdmins('order', 'لغو سفارش', sprintf('سفارش #%s توسط %s لغو شد. جریمه: %s تومان', $order->order_number, $cancelledBy === 'seller' ? 'فروشنده' : 'خریدار', $penaltyFormatted), 'cancel', 'red', $this->adminOrderPath($order->id));
+        $this->notifyAdmins('order', 'لغو سفارش', sprintf('سفارش #%s توسط %s لغو شد. جریمه: %s تومان', $order->order_number, $cancelledBy === 'seller' ? 'فروشنده' : 'خریدار', $penaltyFormatted), 'cancel', 'red', $this->adminOrderPath($order->id), [
+            'order_number' => $order->order_number,
+            'amount' => $penaltyFormatted,
+        ]);
     }
 
     public function notifyOrderShipped(Order $order): void
@@ -266,7 +275,10 @@ class NotificationService
             'tracking_number' => $order->tracking_number,
         ]);
 
-        $this->notifyAdmins('order', 'ارسال سفارش', sprintf('سفارش #%s ارسال شد. کد رهگیری: %s', $order->order_number, $order->tracking_number), 'local_shipping', 'blue', $this->adminOrderPath($order->id));
+        $this->notifyAdmins('order', 'ارسال سفارش', sprintf('سفارش #%s ارسال شد. کد رهگیری: %s', $order->order_number, $order->tracking_number), 'local_shipping', 'blue', $this->adminOrderPath($order->id), [
+            'order_number' => $order->order_number,
+            'tracking_number' => $order->tracking_number,
+        ]);
     }
 
     public function notifyAuctionWon(Listing $listing, User $winner, int $winningAmount): void
@@ -305,7 +317,9 @@ class NotificationService
 
     public function notifyNewUser(User $user): void
     {
-        $this->notifyAdmins('user', 'کاربر جدید', sprintf('کاربر جدیدی با نام "%s" ثبت‌نام کرد', $user->name), 'person_add', 'blue', $this->adminUserPath($user->id));
+        $this->notifyAdmins('user', 'کاربر جدید', sprintf('کاربر جدیدی با نام "%s" ثبت‌نام کرد', $user->name), 'person_add', 'blue', $this->adminUserPath($user->id), [
+            'user_name' => $user->name,
+        ]);
     }
 
     public function notifySellerApproved(User $user): void
@@ -321,7 +335,9 @@ class NotificationService
             'is_read' => false,
         ]);
 
-        $this->notifyAdmins('seller', 'فروشنده تایید شد', sprintf('درخواست فروشندگی کاربر "%s" تایید شد', $user->name), 'check_circle', 'green', $this->adminSellerPath($user->id));
+        $this->notifyAdmins('seller', 'فروشنده تایید شد', sprintf('درخواست فروشندگی کاربر "%s" تایید شد', $user->name), 'check_circle', 'green', $this->adminSellerPath($user->id), [
+            'user_name' => $user->name,
+        ]);
     }
 
     public function notifySellerRejected(User $user, string $reason): void
@@ -337,7 +353,9 @@ class NotificationService
             'is_read' => false,
         ]);
 
-        $this->notifyAdmins('seller', 'فروشنده رد شد', sprintf('درخواست فروشندگی کاربر "%s" رد شد. دلیل: %s', $user->name, $reason), 'cancel', 'red', $this->adminSellerPath($user->id));
+        $this->notifyAdmins('seller', 'فروشنده رد شد', sprintf('درخواست فروشندگی کاربر "%s" رد شد. دلیل: %s', $user->name, $reason), 'cancel', 'red', $this->adminSellerPath($user->id), [
+            'user_name' => $user->name,
+        ]);
     }
 
     public function notifySellerSuspended(User $user, string $reason): void
@@ -353,7 +371,9 @@ class NotificationService
             'is_read' => false,
         ]);
 
-        $this->notifyAdmins('seller', 'فروشنده تعلیق شد', sprintf('حساب فروشندگی کاربر "%s" تعلیق شد. دلیل: %s', $user->name, $reason), 'block', 'orange', $this->adminSellerPath($user->id));
+        $this->notifyAdmins('seller', 'فروشنده تعلیق شد', sprintf('حساب فروشندگی کاربر "%s" تعلیق شد. دلیل: %s', $user->name, $reason), 'block', 'orange', $this->adminSellerPath($user->id), [
+            'user_name' => $user->name,
+        ]);
     }
 
     public function notifySellerReactivated(User $user): void
@@ -369,7 +389,9 @@ class NotificationService
             'is_read' => false,
         ]);
 
-        $this->notifyAdmins('seller', 'فروشنده فعال شد', sprintf('حساب فروشندگی کاربر "%s" فعال شد', $user->name), 'check_circle', 'green', $this->adminSellerPath($user->id));
+        $this->notifyAdmins('seller', 'فروشنده فعال شد', sprintf('حساب فروشندگی کاربر "%s" فعال شد', $user->name), 'check_circle', 'green', $this->adminSellerPath($user->id), [
+            'user_name' => $user->name,
+        ]);
     }
 
     public function notifyNewListing(Listing $listing): void
@@ -387,7 +409,10 @@ class NotificationService
             'is_read' => false,
         ]);
 
-        $this->notifyAdmins('listing', 'آگهی جدید', sprintf('آگهی "%s" توسط "%s" ایجاد شد', $listing->title, $seller->name), 'add', 'blue', $this->adminListingPath($listing->id));
+        $this->notifyAdmins('listing', 'آگهی جدید', sprintf('آگهی "%s" توسط "%s" ایجاد شد', $listing->title, $seller->name), 'add', 'blue', $this->adminListingPath($listing->id), [
+            'listing_title' => $listing->title,
+            'seller_name' => $seller->name,
+        ]);
     }
 
     public function notifyListingApproved(Listing $listing): void
@@ -457,7 +482,7 @@ class NotificationService
         ]);
     }
 
-    private function notifyAdmins(string $type, string $title, string $message, string $icon, string $color, ?string $link = null): void
+    private function notifyAdmins(string $type, string $title, string $message, string $icon, string $color, ?string $link = null, array $smsData = []): void
     {
         $admins = User::where('role', 'admin')->get();
 
@@ -487,27 +512,16 @@ class NotificationService
             
             // Map notification type to event key
             $eventKeyMap = [
-                'order' => 'withdrawal_requested_admin',
-                'bid' => 'withdrawal_requested_admin',
-                'listing' => 'withdrawal_requested_admin',
-                'seller' => 'withdrawal_requested_admin',
-                'user' => 'withdrawal_requested_admin',
+                'order' => 'new_order_admin',
+                'bid' => 'new_bid_admin',
+                'listing' => 'new_listing_admin',
+                'seller' => 'new_user_admin',
+                'user' => 'new_user_admin',
             ];
             
             $eventKey = $eventKeyMap[$type] ?? 'withdrawal_requested_admin';
             
-            // Extract data from message for SMS variables
-            $data = [
-                'user_name' => 'کاربر',
-                'amount' => '0',
-            ];
-            
-            // Try to extract amount from message
-            if (preg_match('/(\d[\d,]+)\s*تومان/', $message, $matches)) {
-                $data['amount'] = $matches[1];
-            }
-            
-            app(\App\Services\NotificationDispatcher::class)->dispatch($eventKey, $testAdmin, $data);
+            app(\App\Services\NotificationDispatcher::class)->dispatch($eventKey, $testAdmin, $smsData);
         }
     }
 }

@@ -169,6 +169,41 @@ class NotificationSetting extends Model
                     '{1}' => 'نام کاربر (user_name)',
                 ],
             ],
+            'new_order_admin' => [
+                'label'     => 'سفارش جدید (ادمین)',
+                'recipient' => 'admin',
+                'sms_pattern_text' => 'ادمین گرامی، سفارش جدید {0} به مبلغ {1} تومان ثبت شد.',
+                'sms_vars'  => [
+                    '{0}' => 'شماره سفارش (order_number)',
+                    '{1}' => 'مبلغ (amount)',
+                ],
+            ],
+            'new_bid_admin' => [
+                'label'     => 'پیشنهاد جدید (ادمین)',
+                'recipient' => 'admin',
+                'sms_pattern_text' => 'ادمین گرامی، پیشنهاد جدید {0} تومان برای حراجی {1} ثبت شد.',
+                'sms_vars'  => [
+                    '{0}' => 'مبلغ (amount)',
+                    '{1}' => 'نام محصول (listing_title)',
+                ],
+            ],
+            'new_listing_admin' => [
+                'label'     => 'آگهی جدید (ادمین)',
+                'recipient' => 'admin',
+                'sms_pattern_text' => 'ادمین گرامی، آگهی جدید {0} توسط {1} ثبت شد.',
+                'sms_vars'  => [
+                    '{0}' => 'نام محصول (listing_title)',
+                    '{1}' => 'نام فروشنده (seller_name)',
+                ],
+            ],
+            'new_user_admin' => [
+                'label'     => 'کاربر جدید (ادمین)',
+                'recipient' => 'admin',
+                'sms_pattern_text' => 'ادمین گرامی، کاربر جدید {0} ثبت نام کرد.',
+                'sms_vars'  => [
+                    '{0}' => 'نام کاربر (user_name)',
+                ],
+            ],
             'seller_approved' => [
                 'label'     => 'تایید درخواست فروشندگی (کاربر)',
                 'recipient' => 'buyer',

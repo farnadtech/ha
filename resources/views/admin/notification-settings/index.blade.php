@@ -36,19 +36,27 @@
     <div class="bg-white border border-gray-200 rounded-xl p-5 mb-6">
         <h2 class="text-sm font-bold text-gray-700 mb-3 flex items-center gap-2">
             <span class="material-symbols-outlined text-primary text-base">contact_mail</span>
-            اطلاعات تماس ادمین برای دریافت تست
+            اطلاعات تماس ادمین برای دریافت تست و نوتیفیکیشن های ادمین
         </h2>
+        <div class="mb-3 p-3 bg-blue-50 border border-blue-200 rounded-lg text-xs text-blue-700">
+            <span class="material-symbols-outlined text-sm align-middle">info</span>
+            <strong>توجه:</strong> این شماره و ایمیل برای دو منظور استفاده میشه:
+            <ul class="mr-5 mt-2 list-disc">
+                <li>ارسال پیامک و ایمیل تست از دکمه های "تست پیامک" و "تست ایمیل"</li>
+                <li>ارسال تمام نوتیفیکیشن های ادمین (سفارش جدید، پیشنهاد جدید، آگهی جدید و...)</li>
+            </ul>
+        </div>
         <form method="POST" action="{{ route('admin.notification-settings.update-admin-phone') }}" class="flex flex-wrap items-end gap-4">
             @csrf @method('PUT')
             <div>
-                <label class="block text-xs text-gray-500 mb-1">شماره موبایل (پیامک تست)</label>
+                <label class="block text-xs text-gray-500 mb-1">شماره موبایل (پیامک تست و نوتیفیکیشن های ادمین)</label>
                 <input type="text" name="admin_test_phone"
                        value="{{ \App\Models\SiteSetting::get('admin_test_phone', auth()->user()->phone ?? '') }}"
                        class="w-52 px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-primary focus:border-transparent"
                        placeholder="09123456789" dir="ltr">
             </div>
             <div>
-                <label class="block text-xs text-gray-500 mb-1">ایمیل (ایمیل تست)</label>
+                <label class="block text-xs text-gray-500 mb-1">ایمیل (ایمیل تست و نوتیفیکیشن های ادمین)</label>
                 <input type="email" name="admin_test_email"
                        value="{{ \App\Models\SiteSetting::get('admin_test_email', auth()->user()->email ?? '') }}"
                        class="w-64 px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-primary focus:border-transparent"
