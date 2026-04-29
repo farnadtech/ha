@@ -48,7 +48,8 @@ if ($haraj1) {
         echo "   - {$user->name} (ID: {$user->id})\n";
         echo "     سپرده: " . number_format($p->deposit_amount) . " تومان\n";
         echo "     وضعیت سپرده: {$p->deposit_status}\n";
-        echo "     آزاد شده: " . ($p->deposit_released ? 'بله' : 'خیر') . "\n";
+        $isReleased = in_array($p->deposit_status, ['released', 'applied', 'forfeited']);
+        echo "     آزاد شده: " . ($isReleased ? 'بله' : 'خیر') . "\n";
         
         // بررسی wallet
         $wallet = $user->wallet;
@@ -68,10 +69,10 @@ if ($zeinab) {
     echo "   موجودی: " . number_format($wallet->balance) . " تومان\n";
     echo "   مسدود: " . number_format($wallet->frozen) . " تومان\n\n";
     
-    // سپرده‌های آزاد نشده
+    // سپرده‌های آزاد نشده (deposit_status = 'paid' یعنی هنوز بلاک است)
     echo "   سپرده‌های آزاد نشده:\n";
     $unreleased = AuctionParticipation::where('user_id', $zeinab->id)
-        ->where('deposit_released', false)
+        ->whereIn('deposit_status', ['paid', 'pending'])
         ->with('listing')
         ->get();
     

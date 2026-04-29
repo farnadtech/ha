@@ -76,7 +76,7 @@ if ($totalFrozen != $wallet->frozen) {
 // بررسی سپرده‌های آزاد نشده
 echo "\n=== سپرده‌های آزاد نشده ===\n";
 $unreleased = \App\Models\AuctionParticipation::where('user_id', $user->id)
-    ->where('deposit_released', false)
+    ->whereIn('deposit_status', ['paid', 'pending'])
     ->with('listing')
     ->get();
 
@@ -84,7 +84,8 @@ if ($unreleased->count() > 0) {
     foreach ($unreleased as $participation) {
         echo "📦 حراجی: {$participation->listing->title}\n";
         echo "   سپرده: " . number_format($participation->deposit_amount) . " تومان\n";
-        echo "   وضعیت: " . $participation->listing->status . "\n";
+        echo "   وضعیت سپرده: {$participation->deposit_status}\n";
+        echo "   وضعیت حراجی: {$participation->listing->status}\n";
     }
 } else {
     echo "هیچ سپرده آزاد نشده‌ای وجود ندارد\n";
