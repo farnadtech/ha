@@ -226,6 +226,24 @@ class NotificationSetting extends Model
                     '{0}' => 'دلیل رد (reason)',
                 ],
             ],
+            'auction_deposit_forfeited_buyer' => [
+                'label'     => 'ضبط سپرده حراجی (خریدار)',
+                'recipient' => 'buyer',
+                'sms_pattern_text' => 'کاربر گرامی، به دلیل عدم تکمیل پرداخت حراجی {0}، سپرده {1} تومان شما ضبط شد.',
+                'sms_vars'  => [
+                    '{0}' => 'نام محصول (listing_title)',
+                    '{1}' => 'مبلغ سپرده (amount)',
+                ],
+            ],
+            'auction_deposit_forfeited_seller' => [
+                'label'     => 'ضبط سپرده حراجی (فروشنده)',
+                'recipient' => 'seller',
+                'sms_pattern_text' => 'فروشنده گرامی، خریدار حراجی {0} پرداخت را تکمیل نکرد و سپرده {1} تومان ضبط شد.',
+                'sms_vars'  => [
+                    '{0}' => 'نام محصول (listing_title)',
+                    '{1}' => 'مبلغ سپرده (amount)',
+                ],
+            ],
         ];
     }
 

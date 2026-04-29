@@ -318,9 +318,11 @@ class AuctionService
             $listing->finalization_deadline = null;
             $listing->save();
             
-            // Send notification to seller
+            // Send notification to seller and buyer
             $notificationService = app(\App\Services\NotificationService::class);
-            // TODO: Add notifyAuctionFailed method
+            if ($currentWinner) {
+                $notificationService->notifyDepositForfeited($listing, $currentWinner, $depositAmount);
+            }
         });
     }
     

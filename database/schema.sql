@@ -818,7 +818,9 @@ INSERT INTO `notification_settings` (`id`, `event_key`, `event_label`, `recipien
 (20,'new_user_admin','کاربر جدید (ادمین)','admin',1,0,0,NULL,NULL,NULL,NULL,NULL,NULL),
 (21,'seller_approved','تایید درخواست فروشندگی (کاربر)','buyer',1,0,0,NULL,NULL,NULL,NULL,NULL,NULL),
 (22,'seller_rejected','رد درخواست فروشندگی (کاربر)','buyer',1,0,0,NULL,NULL,NULL,NULL,NULL,NULL),
-(23,'seller_request_admin','درخواست فروشندگی جدید (ادمین)','admin',1,0,0,NULL,NULL,NULL,NULL,NULL,NULL);
+(23,'seller_request_admin','درخواست فروشندگی جدید (ادمین)','admin',1,0,0,NULL,NULL,NULL,NULL,NULL,NULL),
+(24,'auction_deposit_forfeited_buyer','ضبط سپرده حراجی (خریدار)','buyer',1,0,0,NULL,NULL,NULL,NULL,NULL,NULL),
+(25,'auction_deposit_forfeited_seller','ضبط سپرده حراجی (فروشنده)','seller',1,0,0,NULL,NULL,NULL,NULL,NULL,NULL);
 /*!40000 ALTER TABLE `notification_settings` ENABLE KEYS */;
 UNLOCK TABLES;
 

@@ -306,6 +306,45 @@ class NotificationService
         ]);
     }
 
+    public function notifyDepositForfeited(Listing $listing, User $buyer, int $depositAmount): void
+    {
+        $formattedAmount = number_format($depositAmount);
+
+        // اعلان به خریدار
+        Notification::create([
+            'user_id' => $buyer->id,
+            'type'    => 'auction_deposit_forfeited',
+            'title'   => 'سپرده حراجی ضبط شد',
+            'message' => sprintf('به دلیل عدم تکمیل پرداخت حراجی "%s" در مهلت مقرر، سپرده %s تومان شما ضبط شد.', $listing->title, $formattedAmount),
+            'icon'    => 'money_off',
+            'color'   => 'red',
+            'link'    => $this->listingPath($listing),
+            'is_read' => false,
+        ]);
+
+        app(\App\Services\NotificationDispatcher::class)->dispatch('auction_deposit_forfeited_buyer', $buyer, [
+            'listing_title' => $listing->title,
+            'amount'        => $formattedAmount,
+        ]);
+
+        // اعلان به فروشنده
+        Notification::create([
+            'user_id' => $listing->seller_id,
+            'type'    => 'auction_deposit_forfeited',
+            'title'   => 'خریدار پرداخت را تکمیل نکرد',
+            'message' => sprintf('خریدار حراجی "%s" پرداخت را در مهلت مقرر تکمیل نکرد و سپرده %s تومان ضبط شد.', $listing->title, $formattedAmount),
+            'icon'    => 'money_off',
+            'color'   => 'orange',
+            'link'    => $this->listingPath($listing),
+            'is_read' => false,
+        ]);
+
+        app(\App\Services\NotificationDispatcher::class)->dispatch('auction_deposit_forfeited_seller', $listing->seller, [
+            'listing_title' => $listing->title,
+            'amount'        => $formattedAmount,
+        ]);
+    }
+
     public function notifyPaymentReceived(User $user, float $amount): void
     {
         Notification::create([
