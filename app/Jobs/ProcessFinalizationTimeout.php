@@ -21,8 +21,8 @@ class ProcessFinalizationTimeout implements ShouldQueue
     public function handle(AuctionService $auctionService): void
     {
         // Query auctions with finalization_deadline <= now and status='ended'
-        $auctions = Listing::where('type', 'auction')
-            ->where('status', 'ended')
+        // Note: All listings are auctions now, so we don't need to check 'type'
+        $auctions = Listing::where('status', 'ended')
             ->where('finalization_deadline', '<=', now())
             ->get();
 
