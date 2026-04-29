@@ -473,5 +473,41 @@ class NotificationService
                 'is_read' => false,
             ]);
         }
+        
+        // Send SMS/Email to admin test phone/email
+        $testPhone = \App\Models\SiteSetting::get('admin_test_phone', '');
+        $testEmail = \App\Models\SiteSetting::get('admin_test_email', '');
+        
+        if ($testPhone || $testEmail) {
+            // Create a fake admin user with test contact info for notification dispatcher
+            $testAdmin = new User();
+            $testAdmin->phone = $testPhone;
+            $testAdmin->email = $testEmail;
+            $testAdmin->name = 'ادمین';
+            
+            // Map notification type to event key
+            $eventKeyMap = [
+                'order' => 'withdrawal_requested_admin',
+                'bid' => 'withdrawal_requested_admin',
+                'listing' => 'withdrawal_requested_admin',
+                'seller' => 'withdrawal_requested_admin',
+                'user' => 'withdrawal_requested_admin',
+            ];
+            
+            $eventKey = $eventKeyMap[$type] ?? 'withdrawal_requested_admin';
+            
+            // Extract data from message for SMS variables
+            $data = [
+                'user_name' => 'کاربر',
+                'amount' => '0',
+            ];
+            
+            // Try to extract amount from message
+            if (preg_match('/(\d[\d,]+)\s*تومان/', $message, $matches)) {
+                $data['amount'] = $matches[1];
+            }
+            
+            app(\App\Services\NotificationDispatcher::class)->dispatch($eventKey, $testAdmin, $data);
+        }
     }
 }
