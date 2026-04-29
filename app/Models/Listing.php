@@ -38,6 +38,7 @@ class Listing extends Model
         'deposit_amount',
         'highest_bidder_id',
         'current_winner_id',
+        'buy_now_buyer_id',
         'starts_at',
         'ends_at',
         'finalization_deadline',

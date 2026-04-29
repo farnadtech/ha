@@ -293,6 +293,7 @@ CREATE TABLE `listings` (
   `buy_now_price` decimal(15,2) DEFAULT NULL COMMENT '┘é█î┘à╪¬ ╪«╪▒█î╪» ┘ü┘ê╪▒█î - ╪º┌»╪▒ ╪«╪▒█î╪»╪º╪▒ ╪º█î┘å ┘à╪¿┘ä╪║ ╪▒╪º ╪¿┘╛╪▒╪»╪º╪▓╪»╪î ╪¿┘ä╪º┘ü╪º╪╡┘ä┘ç ╪¿╪▒┘å╪»┘ç ┘à█îΓÇî╪┤┘ê╪»',
   `highest_bidder_id` bigint(20) unsigned DEFAULT NULL,
   `current_winner_id` bigint(20) unsigned DEFAULT NULL,
+  `buy_now_buyer_id` bigint(20) unsigned DEFAULT NULL,
   `starts_at` timestamp NULL DEFAULT NULL,
   `ends_at` timestamp NULL DEFAULT NULL,
   `auto_extend` tinyint(1) NOT NULL DEFAULT 1,

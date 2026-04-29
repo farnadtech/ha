@@ -374,17 +374,8 @@ class ListingController extends Controller
                 $q->where('user_id', $user->id);
             })->pluck('id');
 
-            // Listings where user won via buy-now:
-            // خرید فوری = listing با status=completed و current_winner_id=null و کاربر order داره
-            $buyNowListingIds = \App\Models\Order::where('buyer_id', $user->id)
-                ->whereHas('items.listing', function($q) {
-                    $q->where('status', 'completed')
-                      ->whereNull('current_winner_id');
-                })
-                ->with('items')
-                ->get()
-                ->flatMap(fn($o) => $o->items->pluck('listing_id'))
-                ->unique();
+            // Listings where user won via buy-now
+            $buyNowListingIds = Listing::where('buy_now_buyer_id', $user->id)->pluck('id');
 
             // Merge both sets
             $allListingIds = $bidListingIds->merge($buyNowListingIds)->unique()->values();

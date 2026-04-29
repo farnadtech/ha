@@ -93,6 +93,7 @@ class OrderService
             // End the auction
             $listing->status = 'completed';
             $listing->current_winner_id = null; // خریدار فوری برنده است، نه بیدر
+            $listing->buy_now_buyer_id = $buyer->id;
             $listing->save();
 
             // Release deposits for ALL bidders who participated (including buyer if they had a deposit)
