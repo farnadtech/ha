@@ -43,6 +43,7 @@
                                 'ended' => 'bg-gray-500',
                                 'completed' => 'bg-blue-500',
                                 'cancelled' => 'bg-red-500',
+                                'failed' => 'bg-red-400',
                             ];
                             $statusLabels = [
                                 'active' => 'فعال',
@@ -50,6 +51,7 @@
                                 'ended' => 'تمام شده',
                                 'completed' => 'تکمیل شده',
                                 'cancelled' => 'لغو شده',
+                                'failed' => 'ناموفق',
                             ];
                         @endphp
                         <span class="absolute top-3 right-3 px-3 py-1 {{ $statusColors[$listing->status] ?? 'bg-gray-500' }} text-white text-xs font-bold rounded-full">
