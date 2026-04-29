@@ -523,14 +523,17 @@ class AuctionService
             // Release frozen amount from buyer (minus buyer commission which stays as payment)
             $buyerWallet = \App\Models\Wallet::where('user_id', $order->buyer_id)->lockForUpdate()->first();
             
-            // مبلغی که از frozen آزاد میشه = کل مبلغ منهای کمیسیون خریدار
-            // کمیسیون خریدار مستقیم از frozen به سایت میره (نه به balance)
-            $frozenToRelease = $totalAmount - $buyerCommission;
-            $actualFrozen = min($totalAmount, max(0, $buyerWallet->frozen));
-            $actualRelease = min($frozenToRelease, $actualFrozen);
-            $actualBuyerCommission = min($buyerCommission, max(0, $actualFrozen - $actualRelease));
+            // محاسبه مبلغ frozen مربوط به این سفارش
+            // این شامل: سپرده + مبلغ باقیمانده + هزینه ارسال است
+            $orderFrozenAmount = $totalAmount + $shippingCost;
             
-            $buyerWallet->frozen = max(0, $buyerWallet->frozen - $actualFrozen);
+            // مبلغی که از frozen کسر میشه = کل مبلغ سفارش + کمیسیون خریدار
+            $totalToDeduct = $orderFrozenAmount + $buyerCommission;
+            
+            // فقط مبلغ این سفارش رو از frozen کم کن (نه کل frozen)
+            $actualDeduct = min($totalToDeduct, max(0, $buyerWallet->frozen));
+            
+            $buyerWallet->frozen = max(0, $buyerWallet->frozen - $actualDeduct);
             $buyerWallet->save();
             
             // Record buyer payment transaction
@@ -542,7 +545,7 @@ class AuctionService
                 'final_amount' => $totalAmount,
                 'balance_before' => $buyerWallet->balance,
                 'balance_after' => $buyerWallet->balance,
-                'frozen_before' => $buyerWallet->frozen + $actualFrozen,
+                'frozen_before' => $buyerWallet->frozen + $actualDeduct,
                 'frozen_after' => $buyerWallet->frozen,
                 'reference_type' => \App\Models\Order::class,
                 'reference_id' => $order->id,
@@ -551,13 +554,13 @@ class AuctionService
             ]);
 
             // ثبت تراکنش کمیسیون خریدار (از frozen کسر شد)
-            if ($actualBuyerCommission > 0) {
+            if ($buyerCommission > 0) {
                 \App\Models\WalletTransaction::create([
                     'wallet_id' => $buyerWallet->id,
                     'user_id' => $order->buyer_id,
                     'type' => 'withdrawal',
-                    'amount' => $actualBuyerCommission,
-                    'final_amount' => $actualBuyerCommission,
+                    'amount' => $buyerCommission,
+                    'final_amount' => $buyerCommission,
                     'balance_before' => $buyerWallet->balance,
                     'balance_after' => $buyerWallet->balance,
                     'frozen_before' => $buyerWallet->frozen,

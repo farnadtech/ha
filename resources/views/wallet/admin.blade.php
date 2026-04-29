@@ -105,7 +105,6 @@
                             <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase">نوع</th>
                             <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase">مبلغ</th>
                             <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase">توضیحات</th>
-                            <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase">موجودی</th>
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-gray-200">
@@ -159,7 +158,6 @@
                                     {{ $transaction->amount > 0 ? '+' : '' }}{{ number_format($transaction->amount) }} تومان
                                 </td>
                                 <td class="px-6 py-4 text-sm text-gray-600">{{ $transaction->description }}</td>
-                                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">{{ number_format($transaction->after_balance) }} تومان</td>
                             </tr>
                         @endforeach
                     </tbody>
