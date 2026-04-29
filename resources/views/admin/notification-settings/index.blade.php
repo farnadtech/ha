@@ -395,7 +395,49 @@ function setStatus(type, msg) {
 
 function autoSave() {
     setStatus('saving', 'در حال ذخیره...');
-    const formData = new FormData(form);
+    
+    // Create FormData but only include visible inputs
+    const formData = new FormData();
+    
+    // Add CSRF token
+    const csrfToken = document.querySelector('meta[name="csrf-token"]').content;
+    formData.append('_token', csrfToken);
+    formData.append('_method', 'PUT');
+    
+    // Determine if we're on desktop or mobile
+    const isDesktop = window.innerWidth >= 1024;
+    
+    // Get all settings inputs from the visible row only
+    const visibleRows = isDesktop 
+        ? document.querySelectorAll('.desktop-row') 
+        : document.querySelectorAll('.mobile-row');
+    
+    visibleRows.forEach(row => {
+        // Only process if row is visible
+        if (row.style.display === 'none') return;
+        
+        // Get all inputs in this row
+        const inputs = row.querySelectorAll('input[name^="settings"], textarea[name^="settings"]');
+        inputs.forEach(input => {
+            if (input.type === 'checkbox') {
+                if (input.checked) {
+                    formData.append(input.name, input.value);
+                }
+            } else {
+                formData.append(input.name, input.value);
+            }
+        });
+    });
+    
+    // Also get email editor fields (they're outside the rows)
+    document.querySelectorAll('[id^="email-editor-"]').forEach(editor => {
+        if (!editor.classList.contains('hidden')) {
+            const inputs = editor.querySelectorAll('input[name^="settings"], textarea[name^="settings"]');
+            inputs.forEach(input => {
+                formData.append(input.name, input.value);
+            });
+        }
+    });
 
     // Debug: Log form data
     console.log('=== Auto-save triggered ===');
@@ -408,7 +450,7 @@ function autoSave() {
     fetch(form.action, {
         method: 'POST',
         headers: {
-            'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content,
+            'X-CSRF-TOKEN': csrfToken,
             'Accept': 'application/json',
             'X-Requested-With': 'XMLHttpRequest',
         },
