@@ -115,7 +115,12 @@
             </div>
 
             <div class="bg-purple-50 rounded-xl p-4">
-                <p class="text-sm text-purple-600 mb-2">مالیات (9%)</p>
+                @php
+                    $taxPct = ($transaction->amount > 0 && $transaction->tax_amount > 0)
+                        ? round(($transaction->tax_amount / $transaction->amount) * 100, 2)
+                        : 0;
+                @endphp
+                <p class="text-sm text-purple-600 mb-2">مالیات{{ $taxPct > 0 ? " ({$taxPct}%)" : '' }}</p>
                 <p class="text-2xl font-bold text-purple-900">@persian(number_format($transaction->tax_amount))</p>
                 <p class="text-xs text-purple-600 mt-1">تومان</p>
             </div>

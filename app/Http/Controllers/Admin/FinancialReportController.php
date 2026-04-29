@@ -46,6 +46,20 @@ class FinancialReportController extends Controller
         // دریافت داده‌ها
         $summary = $this->financialReportService->getSiteRevenueSummary($startDate, $endDate);
         $dailyRevenue = $this->financialReportService->getDailyRevenue($startDate, $endDate);
+        
+        // تبدیل تاریخ‌های میلادی به شمسی برای نمودار
+        $dailyRevenue = array_map(function($item) {
+            if (!empty($item['date'])) {
+                try {
+                    $item['date'] = \Morilog\Jalali\Jalalian::fromCarbon(
+                        \Carbon\Carbon::parse($item['date'])
+                    )->format('Y/m/d');
+                } catch (\Exception $e) {
+                    // تاریخ رو همونطور نگه دار
+                }
+            }
+            return $item;
+        }, $dailyRevenue);
         $monthlyRevenue = $this->financialReportService->getMonthlyRevenue(Carbon::now()->year);
         $siteWallet = $this->financialReportService->getSiteWalletBalance();
         $platformStats = $this->financialReportService->getPlatformStats();

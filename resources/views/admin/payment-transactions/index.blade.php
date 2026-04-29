@@ -83,7 +83,7 @@
             </div>
             <p class="text-sm text-gray-600 mb-1">مجموع مالیات دریافتی</p>
             <p class="text-2xl font-bold text-gray-900">@persian(number_format($stats['total_tax']))</p>
-            <p class="text-xs text-gray-500 mt-1">تومان — 9% مالیات بر ارزش افزوده</p>
+            <p class="text-xs text-gray-500 mt-1">تومان — مالیات بر ارزش افزوده</p>
         </div>
 
         <div class="bg-white rounded-2xl p-6 border-2 border-green-100">
@@ -221,7 +221,17 @@
                             <span class="text-sm font-medium text-gray-900">@persian(number_format($transaction->amount))</span>
                         </td>
                         <td class="px-6 py-4">
-                            <span class="text-sm text-gray-600">@persian(number_format($transaction->tax_amount))</span>
+                            @php
+                                $taxPct = ($transaction->amount > 0 && $transaction->tax_amount > 0)
+                                    ? round(($transaction->tax_amount / $transaction->amount) * 100, 1)
+                                    : 0;
+                            @endphp
+                            <span class="text-sm text-gray-600" title="{{ $taxPct > 0 ? $taxPct . '%' : '' }}">
+                                @persian(number_format($transaction->tax_amount))
+                                @if($taxPct > 0)
+                                    <span class="text-xs text-gray-400">({{ $taxPct }}%)</span>
+                                @endif
+                            </span>
                         </td>
                         <td class="px-6 py-4">
                             <span class="text-sm font-bold text-gray-900">@persian(number_format($transaction->final_amount))</span>
