@@ -458,6 +458,10 @@ class ListingController extends Controller
             $request->validated()
         );
 
+        // Send admin notification for new listing
+        $notificationService = app(\App\Services\NotificationService::class);
+        $notificationService->notifyNewListing($listing);
+
         $requiresApproval = \App\Models\SiteSetting::get('require_listing_approval', false);
         
         $message = $requiresApproval 

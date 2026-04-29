@@ -129,6 +129,10 @@ class OrderService
             $buyer->notify(new \App\Notifications\OrderPlacedNotification($order, false));
             $listing->seller->notify(new \App\Notifications\OrderPlacedNotification($order, true));
 
+            // Send SMS/Email notifications via NotificationService
+            $notificationService = app(\App\Services\NotificationService::class);
+            $notificationService->notifyOrderPlaced($order);
+
             return $order->fresh();
         });
     }
@@ -219,6 +223,10 @@ class OrderService
                 $dispatcher->dispatch('order_placed_buyer', $buyer, $notifData);
                 $dispatcher->dispatch('order_placed_seller', $seller, $notifData);
                 $dispatcher->dispatch('order_ready_processing', $seller, $notifData);
+                
+                // Send admin notification via NotificationService
+                $notificationService = app(\App\Services\NotificationService::class);
+                $notificationService->notifyOrderPlaced($order);
                 
                 $orders->push($order);
             }

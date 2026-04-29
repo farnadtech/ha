@@ -188,6 +188,10 @@ class OtpController extends Controller
             'frozen'  => 0,
         ]);
 
+        // Send admin notification for new user
+        $notificationService = app(\App\Services\NotificationService::class);
+        $notificationService->notifyNewUser($user);
+
         Auth::login($user);
         $request->session()->regenerate();
 

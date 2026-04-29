@@ -767,6 +767,38 @@ CREATE TABLE `withdrawal_requests` (
 /*!40101 SET character_set_client = @saved_cs_client */;
 /*!40103 SET TIME_ZONE=@OLD_TIME_ZONE */;
 
+--
+-- Dumping data for table `notification_settings`
+--
+
+LOCK TABLES `notification_settings` WRITE;
+/*!40000 ALTER TABLE `notification_settings` DISABLE KEYS */;
+INSERT INTO `notification_settings` (`id`, `event_key`, `event_label`, `recipient`, `via_database`, `via_sms`, `via_email`, `sms_pattern_id`, `sms_template`, `email_subject`, `email_body`, `created_at`, `updated_at`) VALUES
+(1,'order_placed_buyer','ثبت سفارش (خریدار)','buyer',1,0,0,NULL,NULL,NULL,NULL,NULL,NULL),
+(2,'order_placed_seller','سفارش جدید (فروشنده)','seller',1,0,0,NULL,NULL,NULL,NULL,NULL,NULL),
+(3,'order_ready_processing','سفارش آماده پردازش (فروشنده)','seller',1,0,0,NULL,NULL,NULL,NULL,NULL,NULL),
+(4,'order_shipped_buyer','ارسال سفارش (خریدار)','buyer',1,0,0,NULL,NULL,NULL,NULL,NULL,NULL),
+(5,'order_delivered_buyer','تحویل سفارش (خریدار)','buyer',1,0,0,NULL,NULL,NULL,NULL,NULL,NULL),
+(6,'order_cancelled_buyer','لغو سفارش (خریدار)','buyer',1,0,0,NULL,NULL,NULL,NULL,NULL,NULL),
+(7,'order_cancelled_seller','لغو سفارش (فروشنده)','seller',1,0,0,NULL,NULL,NULL,NULL,NULL,NULL),
+(8,'new_bid_seller','پیشنهاد جدید (فروشنده)','seller',1,0,0,NULL,NULL,NULL,NULL,NULL,NULL),
+(9,'outbid_buyer','پیشنهاد بالاتر (خریدار)','buyer',1,0,0,NULL,NULL,NULL,NULL,NULL,NULL),
+(10,'auction_won_buyer','برنده مزایده (خریدار)','buyer',1,0,0,NULL,NULL,NULL,NULL,NULL,NULL),
+(11,'auction_ended_seller','پایان مزایده (فروشنده)','seller',1,0,0,NULL,NULL,NULL,NULL,NULL,NULL),
+(12,'listing_approved_seller','تایید آگهی (فروشنده)','seller',1,0,0,NULL,NULL,NULL,NULL,NULL,NULL),
+(13,'listing_rejected_seller','رد آگهی (فروشنده)','seller',1,0,0,NULL,NULL,NULL,NULL,NULL,NULL),
+(14,'withdrawal_approved','تایید درخواست برداشت (کاربر)','buyer',1,0,0,NULL,NULL,NULL,NULL,NULL,NULL),
+(15,'withdrawal_rejected','رد درخواست برداشت (کاربر)','buyer',1,0,0,NULL,NULL,NULL,NULL,NULL,NULL),
+(16,'withdrawal_requested_admin','درخواست برداشت جدید (ادمین)','admin',1,0,0,NULL,NULL,NULL,NULL,NULL,NULL),
+(17,'new_order_admin','سفارش جدید (ادمین)','admin',1,0,0,NULL,NULL,NULL,NULL,NULL,NULL),
+(18,'new_bid_admin','پیشنهاد جدید (ادمین)','admin',1,0,0,NULL,NULL,NULL,NULL,NULL,NULL),
+(19,'new_listing_admin','آگهی جدید (ادمین)','admin',1,0,0,NULL,NULL,NULL,NULL,NULL,NULL),
+(20,'new_user_admin','کاربر جدید (ادمین)','admin',1,0,0,NULL,NULL,NULL,NULL,NULL,NULL),
+(21,'seller_approved','تایید درخواست فروشندگی (کاربر)','buyer',1,0,0,NULL,NULL,NULL,NULL,NULL,NULL),
+(22,'seller_rejected','رد درخواست فروشندگی (کاربر)','buyer',1,0,0,NULL,NULL,NULL,NULL,NULL,NULL);
+/*!40000 ALTER TABLE `notification_settings` ENABLE KEYS */;
+UNLOCK TABLES;
+
 /*!40101 SET SQL_MODE=@OLD_SQL_MODE */;
 /*!40014 SET FOREIGN_KEY_CHECKS=@OLD_FOREIGN_KEY_CHECKS */;
 /*!40014 SET UNIQUE_CHECKS=@OLD_UNIQUE_CHECKS */;

@@ -16,18 +16,53 @@ class NotificationDispatcher
      */
     public function dispatch(string $eventKey, User $user, array $data = []): void
     {
+        \Log::info("NotificationDispatcher called", [
+            'event_key' => $eventKey,
+            'user_phone' => $user->phone,
+            'user_email' => $user->email,
+            'data' => $data
+        ]);
+
         $setting = NotificationSetting::forEvent($eventKey);
-        if (!$setting) return;
+        
+        if (!$setting) {
+            \Log::warning("No notification setting found for event: {$eventKey}");
+            return;
+        }
+
+        \Log::info("Notification setting found", [
+            'event_key' => $eventKey,
+            'via_sms' => $setting->via_sms,
+            'via_email' => $setting->via_email,
+            'sms_pattern_id' => $setting->sms_pattern_id
+        ]);
 
         // Database notification is handled by the caller (Laravel Notification)
         // Here we handle SMS and Email
 
         if ($setting->via_sms && $user->phone) {
+            \Log::info("Attempting to send SMS", [
+                'phone' => $user->phone,
+                'pattern_id' => $setting->sms_pattern_id
+            ]);
             $this->sendSms($setting, $user, $data);
+        } else {
+            \Log::info("SMS not sent", [
+                'via_sms' => $setting->via_sms,
+                'has_phone' => !empty($user->phone)
+            ]);
         }
 
         if ($setting->via_email && $user->email) {
+            \Log::info("Attempting to send Email", [
+                'email' => $user->email
+            ]);
             $this->sendEmail($setting, $user, $data);
+        } else {
+            \Log::info("Email not sent", [
+                'via_email' => $setting->via_email,
+                'has_email' => !empty($user->email)
+            ]);
         }
     }
 
