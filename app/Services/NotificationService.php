@@ -21,32 +21,32 @@ class NotificationService
 
     private function listingPath(Listing $listing): string
     {
-        return '/listings/' . $listing->slug;
+        return url('/listings/' . $listing->slug);
     }
 
     private function orderPath(int|string $orderId): string
     {
-        return '/orders/' . $orderId;
+        return url('/orders/' . $orderId);
     }
 
     private function adminListingPath(int|string $listingId): string
     {
-        return '/admin/listings/' . $listingId;
+        return url('/admin/listings/' . $listingId);
     }
 
     private function adminOrderPath(int|string $orderId): string
     {
-        return '/admin/orders/' . $orderId;
+        return url('/admin/orders/' . $orderId);
     }
 
     private function adminUserPath(int|string $userId): string
     {
-        return '/admin/users/' . $userId;
+        return url('/admin/users/' . $userId);
     }
 
     private function adminSellerPath(int|string $userId): string
     {
-        return '/admin/sellers/' . $userId;
+        return url('/admin/sellers/' . $userId);
     }
 
     public function notifyNewBid(Bid $bid): void
@@ -63,6 +63,12 @@ class NotificationService
             'color' => 'blue',
             'link' => $this->listingPath($listing),
             'is_read' => false,
+        ]);
+        
+        // Send SMS/Email to seller
+        app(\App\Services\NotificationDispatcher::class)->dispatch('new_bid_seller', $seller, [
+            'amount' => number_format($bid->amount),
+            'listing_title' => $listing->title,
         ]);
 
         $this->notifyAdmins('bid', 'پیشنهاد جدید', sprintf('پیشنهاد %s تومان برای "%s" ثبت شد', number_format($bid->amount), $listing->title), 'gavel', 'blue', $this->adminListingPath($listing->id));
@@ -81,6 +87,12 @@ class NotificationService
             'color' => 'orange',
             'link' => $this->listingPath($listing),
             'is_read' => false,
+        ]);
+        
+        // Send SMS/Email to previous bidder
+        app(\App\Services\NotificationDispatcher::class)->dispatch('outbid_buyer', $previousBidder, [
+            'listing_title' => $listing->title,
+            'amount' => number_format($newBid->amount),
         ]);
     }
 
@@ -130,6 +142,14 @@ class NotificationService
                 'link' => $this->orderPath($order->id),
                 'is_read' => false,
             ]);
+            
+            // Send SMS/Email to seller
+            app(\App\Services\NotificationDispatcher::class)->dispatch('order_placed_seller', $seller, [
+                'order_number' => $order->order_number,
+                'buyer_name' => $order->buyer->name,
+                'listing_title' => $listing->title,
+                'amount' => number_format($order->total),
+            ]);
         } else {
             Notification::create([
                 'user_id' => $seller->id,
@@ -140,6 +160,14 @@ class NotificationService
                 'color' => 'green',
                 'link' => $this->orderPath($order->id),
                 'is_read' => false,
+            ]);
+            
+            // Send SMS/Email to seller
+            app(\App\Services\NotificationDispatcher::class)->dispatch('order_placed_seller', $seller, [
+                'order_number' => $order->order_number,
+                'buyer_name' => $order->buyer->name,
+                'listing_title' => $listing ? $listing->title : 'محصول',
+                'amount' => number_format($order->total),
             ]);
         }
 
@@ -152,6 +180,13 @@ class NotificationService
             'color' => 'green',
             'link' => $this->orderPath($order->id),
             'is_read' => false,
+        ]);
+        
+        // Send SMS/Email to buyer
+        app(\App\Services\NotificationDispatcher::class)->dispatch('order_placed_buyer', $order->buyer, [
+            'order_number' => $order->order_number,
+            'listing_title' => $listing ? $listing->title : 'محصول',
+            'amount' => number_format($order->total),
         ]);
 
         $this->notifyAdmins('order', 'سفارش جدید', sprintf('سفارش #%d به مبلغ %s تومان ثبت شد', $order->id, number_format($order->total_amount)), 'shopping_bag', 'green', $this->adminOrderPath($order->id));
@@ -222,6 +257,14 @@ class NotificationService
             'link' => $this->orderPath($order->id),
             'is_read' => false,
         ]);
+        
+        // Send SMS/Email to buyer
+        $listing = $order->items->first()?->listing;
+        app(\App\Services\NotificationDispatcher::class)->dispatch('order_shipped_buyer', $order->buyer, [
+            'order_number' => $order->order_number,
+            'seller_name' => $order->seller->name,
+            'tracking_number' => $order->tracking_number,
+        ]);
 
         $this->notifyAdmins('order', 'ارسال سفارش', sprintf('سفارش #%s ارسال شد. کد رهگیری: %s', $order->order_number, $order->tracking_number), 'local_shipping', 'blue', $this->adminOrderPath($order->id));
     }
@@ -238,6 +281,12 @@ class NotificationService
             'link' => $this->listingPath($listing),
             'is_read' => false,
         ]);
+        
+        // Send SMS/Email to winner
+        app(\App\Services\NotificationDispatcher::class)->dispatch('auction_won_buyer', $winner, [
+            'listing_title' => $listing->title,
+            'amount' => number_format($winningAmount),
+        ]);
     }
 
     public function notifyPaymentReceived(User $user, float $amount): void
@@ -249,7 +298,7 @@ class NotificationService
             'message' => sprintf('مبلغ %s تومان به کیف پول شما واریز شد', number_format($amount)),
             'icon' => 'payments',
             'color' => 'green',
-            'link' => '/wallet',
+            'link' => url('/wallet'),
             'is_read' => false,
         ]);
     }
@@ -268,7 +317,7 @@ class NotificationService
             'message' => 'تبریک! درخواست فروشندگی شما تایید شد و اکنون می‌توانید محصولات خود را اضافه کنید',
             'icon' => 'check_circle',
             'color' => 'green',
-            'link' => '/dashboard',
+            'link' => url('/dashboard'),
             'is_read' => false,
         ]);
 
@@ -284,7 +333,7 @@ class NotificationService
             'message' => sprintf('درخواست فروشندگی شما رد شد. دلیل: %s', $reason),
             'icon' => 'cancel',
             'color' => 'red',
-            'link' => '/seller-request',
+            'link' => url('/seller-request'),
             'is_read' => false,
         ]);
 
@@ -300,7 +349,7 @@ class NotificationService
             'message' => sprintf('حساب فروشندگی شما تعلیق شد. دلیل: %s', $reason),
             'icon' => 'block',
             'color' => 'orange',
-            'link' => '/dashboard',
+            'link' => url('/dashboard'),
             'is_read' => false,
         ]);
 
@@ -316,7 +365,7 @@ class NotificationService
             'message' => 'حساب فروشندگی شما مجدداً فعال شد و می‌توانید محصولات خود را اضافه کنید',
             'icon' => 'check_circle',
             'color' => 'green',
-            'link' => '/dashboard',
+            'link' => url('/dashboard'),
             'is_read' => false,
         ]);
 
@@ -353,6 +402,11 @@ class NotificationService
             'link' => $this->listingPath($listing),
             'is_read' => false,
         ]);
+        
+        // Send SMS/Email to seller
+        app(\App\Services\NotificationDispatcher::class)->dispatch('listing_approved_seller', $listing->seller, [
+            'listing_title' => $listing->title,
+        ]);
     }
 
     public function notifyListingRejected(Listing $listing, string $reason): void
@@ -366,6 +420,11 @@ class NotificationService
             'color' => 'red',
             'link' => $this->listingPath($listing),
             'is_read' => false,
+        ]);
+        
+        // Send SMS/Email to seller
+        app(\App\Services\NotificationDispatcher::class)->dispatch('listing_rejected_seller', $listing->seller, [
+            'listing_title' => $listing->title,
         ]);
     }
 
