@@ -423,6 +423,15 @@ class ListingController extends Controller
                 $listing->current_highest_bid = $listing->bids()->max('amount') ?? $listing->starting_price;
                 // Check if user won via buy-now
                 $listing->is_buy_now_winner = $buyNowListingIds->contains($listing->id);
+                
+                // Check if user won via buy-now even though they had a bid
+                // (their bid was lower than highest but they used buy-now)
+                if (!$listing->is_buy_now_winner && $listing->my_bid && $listing->current_winner_id === $user->id) {
+                    // اگر برنده شده ولی مبلغ پیشنهادش از بالاترین کمتره = خرید فوری
+                    if ($listing->my_bid->amount < $listing->current_highest_bid) {
+                        $listing->is_buy_now_winner = true;
+                    }
+                }
             }
 
             return view('listings.my-bids', compact('listings', 'counts'));

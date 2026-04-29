@@ -111,9 +111,18 @@
             $isCurrentUserWinner = auth()->check() && $winner && auth()->id() === $winner->id;
             $isProcessing = $isBuyNow && \App\Models\Order::whereHas('items', fn($q) => $q->where('listing_id', $listing->id))
                 ->whereIn('status', ['pending', 'processing'])->exists();
+            
+            // چک کنیم سفارش تکمیل شده یا نه
+            $orderCompleted = false;
+            if ($isCurrentUserWinner) {
+                $orderCompleted = \App\Models\Order::where('buyer_id', auth()->id())
+                    ->whereHas('items', fn($q) => $q->where('listing_id', $listing->id))
+                    ->whereIn('status', ['delivered', 'completed'])
+                    ->exists();
+            }
         @endphp
 
-        @if($isCurrentUserWinner)
+        @if($isCurrentUserWinner && !$orderCompleted)
             {{-- پیام ویژه برای خریدار برنده --}}
             <div class="bg-green-50 border-2 border-green-300 rounded-xl p-6">
                 <div class="flex items-center gap-4">
