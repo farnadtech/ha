@@ -21,8 +21,9 @@ class PaymentGatewayService
             ->where('is_active', true)
             ->firstOrFail();
 
-        // محاسبه مالیات (9%)
-        $taxAmount = (int) ($amount * 0.09);
+        // محاسبه مالیات از تنظیمات سایت
+        $taxPercentage = (float) \App\Models\SiteSetting::get('wallet_charge_tax', 0);
+        $taxAmount = (int) round($amount * $taxPercentage / 100);
         $finalAmount = $amount + $taxAmount;
 
         // ایجاد تراکنش

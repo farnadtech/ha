@@ -73,7 +73,7 @@ class WalletController extends Controller
         $maxDeposit = \App\Models\SiteSetting::get('wallet_max_deposit', 100000000);
         $minWithdraw = \App\Models\SiteSetting::get('wallet_min_withdraw', 50000);
         $maxWithdraw = $wallet->balance; // حداکثر برداشت = موجودی فعلی
-        $taxPercentage = \App\Models\SiteSetting::get('wallet_tax_percentage', 9);
+        $taxPercentage = \App\Models\SiteSetting::get('wallet_charge_tax', 0);
 
         // Return different views based on user role
         if ($user->role === 'admin') {
