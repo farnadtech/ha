@@ -21,14 +21,14 @@
         </div>
     </div>
 
-    {{-- دستور Cron --}}
+    {{-- دستور Cron اصلی --}}
     <div class="bg-white rounded-2xl border border-gray-200 shadow-sm p-6">
         <div class="flex items-center gap-3 mb-5">
             <div class="w-10 h-10 rounded-xl bg-primary/10 text-primary flex items-center justify-center">
                 <span class="material-symbols-outlined text-xl">schedule</span>
             </div>
             <div>
-                <h2 class="text-lg font-bold text-gray-900">دستور Cron Job</h2>
+                <h2 class="text-lg font-bold text-gray-900">Cron Job اصلی (Laravel Schedule)</h2>
                 <p class="text-sm text-gray-500">این دستور را در Cron Jobs هاست خود وارد کنید</p>
             </div>
         </div>
@@ -73,6 +73,87 @@
                 </button>
             </div>
             <p class="text-xs text-red-700 mt-2">این فایل PHP مستقیماً Laravel schedule را اجرا می‌کند.</p>
+        </div>
+    </div>
+
+    {{-- Cron Job دوم: پردازش صف اعلان‌ها --}}
+    <div class="bg-white rounded-2xl border border-gray-200 shadow-sm p-6">
+        <div class="flex items-center gap-3 mb-5">
+            <div class="w-10 h-10 rounded-xl bg-blue-500/10 text-blue-600 flex items-center justify-center">
+                <span class="material-symbols-outlined text-xl">notifications_active</span>
+            </div>
+            <div>
+                <h2 class="text-lg font-bold text-gray-900">Cron Job دوم: پردازش اعلان‌ها</h2>
+                <p class="text-sm text-gray-500">برای ارسال خودکار اعلان‌های ایمیل و SMS</p>
+            </div>
+        </div>
+
+        <div class="bg-blue-50 border border-blue-200 rounded-xl p-4 mb-4">
+            <p class="text-sm text-blue-800 font-medium mb-2">چرا این Cron Job نیاز است؟</p>
+            <ul class="text-xs text-blue-700 space-y-1 mr-4">
+                <li>• ارسال اعلان‌های ایمیل و SMS به صورت ناهمزمان (بدون کند شدن سایت)</li>
+                <li>• پردازش صف اعلان‌ها هر دقیقه</li>
+                <li>• جلوگیری از timeout در ارسال اعلان‌های دسته‌جمعی</li>
+            </ul>
+        </div>
+
+        <div class="relative group rounded-xl overflow-hidden mb-3" style="background:#1e1e2e">
+            <pre id="cron-notification" class="p-4 text-sm font-mono leading-relaxed overflow-x-auto whitespace-pre-wrap break-all" style="color:#a6e3a1;margin:0">{{ $phpPath }} {{ base_path('public/process-notifications.php') }}</pre>
+            <button onclick="copyCron('cron-notification')" class="absolute top-3 left-3 opacity-0 group-hover:opacity-100 transition-opacity text-white text-xs px-3 py-1.5 rounded-lg flex items-center gap-1" style="background:rgba(255,255,255,0.15)">
+                <span class="material-symbols-outlined text-[14px]">content_copy</span>
+                کپی
+            </button>
+        </div>
+        <p class="text-xs text-gray-400">زمان‌بندی: هر دقیقه یک بار (مانند Cron اصلی)</p>
+
+        <div class="mt-4 p-3 bg-green-50 border border-green-200 rounded-lg text-xs text-green-800">
+            <strong>✓ این فایل از قبل ساخته شده:</strong> فایل <code class="bg-green-100 px-1 rounded font-mono">public/process-notifications.php</code> آماده است و نیازی به تغییر ندارد.
+        </div>
+    </div>
+
+    {{-- خلاصه Cron Jobs مورد نیاز --}}
+    <div class="bg-gradient-to-br from-purple-50 to-blue-50 border border-purple-200 rounded-2xl p-6">
+        <div class="flex items-center gap-3 mb-4">
+            <span class="material-symbols-outlined text-purple-600 text-2xl">checklist</span>
+            <h3 class="font-bold text-gray-900">خلاصه: دو Cron Job مورد نیاز</h3>
+        </div>
+        
+        <div class="space-y-3">
+            <div class="bg-white rounded-xl p-4 border border-purple-100">
+                <div class="flex items-center gap-2 mb-2">
+                    <span class="w-6 h-6 rounded-full bg-purple-500 text-white text-xs font-bold flex items-center justify-center">1</span>
+                    <span class="font-bold text-gray-800">Laravel Schedule (اصلی)</span>
+                </div>
+                <div class="mr-8">
+                    <p class="text-xs text-gray-600 mb-2">مدیریت مزایده‌ها، پرداخت‌ها، و تسک‌های زمان‌بندی شده</p>
+                    <div class="grid grid-cols-5 gap-1 text-center text-[10px] mb-2">
+                        @foreach(['*', '*', '*', '*', '*'] as $val)
+                        <div class="bg-gray-100 rounded px-1 py-0.5 font-mono">{{ $val }}</div>
+                        @endforeach
+                    </div>
+                    <code class="text-[10px] bg-gray-100 px-2 py-1 rounded block overflow-x-auto">{{ $cronCommand }}</code>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-xl p-4 border border-blue-100">
+                <div class="flex items-center gap-2 mb-2">
+                    <span class="w-6 h-6 rounded-full bg-blue-500 text-white text-xs font-bold flex items-center justify-center">2</span>
+                    <span class="font-bold text-gray-800">پردازش اعلان‌ها</span>
+                </div>
+                <div class="mr-8">
+                    <p class="text-xs text-gray-600 mb-2">ارسال ایمیل و SMS از صف اعلان‌ها</p>
+                    <div class="grid grid-cols-5 gap-1 text-center text-[10px] mb-2">
+                        @foreach(['*', '*', '*', '*', '*'] as $val)
+                        <div class="bg-gray-100 rounded px-1 py-0.5 font-mono">{{ $val }}</div>
+                        @endforeach
+                    </div>
+                    <code class="text-[10px] bg-gray-100 px-2 py-1 rounded block overflow-x-auto">{{ $phpPath }} {{ base_path('public/process-notifications.php') }}</code>
+                </div>
+            </div>
+        </div>
+
+        <div class="mt-4 p-3 bg-purple-100 rounded-lg text-xs text-purple-900">
+            <strong>نکته مهم:</strong> هر دو Cron Job باید با زمان‌بندی <code class="bg-purple-200 px-1 rounded">* * * * *</code> (هر دقیقه) تنظیم شوند.
         </div>
     </div>
 
