@@ -591,6 +591,7 @@ CREATE TABLE `shipping_methods` (
   `name` varchar(255) NOT NULL,
   `description` text DEFAULT NULL,
   `base_cost` decimal(10,2) NOT NULL,
+  `estimated_days` tinyint(3) unsigned DEFAULT NULL,
   `is_active` tinyint(1) NOT NULL DEFAULT 1,
   `created_by` bigint(20) unsigned DEFAULT NULL,
   `created_at` timestamp NULL DEFAULT NULL,

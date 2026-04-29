@@ -15,12 +15,14 @@ class ShippingMethod extends Model
         'name',
         'description',
         'base_cost',
+        'estimated_days',
         'is_active',
         'created_by',
     ];
 
     protected $casts = [
         'base_cost' => 'integer',
+        'estimated_days' => 'integer',
         'is_active' => 'boolean',
     ];
 
