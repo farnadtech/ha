@@ -188,6 +188,24 @@
         {{-- شبکه‌های اجتماعی --}}
         {{-- فوتر --}}
 
+        {{-- تنظیمات حراجی --}}
+        <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6 mb-6">
+            <h2 class="text-lg font-bold mb-5 flex items-center gap-2">
+                <span class="material-symbols-outlined text-orange-600">gavel</span>
+                تنظیمات حراجی
+            </h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">مهلت اصلاح آگهی تعلیق‌شده (ساعت)</label>
+                    <input type="number" name="suspension_grace_hours"
+                           value="{{ \App\Models\SiteSetting::get('suspension_grace_hours', 24) }}"
+                           min="1" max="720"
+                           class="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                    <p class="text-xs text-gray-500 mt-1">اگر آگهی تعلیق‌شده در این مدت اصلاح نشود، سپرده شرکت‌کنندگان آزاد و حراجی ریست می‌شود.</p>
+                </div>
+            </div>
+        </div>
+
         <div class="flex justify-end gap-3">
             <a href="{{ route('admin.settings.index') }}" class="px-6 py-2.5 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50 transition-colors">
                 بازگشت

@@ -40,6 +40,12 @@
 
     <!-- بنر تعلیق شده -->
     @if($listing->status === 'suspended')
+        @php
+            $suspensionHours = (int)\App\Models\SiteSetting::get('suspension_grace_hours', 24);
+            $suspendedAt = $listing->suspended_at;
+            $deadline = $suspendedAt ? $suspendedAt->addHours($suspensionHours) : null;
+            $hoursLeft = $deadline ? max(0, (int)now()->diffInHours($deadline, false)) : null;
+        @endphp
         <div class="bg-red-50 border-2 border-red-200 rounded-xl p-6">
             <div class="flex items-center gap-4">
                 <div class="w-12 h-12 bg-red-100 rounded-full flex items-center justify-center flex-shrink-0">
@@ -54,6 +60,15 @@
                             این آگهی توسط مدیریت تعلیق شده و برای عموم قابل مشاهده نیست.
                         @endif
                     </p>
+                    @if($deadline && $hoursLeft > 0)
+                        <p class="text-orange-700 text-sm mt-2 font-medium">
+                            ⚠️ اگر این آگهی تا <strong>{{ \App\Services\PersianNumberService::convertToPersian($hoursLeft) }} ساعت دیگر</strong> اصلاح و فعال نشود، سپرده تمام شرکت‌کنندگان به صورت خودکار آزاد و حراجی ریست می‌شود.
+                        </p>
+                    @elseif($deadline && $hoursLeft <= 0)
+                        <p class="text-red-700 text-sm mt-2 font-medium">
+                            ⏰ مهلت اصلاح به پایان رسیده است. سپرده‌ها به زودی آزاد خواهند شد.
+                        </p>
+                    @endif
                 </div>
                 @auth
                     @if(auth()->id() === $listing->seller_id)

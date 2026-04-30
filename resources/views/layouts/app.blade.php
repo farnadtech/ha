@@ -48,6 +48,11 @@
     .bg-secondary { background-color: var(--color-secondary) !important; }
     .bg-secondary\/10 { background-color: color-mix(in srgb, var(--color-secondary) 10%, transparent) !important; }
     .hover\:bg-primary-hover:hover { background-color: var(--color-primary-hover) !important; }
+    /* hover:bg-primary override برای CSS variable */
+    .hover\:bg-primary:hover { background-color: var(--color-primary) !important; }
+    /* آیکون‌های دسته‌بندی - رنگ سفید در hover */
+    .group:hover .group-hover\:text-white { color: #ffffff !important; }
+    .group:hover .group-hover\:bg-primary { background-color: var(--color-primary) !important; }
     .focus\:border-primary:focus { border-color: var(--color-primary) !important; }
     .focus\:ring-primary\/20:focus { --tw-ring-color: color-mix(in srgb, var(--color-primary) 20%, transparent) !important; }
     .shadow-blue-500\/30 { box-shadow: 0 4px 14px color-mix(in srgb, var(--color-primary) 30%, transparent) !important; }

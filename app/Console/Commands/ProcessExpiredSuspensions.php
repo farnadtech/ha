@@ -6,6 +6,7 @@ use App\Models\AuctionParticipation;
 use App\Models\Bid;
 use App\Models\Listing;
 use App\Models\Notification;
+use App\Models\SiteSetting;
 use App\Services\WalletService;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
@@ -23,10 +24,13 @@ class ProcessExpiredSuspensions extends Command
 
     public function handle(): void
     {
-        // پیدا کردن حراجی‌های تعلیق‌شده‌ای که ۲۴ ساعت گذشته و هنوز suspended هستند
+        // خواندن مهلت از تنظیمات (پیش‌فرض ۲۴ ساعت)
+        $graceHours = (int)\App\Models\SiteSetting::get('suspension_grace_hours', 24);
+
+        // پیدا کردن حراجی‌های تعلیق‌شده‌ای که مهلت گذشته و هنوز suspended هستند
         $expiredSuspensions = Listing::where('status', 'suspended')
             ->whereNotNull('suspended_at')
-            ->where('suspended_at', '<=', now()->subHours(24))
+            ->where('suspended_at', '<=', now()->subHours($graceHours))
             ->get();
 
         foreach ($expiredSuspensions as $listing) {

@@ -345,6 +345,7 @@ class SettingsController extends Controller
             'social_instagram'    => 'nullable|url|max:200',
             'social_telegram'     => 'nullable|string|max:200',
             'social_whatsapp'     => 'nullable|string|max:20',
+            'suspension_grace_hours' => 'required|integer|min:1|max:720',
         ]);
 
         $fields = [
@@ -352,6 +353,7 @@ class SettingsController extends Controller
             'site_email', 'site_phone', 'site_address',
             'color_primary', 'color_primary_hover', 'color_secondary', 'color_bg', 'color_text',
             'footer_text', 'social_instagram', 'social_telegram', 'social_whatsapp',
+            'suspension_grace_hours',
         ];
 
         foreach ($fields as $field) {
