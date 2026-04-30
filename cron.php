@@ -1,26 +1,36 @@
 <?php
 /**
- * Cron Job Wrapper for shared hosting (e.g. ParsaPack)
- * که فقط اجرای فایل PHP رو در cron job اجازه میده
+ * Cron Job Wrapper for shared hosting
+ * که proc_open ندارد - jobs را مستقیم اجرا می‌کند
  *
- * در cPanel این فایل رو اینطوری تنظیم کن:
+ * در cPanel:
  * /usr/local/bin/lsphp /home/farnad/public_html/harajino/cron.php
  */
 
 define('LARAVEL_START', microtime(true));
 
-// مسیر root پروژه
 $basePath = __DIR__;
 
-// بارگذاری autoloader
 require $basePath . '/vendor/autoload.php';
 
-// بوت کردن Laravel
 $app = require_once $basePath . '/bootstrap/app.php';
 
 $kernel = $app->make(Illuminate\Contracts\Console\Kernel::class);
+$kernel->bootstrap();
 
-// اجرای schedule:run
-$status = $kernel->call('schedule:run');
+// اجرای مستقیم jobs بدون proc_open
+$jobs = [
+    new \App\Jobs\ProcessAuctionStarting(),
+    new \App\Jobs\ProcessAuctionEnding(),
+    new \App\Jobs\ReleaseCompletedAuctionDeposits(),
+    new \App\Jobs\ProcessFinalizationTimeout(),
+    new \App\Jobs\ProcessExpiredSuspensions(),
+];
 
-$kernel->terminate(new Symfony\Component\Console\Input\ArrayInput([]), new Symfony\Component\Console\Output\NullOutput());
+foreach ($jobs as $job) {
+    try {
+        dispatch_sync($job);
+    } catch (\Throwable $e) {
+        \Illuminate\Support\Facades\Log::error('Cron job failed: ' . get_class($job) . ' - ' . $e->getMessage());
+    }
+}
