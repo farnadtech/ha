@@ -198,6 +198,19 @@ class SettingsController extends Controller
             ->with('success', 'تنظیمات سپرده ضبط شده با موفقیت به‌روزرسانی شد.');
     }
 
+    public function updateSuspensionGrace(Request $request)
+    {
+        $request->validate([
+            'suspension_grace_hours' => 'required|integer|min:1|max:720',
+        ]);
+
+        SiteSetting::set('suspension_grace_hours', $request->suspension_grace_hours, 'integer');
+        SiteSetting::clearCache();
+
+        return redirect()->route('admin.settings.index')
+            ->with('success', 'مهلت اصلاح آگهی تعلیق‌شده با موفقیت ذخیره شد.');
+    }
+
     /**
      * به‌روزرسانی تنظیمات آگهی‌ها
      */
@@ -345,7 +358,6 @@ class SettingsController extends Controller
             'social_instagram'    => 'nullable|url|max:200',
             'social_telegram'     => 'nullable|string|max:200',
             'social_whatsapp'     => 'nullable|string|max:20',
-            'suspension_grace_hours' => 'required|integer|min:1|max:720',
         ]);
 
         $fields = [
@@ -353,7 +365,6 @@ class SettingsController extends Controller
             'site_email', 'site_phone', 'site_address',
             'color_primary', 'color_primary_hover', 'color_secondary', 'color_bg', 'color_text',
             'footer_text', 'social_instagram', 'social_telegram', 'social_whatsapp',
-            'suspension_grace_hours',
         ];
 
         foreach ($fields as $field) {

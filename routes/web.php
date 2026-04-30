@@ -228,6 +228,7 @@ Route::middleware('auth')->group(function () {
         Route::put('/settings/loser-fee', [SettingsController::class, 'updateLoserFee'])->name('admin.settings.loser-fee.update');
         Route::put('/settings/forfeit', [SettingsController::class, 'updateForfeit'])->name('admin.settings.forfeit.update');
         Route::put('/settings/auction-release', [SettingsController::class, 'updateAuctionRelease'])->name('admin.settings.auction-release.update');
+        Route::put('/settings/suspension-grace', [SettingsController::class, 'updateSuspensionGrace'])->name('admin.settings.suspension-grace.update');
         Route::put('/settings/listing', [SettingsController::class, 'updateListing'])->name('admin.settings.listing.update');
         Route::put('/settings/otp', [SettingsController::class, 'updateOtp'])->name('admin.settings.otp.update');
         Route::get('/settings/general', [SettingsController::class, 'general'])->name('admin.settings.general');

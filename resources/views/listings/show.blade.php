@@ -43,8 +43,8 @@
         @php
             $suspensionHours = (int)\App\Models\SiteSetting::get('suspension_grace_hours', 24);
             $suspendedAt = $listing->suspended_at;
-            $deadline = $suspendedAt ? $suspendedAt->addHours($suspensionHours) : null;
-            $hoursLeft = $deadline ? max(0, (int)now()->diffInHours($deadline, false)) : null;
+            $deadline = $suspendedAt ? $suspendedAt->copy()->addHours($suspensionHours) : null;
+            $hoursLeft = $deadline ? (int)ceil(now()->floatDiffInHours($deadline, false)) : null;
         @endphp
         <div class="bg-red-50 border-2 border-red-200 rounded-xl p-6">
             <div class="flex items-center gap-4">

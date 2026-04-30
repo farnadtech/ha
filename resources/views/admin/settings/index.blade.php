@@ -144,6 +144,33 @@
                 </form>
             </div>
 
+            {{-- مهلت اصلاح آگهی تعلیق‌شده --}}
+            <div class="bg-gray-50 rounded-xl border border-gray-200 p-6">
+                <div class="flex items-center gap-3 mb-5">
+                    <div class="w-9 h-9 rounded-lg bg-orange-100 text-orange-600 flex items-center justify-center">
+                        <span class="material-symbols-outlined text-[18px]">block</span>
+                    </div>
+                    <div>
+                        <h3 class="font-bold text-gray-900">مهلت اصلاح آگهی تعلیق‌شده</h3>
+                        <p class="text-xs text-gray-500">اگر فروشنده در این مدت آگهی را اصلاح نکند، سپرده شرکت‌کنندگان آزاد و حراجی ریست می‌شود</p>
+                    </div>
+                </div>
+                <form action="{{ route('admin.settings.suspension-grace.update') }}" method="POST">
+                    @csrf @method('PUT')
+                    <div class="max-w-xs">
+                        <label class="block text-sm font-medium text-gray-700 mb-2">مهلت اصلاح (ساعت)</label>
+                        <input type="number" name="suspension_grace_hours"
+                               value="{{ \App\Models\SiteSetting::get('suspension_grace_hours', 24) }}"
+                               min="1" max="720"
+                               class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-primary focus:border-primary">
+                        <p class="text-xs text-gray-500 mt-1">پیش‌فرض: ۲۴ ساعت</p>
+                    </div>
+                    <div class="mt-4 flex justify-end">
+                        <button type="submit" class="px-8 py-2 bg-primary text-white text-sm font-medium rounded-lg hover:bg-blue-600 transition-colors">ذخیره</button>
+                    </div>
+                </form>
+            </div>
+
             {{-- کمیسیون --}}
             <div class="bg-gray-50 rounded-xl border border-gray-200 p-6">
                 <div class="flex items-center gap-3 mb-5">
