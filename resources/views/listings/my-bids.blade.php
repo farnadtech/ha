@@ -185,25 +185,28 @@
                         @endif
 
                         <!-- Action Button -->
-                        @if($listing->is_buy_now_winner)
-                            @php
-                                $buyNowOrder = \App\Models\Order::where('buyer_id', auth()->id())
-                                    ->whereHas('items', fn($q) => $q->where('listing_id', $listing->id))
-                                    ->first();
-                            @endphp
-                            @if($buyNowOrder)
-                                <a href="{{ route('orders.show', $buyNowOrder) }}" 
-                                   class="block w-full bg-green-600 text-white text-center py-3 rounded-xl hover:bg-green-700 transition-colors font-medium">
-                                    مشاهده سفارش
-                                </a>
-                            @else
-                                <a href="{{ route('listings.show', $listing) }}" 
-                                   class="block w-full bg-primary text-white text-center py-3 rounded-xl hover:bg-blue-700 transition-colors font-medium">
-                                    مشاهده جزئیات
-                                </a>
-                            @endif
+                        @php
+                            $relatedOrder = \App\Models\Order::where('buyer_id', auth()->id())
+                                ->whereHas('items', fn($q) => $q->where('listing_id', $listing->id))
+                                ->first();
+                            $isWonAuction = !$listing->is_buy_now_winner
+                                && in_array($listing->status, ['ended', 'completed'])
+                                && $listing->current_winner_id === auth()->id();
+                        @endphp
+                        @if($relatedOrder)
+                            <a href="{{ route('orders.show', $relatedOrder) }}"
+                               class="block w-full bg-green-600 text-white text-center py-3 rounded-xl hover:bg-green-700 transition-colors font-medium flex items-center justify-center gap-2">
+                                <span class="material-symbols-outlined text-base">shopping_bag</span>
+                                مشاهده سفارش
+                            </a>
+                        @elseif($isWonAuction)
+                            <a href="{{ route('checkout.auction', $listing) }}"
+                               class="block w-full bg-yellow-500 text-white text-center py-3 rounded-xl hover:bg-yellow-600 transition-colors font-medium flex items-center justify-center gap-2">
+                                <span class="material-symbols-outlined text-base">shopping_cart_checkout</span>
+                                تکمیل و پرداخت
+                            </a>
                         @else
-                            <a href="{{ route('listings.show', $listing) }}" 
+                            <a href="{{ route('listings.show', $listing) }}"
                                class="block w-full bg-primary text-white text-center py-3 rounded-xl hover:bg-blue-700 transition-colors font-medium">
                                 مشاهده جزئیات
                             </a>

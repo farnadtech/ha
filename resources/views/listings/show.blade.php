@@ -99,30 +99,18 @@
     <!-- بنر حراجی به پایان رسیده -->
     @if(($listing->hasEnded() || in_array($listing->status, ['ended', 'completed'])) && $listing->status !== 'suspended')
         @php
-            $winner = $listing->current_winner_id ? \App\Models\User::find($listing->current_winner_id) : null;
-            $isBuyNow = $listing->status === 'completed';
-            // اگر winner از current_winner_id نبود، از order پیدا کن
-            if (!$winner && $isBuyNow) {
-                $buyNowOrder = \App\Models\Order::whereHas('items', fn($q) => $q->where('listing_id', $listing->id))->first();
-                if ($buyNowOrder) {
-                    $winner = \App\Models\User::find($buyNowOrder->buyer_id);
-                }
-            }
-            $isCurrentUserWinner = auth()->check() && $winner && auth()->id() === $winner->id;
-            $isProcessing = $isBuyNow && \App\Models\Order::whereHas('items', fn($q) => $q->where('listing_id', $listing->id))
-                ->whereIn('status', ['pending', 'processing'])->exists();
-            
-            // چک کنیم سفارش تکمیل شده یا نه
-            $orderCompleted = false;
-            if ($isCurrentUserWinner) {
-                $orderCompleted = \App\Models\Order::where('buyer_id', auth()->id())
+            $isCurrentUserWinner = auth()->check() && $listing->current_winner_id === auth()->id();
+            $winnerOrder = $isCurrentUserWinner
+                ? \App\Models\Order::where('buyer_id', auth()->id())
                     ->whereHas('items', fn($q) => $q->where('listing_id', $listing->id))
-                    ->whereIn('status', ['delivered', 'completed'])
-                    ->exists();
-            }
+                    ->first()
+                : null;
+            $auctionFullyDone = \App\Models\Order::whereHas('items', fn($q) => $q->where('listing_id', $listing->id))
+                ->whereNotIn('status', ['cancelled', 'refunded'])
+                ->exists();
         @endphp
 
-        @if($isCurrentUserWinner && !$orderCompleted)
+        @if($isCurrentUserWinner)
             {{-- پیام ویژه برای خریدار برنده --}}
             <div class="bg-green-50 border-2 border-green-300 rounded-xl p-6">
                 <div class="flex items-center gap-4">
@@ -131,20 +119,12 @@
                     </div>
                     <div class="flex-1">
                         <h3 class="text-lg font-bold text-green-900 mb-1">🎉 شما این حراجی را برنده شدید!</h3>
-                        <p class="text-green-700 text-sm">
-                            نحوه اتمام: <strong>{{ $isBuyNow ? 'خرید فوری' : 'بالاترین پیشنهاد' }}</strong>
-                        </p>
-                        <p class="text-green-700 text-sm mt-1">برای پیگیری سفارش و وارد کردن آدرس ارسال روی دکمه مقابل کلیک کنید.</p>
+                        <p class="text-green-700 text-sm mt-1">برای پیگیری سفارش روی دکمه مقابل کلیک کنید.</p>
                     </div>
-                    @php
-                        $hasOrder = \App\Models\Order::where('buyer_id', auth()->id())
-                            ->whereHas('items', fn($q) => $q->where('listing_id', $listing->id))
-                            ->exists();
-                    @endphp
-                    @if($hasOrder)
-                        <a href="{{ route('orders.index') }}" class="px-4 py-2 bg-green-600 text-white text-sm font-bold rounded-xl hover:bg-green-700 transition-colors flex items-center gap-1 flex-shrink-0">
+                    @if($winnerOrder)
+                        <a href="{{ route('orders.show', $winnerOrder) }}" class="px-4 py-2 bg-green-600 text-white text-sm font-bold rounded-xl hover:bg-green-700 transition-colors flex items-center gap-1 flex-shrink-0">
                             <span class="material-symbols-outlined text-sm">shopping_bag</span>
-                            سفارشات من
+                            مشاهده سفارش
                         </a>
                     @else
                         <a href="{{ route('checkout.auction', $listing) }}" class="px-4 py-2 bg-green-600 text-white text-sm font-bold rounded-xl hover:bg-green-700 transition-colors flex items-center gap-1 flex-shrink-0">
@@ -155,31 +135,15 @@
                 </div>
             </div>
         @else
-            {{-- پیام برای بقیه کاربران --}}
+            {{-- پیام برای بقیه کاربران - فقط نشون بده تموم شده --}}
             <div class="bg-gray-50 border-2 border-gray-200 rounded-xl p-6">
                 <div class="flex items-center gap-4">
-                    <div class="w-12 h-12 {{ $winner ? 'bg-yellow-100' : 'bg-gray-100' }} rounded-full flex items-center justify-center flex-shrink-0">
-                        <span class="material-symbols-outlined {{ $winner ? 'text-yellow-600' : 'text-gray-600' }} text-2xl">{{ $winner ? 'emoji_events' : 'event_busy' }}</span>
+                    <div class="w-12 h-12 bg-gray-100 rounded-full flex items-center justify-center flex-shrink-0">
+                        <span class="material-symbols-outlined text-gray-500 text-2xl">check_circle</span>
                     </div>
                     <div class="flex-1">
-                        @if($isProcessing)
-                            <h3 class="text-lg font-bold text-blue-900 mb-1">این حراجی به پایان رسیده و در حال پردازش سفارش است</h3>
-                            <p class="text-blue-700 text-sm">نحوه اتمام: <strong>خرید فوری</strong> - سفارش در حال پردازش می‌باشد</p>
-                        @else
-                            <h3 class="text-lg font-bold text-gray-900 mb-1">این حراجی به پایان رسیده است</h3>
-                            @if($isBuyNow)
-                                <p class="text-gray-600 text-sm">نحوه اتمام: <strong>خرید فوری</strong></p>
-                            @endif
-                        @endif
-                        @if($winner)
-                            @php
-                            $phone = $winner->phone ?? '0000000000';
-                            $maskedPhone = substr($phone, 0, 4) . '***' . substr($phone, -3);
-                        @endphp
-                        <p class="text-gray-700 text-sm mt-1">🏆 برنده: <strong class="text-yellow-700" dir="ltr">{{ $maskedPhone }}</strong></p>
-                        @elseif(!$isProcessing)
-                            <p class="text-gray-600 text-sm mt-1">برنده‌ای ثبت نشده است</p>
-                        @endif
+                        <h3 class="text-lg font-bold text-gray-900 mb-1">این حراجی تکمیل و به پایان رسیده است</h3>
+                        <p class="text-gray-500 text-sm">این آگهی دیگر فعال نیست.</p>
                     </div>
                 </div>
             </div>
