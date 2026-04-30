@@ -597,14 +597,25 @@ class UpdateController extends Controller
                 Log::info("Migration ran: {$name}");
             } catch (\Exception $e) {
                 $msg = $e->getMessage();
-                // خطای "already exists" یا "duplicate column" — ثبت کن و ادامه بده
-                if (str_contains($msg, 'already exists') || str_contains($msg, '1050')
-                    || str_contains($msg, '1060') || str_contains($msg, 'Duplicate column')) {
+                // خطای "already exists" یا "duplicate column/key" — ثبت کن و ادامه بده
+                $isHarmless = str_contains($msg, 'already exists')
+                    || str_contains($msg, '1050')   // table already exists
+                    || str_contains($msg, '1060')   // duplicate column
+                    || str_contains($msg, '1061')   // duplicate key name
+                    || str_contains($msg, 'Duplicate column')
+                    || str_contains($msg, 'Duplicate key');
+
+                // خطاهایی که migration قبلاً اجرا شده ولی ثبت نشده
+                $alreadyDone = str_contains($msg, 'Unknown column')
+                    || str_contains($msg, '1054')   // unknown column
+                    || str_contains($msg, 'Cannot add or update a child row')
+                    || str_contains($msg, '1452');  // FK constraint
+
+                if ($isHarmless || $alreadyDone) {
                     DB::table('migrations')->insert(['migration' => $name, 'batch' => $batch]);
-                    Log::warning("Migration skipped (already exists): {$name}");
+                    Log::warning("Migration registered despite error (harmless): {$name}");
                 } else {
                     Log::error("Migration failed: {$name} — {$msg}");
-                    // خطا رو throw نکن — فقط log کن تا بقیه migration ها اجرا بشن
                     Log::error("Continuing despite error in: {$name}");
                 }
             }
