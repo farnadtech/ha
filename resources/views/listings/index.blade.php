@@ -319,18 +319,18 @@
            @if($catStyle === 'card') style="width:120px;" @else style="min-width:100px;" @endif>
             @if($catStyle === 'circle')
                 <div class="flex flex-col items-center gap-3">
-                    <div class="w-20 h-20 rounded-full bg-blue-50 flex items-center justify-center text-primary group-hover:bg-primary group-hover:text-white transition-all duration-300 shadow-sm">
-                        <span class="material-symbols-outlined text-3xl">{{ $cat->icon ?? 'category' }}</span>
+                    <div class="w-20 h-20 rounded-full bg-blue-50 flex items-center justify-center text-primary group-hover:bg-primary transition-all duration-300 shadow-sm">
+                        <span class="material-symbols-outlined text-3xl text-primary group-hover:text-white transition-colors duration-300">{{ $cat->icon ?? 'category' }}</span>
                     </div>
                     <span class="text-sm font-medium text-gray-700 group-hover:text-primary transition-colors text-center leading-tight">{{ $cat->name }}</span>
                 </div>
             @elseif($catStyle === 'card')
-                <div class="w-full rounded-xl bg-blue-50 group-hover:bg-primary group-hover:text-white transition-all duration-300 shadow-sm overflow-hidden">
-                    <div class="flex items-center justify-center pt-4 pb-2 text-primary group-hover:text-white">
-                        <span class="material-symbols-outlined text-2xl">{{ $cat->icon ?? 'category' }}</span>
+                <div class="w-full rounded-xl bg-blue-50 group-hover:bg-primary transition-all duration-300 shadow-sm overflow-hidden">
+                    <div class="flex items-center justify-center pt-4 pb-2">
+                        <span class="material-symbols-outlined text-2xl text-primary group-hover:text-white transition-colors duration-300">{{ $cat->icon ?? 'category' }}</span>
                     </div>
                     <div class="px-2 pb-3 text-center">
-                        <span class="text-xs font-semibold text-gray-700 group-hover:text-white leading-tight block">{{ $cat->name }}</span>
+                        <span class="text-xs font-semibold text-gray-700 group-hover:text-white leading-tight block transition-colors duration-300">{{ $cat->name }}</span>
                     </div>
                 </div>
             @else
@@ -342,8 +342,8 @@
         @empty
         @foreach([['devices','دیجیتال'],['checkroom','مد'],['diamond','جواهرات'],['chair','دکوراسیون'],['brush','هنر'],['directions_car','خودرو']] as [$ico,$nm])
         <a class="group flex flex-col items-center gap-3 min-w-[100px] snap-center" href="{{ route('listings.index') }}">
-            <div class="w-20 h-20 rounded-full bg-blue-50 flex items-center justify-center text-primary group-hover:bg-primary group-hover:text-white transition-all duration-300 shadow-sm">
-                <span class="material-symbols-outlined text-3xl">{{ $ico }}</span>
+            <div class="w-20 h-20 rounded-full bg-blue-50 flex items-center justify-center group-hover:bg-primary transition-all duration-300 shadow-sm">
+                <span class="material-symbols-outlined text-3xl text-primary group-hover:text-white transition-colors duration-300">{{ $ico }}</span>
             </div>
             <span class="text-sm font-medium text-gray-700 group-hover:text-primary transition-colors">{{ $nm }}</span>
         </a>

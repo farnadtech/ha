@@ -97,7 +97,20 @@
     @endif
 
     <!-- بنر حراجی به پایان رسیده -->
-    @if(($listing->hasEnded() || in_array($listing->status, ['ended', 'completed'])) && $listing->status !== 'suspended')
+    @if($listing->status === 'failed')
+        {{-- بنر عدم پرداخت برنده - برای همه کاربران --}}
+        <div class="bg-red-50 border-2 border-red-200 rounded-xl p-6">
+            <div class="flex items-center gap-4">
+                <div class="w-12 h-12 bg-red-100 rounded-full flex items-center justify-center flex-shrink-0">
+                    <span class="material-symbols-outlined text-red-600 text-2xl">cancel</span>
+                </div>
+                <div class="flex-1">
+                    <h3 class="text-lg font-bold text-red-900 mb-1">این حراجی به دلیل عدم پرداخت برنده ناموفق شد</h3>
+                    <p class="text-red-600 text-sm">برنده مزایده در موعد مقرر پرداخت را انجام نداد و سپرده وی مصادره شد.</p>
+                </div>
+            </div>
+        </div>
+    @elseif(($listing->hasEnded() || in_array($listing->status, ['ended', 'completed'])) && $listing->status !== 'suspended')
         @php
             $isCurrentUserWinner = auth()->check() && $listing->current_winner_id === auth()->id();
             $winnerOrder = $isCurrentUserWinner

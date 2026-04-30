@@ -38,20 +38,22 @@
                         <!-- Status Badge -->
                         @php
                             $statusColors = [
-                                'active' => 'bg-green-500',
-                                'pending' => 'bg-yellow-500',
-                                'ended' => 'bg-gray-500',
+                                'active'    => 'bg-green-500',
+                                'pending'   => 'bg-yellow-500',
+                                'ended'     => 'bg-gray-500',
                                 'completed' => 'bg-blue-500',
                                 'cancelled' => 'bg-red-500',
-                                'failed' => 'bg-red-500',
+                                'failed'    => 'bg-red-600',
+                                'suspended' => 'bg-orange-500',
                             ];
                             $statusLabels = [
-                                'active' => 'فعال',
-                                'pending' => 'در انتظار',
-                                'ended' => 'تمام شده',
+                                'active'    => 'فعال',
+                                'pending'   => 'در انتظار',
+                                'ended'     => 'تمام شده',
                                 'completed' => 'تکمیل شده',
                                 'cancelled' => 'لغو شده',
-                                'failed' => 'ناموفق',
+                                'failed'    => 'عدم پرداخت برنده',
+                                'suspended' => 'تعلیق شده',
                             ];
                         @endphp
                         <span class="absolute top-3 right-3 px-3 py-1 {{ $statusColors[$listing->status] ?? 'bg-gray-500' }} text-white text-xs font-bold rounded-full">
@@ -180,6 +182,20 @@
                                 <div class="flex items-center gap-2 text-sm">
                                     <span class="material-symbols-outlined text-gray-500">check_circle</span>
                                     <span class="text-gray-600 font-bold">حراجی به پایان رسیده است</span>
+                                </div>
+                            </div>
+                        @elseif($listing->status === 'failed')
+                            <div class="bg-red-50 rounded-xl p-3 mb-3">
+                                <div class="flex items-center gap-2 text-sm">
+                                    <span class="material-symbols-outlined text-red-500">cancel</span>
+                                    <span class="text-red-600 font-bold">برنده پرداخت نکرد - حراجی ناموفق</span>
+                                </div>
+                            </div>
+                        @elseif($listing->status === 'suspended')
+                            <div class="bg-orange-50 rounded-xl p-3 mb-3">
+                                <div class="flex items-center gap-2 text-sm">
+                                    <span class="material-symbols-outlined text-orange-500">block</span>
+                                    <span class="text-orange-600 font-bold">حراجی توسط مدیریت تعلیق شده</span>
                                 </div>
                             </div>
                         @endif
