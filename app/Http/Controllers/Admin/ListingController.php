@@ -443,6 +443,7 @@ class ListingController extends Controller
                 'status' => 'suspended',
                 'suspension_reason' => $reason,
                 'approved_at' => null,
+                'suspended_at' => now(),
             ]);
 
             \App\Models\AdminActionLog::create([

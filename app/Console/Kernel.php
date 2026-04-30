@@ -24,6 +24,9 @@ class Kernel extends ConsoleKernel
         // Process finalization timeout every minute
         $schedule->job(new \App\Jobs\ProcessFinalizationTimeout)->everyMinute();
         
+        // Process expired suspensions every hour - release deposits and reset listing after 24h
+        $schedule->command('auction:process-expired-suspensions')->hourly();
+        
         // Release auction payments daily
         //$schedule->command('auction:release-payments')->daily();
         

@@ -148,9 +148,10 @@
         $thDiscountUrl  = \App\Models\SiteSetting::get('theme_header_discount_url', '') ?: route('listings.index', ['sort' => 'most_bids']);
         $thNavRaw = \App\Models\SiteSetting::get('theme_header_nav_links', '[]');
         $thNav    = is_array($thNavRaw) ? $thNavRaw : (json_decode($thNavRaw, true) ?? []);
+        $thTextColor = \App\Models\SiteSetting::get('theme_header_text_color', '#0d121b');
     @endphp
     <!-- Sticky Header -->
-    <header class="{{ $thSticky ? 'sticky top-0' : '' }} z-50 border-b border-[#e7ebf3] shadow-sm" style="background:{{ $thBg }};">
+    <header class="{{ $thSticky ? 'sticky top-0' : '' }} z-50 border-b border-[#e7ebf3] shadow-sm" style="background:{{ $thBg }}; color:{{ $thTextColor }};">
         <div class="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8">
             <div class="flex items-center justify-between gap-4" style="height:{{ $thHeight }}px;">
                 <!-- Right Side: Logo -->
@@ -163,7 +164,7 @@
                                 <span class="material-symbols-outlined" style="font-size:{{ round($thLogoSz*0.6) }}px;">{{ $thIcon }}</span>
                             </div>
                         @endif
-                        <h1 class="text-2xl font-black tracking-tight text-[#0d121b]">{{ $thText }}</h1>
+                        <h1 class="text-2xl font-black tracking-tight" style="color:{{ $thTextColor }}">{{ $thText }}</h1>
                     </a>
                 </div>
                 
@@ -771,12 +772,12 @@
         
         <!-- Mega Menu (Categories) -->
         @if($thCats || count($thNav) > 0)
-        <div class="border-t border-[#e7ebf3] bg-white hidden md:block">
+        <div class="border-t border-[#e7ebf3] hidden md:block" style="background:{{ $thBg }};">
             <div class="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8">
                 <nav class="flex items-center gap-4 h-12">
                     @if($thCats)<x-category-megamenu />@endif
                     @foreach($thNav as $navLink)
-                    <a href="{{ $navLink['url'] ?? '#' }}" class="flex items-center gap-1 text-sm text-gray-600 hover:text-primary transition-colors px-2 h-full whitespace-nowrap">
+                    <a href="{{ $navLink['url'] ?? '#' }}" class="flex items-center gap-1 text-sm hover:text-primary transition-colors px-2 h-full whitespace-nowrap" style="color:{{ $thTextColor }};">
                         @if(!empty($navLink['icon']))<span class="material-symbols-outlined text-base">{{ $navLink['icon'] }}</span>@endif
                         {{ $navLink['label'] ?? '' }}
                     </a>
