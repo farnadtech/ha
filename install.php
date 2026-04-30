@@ -4,7 +4,7 @@
  * Upload this file to your server root and open it in browser
  */
 
-define('INSTALLER_VERSION', '1.0.0');
+define('INSTALLER_VERSION', '1.4.0');
 define('MIN_PHP', '8.1.0');
 define('REQUIRED_EXTENSIONS', ['pdo', 'pdo_mysql', 'mbstring', 'openssl', 'tokenizer', 'xml', 'ctype', 'json', 'bcmath', 'fileinfo', 'zip', 'curl']);
 
@@ -408,8 +408,6 @@ function autoFixAfterInstall(string $rootDir, PDO $pdo, string $siteName): array
         }
         $pdo->exec("INSERT INTO homepage_settings (`key`,`value`) VALUES ('card_style','classic') ON DUPLICATE KEY UPDATE `value`=`value`");
     } catch(\Exception $e) {}
-
-    // ─── 7. Clear all caches ─────────────────────────────────────────────
     $cacheDirs = [
         $rootDir . '/storage/framework/views',
         $rootDir . '/storage/framework/cache/data',
@@ -962,6 +960,12 @@ if ($step === 5) {
             }
 
             file_put_contents(__DIR__.'/installed.lock', date('Y-m-d H:i:s'));
+
+            // نوشتن version.json با نسخه صحیح
+            file_put_contents(__DIR__.'/version.json', json_encode([
+                'version'     => '1.4.0',
+                'released_at' => date('Y-m-d'),
+            ], JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE));
             $_SESSION['install_done'] = true;
             header('Location: ?step=6'); exit;
         } catch(Exception $e) {
