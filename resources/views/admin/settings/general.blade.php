@@ -1,5 +1,5 @@
 @extends('layouts.admin')
-
+{{-- v1.3.88 --}}
 @section('title', 'تنظیمات عمومی سایت')
 
 @section('content')
