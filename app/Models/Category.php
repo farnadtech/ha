@@ -85,6 +85,20 @@ class Category extends Model
     }
 
     /**
+     * دریافت تعداد کل آگهی‌ها شامل زیردسته‌ها
+     */
+    public function getTotalListingsCount(): int
+    {
+        $count = $this->listings()->count();
+        
+        foreach ($this->children as $child) {
+            $count += $child->getTotalListingsCount();
+        }
+        
+        return $count;
+    }
+
+    /**
      * دریافت تمام دسته‌بندی‌های اصلی با زیردسته‌ها (تا سطح سوم)
      */
     public static function getMenuStructure(): array

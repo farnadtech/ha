@@ -60,7 +60,7 @@
                     <div class="flex items-center gap-3 mt-2 flex-wrap">
                         <span style="display:inline-flex; align-items:center; gap:5px; font-size:12px; font-weight:600; padding:4px 12px; border-radius:999px; background-color: {{ $p['icon'] }}20; color: {{ $p['icon'] }}; white-space:nowrap;">
                             <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="currentColor" style="flex-shrink:0;"><path d="M9.5 16.5 4 11l1.4-1.4 4.1 4.1 9.1-9.1L20 6Z"/></svg>
-                            {{ $cat->listings_count ?? 0 }} آگهی
+                            @persian($cat->listings_count + $cat->children->sum(function($child) { return $child->listings_count + $child->children->sum('listings_count'); })) آگهی
                         </span>
                         @if($cat->children->count() > 0)
                             <span style="display:inline-flex; align-items:center; gap:5px; font-size:12px; color:#6b7280; padding:4px 12px; border-radius:999px; background:rgba(255,255,255,.7); white-space:nowrap;">
@@ -97,6 +97,9 @@
                             <span class="font-bold text-gray-800 text-sm group-hover:text-primary transition-colors leading-tight flex-1">
                                 {{ $child->name }}
                             </span>
+                            <span class="text-xs text-gray-500 px-2 py-1 bg-white/60 rounded-full">
+                                @persian($child->listings_count ?? 0)
+                            </span>
                             <span class="material-symbols-outlined text-gray-300 group-hover:text-primary transition-colors rtl:rotate-180" style="font-size:16px;">chevron_right</span>
                         </a>
 
@@ -109,8 +112,11 @@
                                 <span class="material-symbols-outlined flex-shrink-0" style="font-size:15px; color: {{ $p['icon'] }}90">
                                     {{ $grandchild->icon ?? 'subdirectory_arrow_right' }}
                                 </span>
-                                <span class="text-sm font-semibold text-gray-700 group-hover:text-primary transition-colors leading-tight">
+                                <span class="text-sm font-semibold text-gray-700 group-hover:text-primary transition-colors leading-tight flex-1">
                                     {{ $grandchild->name }}
+                                </span>
+                                <span class="text-xs text-gray-500 px-2 py-1 bg-white/60 rounded-full">
+                                    @persian($grandchild->listings_count ?? 0)
                                 </span>
                             </a>
                             @endforeach

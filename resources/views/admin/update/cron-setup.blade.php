@@ -163,7 +163,7 @@
             <div class="w-9 h-9 rounded-lg bg-orange-100 text-orange-600 flex items-center justify-center">
                 <span class="material-symbols-outlined text-[18px]">terminal</span>
             </div>
-            <h3 class="font-bold text-gray-900">آموزش تنظیم در cPanel</h3>
+            <h3 class="font-bold text-gray-900">آموزش تنظیم در cPanel (هر دو Cron Job)</h3>
         </div>
         <div class="p-5 space-y-4">
             <div class="flex gap-4">
@@ -180,39 +180,85 @@
                     <p class="text-sm text-gray-500 mt-0.5">در قسمت Advanced یا جستجو در cPanel</p>
                 </div>
             </div>
-            <div class="flex gap-4">
-                <div class="w-7 h-7 rounded-full bg-primary text-white text-sm font-bold flex items-center justify-center shrink-0">۳</div>
-                <div>
-                    <p class="font-medium text-gray-800">زمان‌بندی را روی <strong>Every Minute</strong> تنظیم کنید</p>
-                    <p class="text-sm text-gray-500 mt-0.5">یا مقادیر زیر را دستی وارد کنید:</p>
-                    <div class="mt-2 grid grid-cols-5 gap-2 text-center text-xs">
-                        @foreach(['Minute' => '*', 'Hour' => '*', 'Day' => '*', 'Month' => '*', 'Weekday' => '*'] as $label => $val)
-                        <div class="bg-gray-50 border border-gray-200 rounded-lg p-2">
-                            <div class="font-mono font-bold text-gray-800 text-base">{{ $val }}</div>
-                            <div class="text-gray-400 mt-0.5">{{ $label }}</div>
+            
+            {{-- Cron Job اول --}}
+            <div class="bg-purple-50 border border-purple-200 rounded-xl p-4">
+                <p class="font-bold text-purple-900 text-sm mb-3 flex items-center gap-2">
+                    <span class="w-5 h-5 rounded-full bg-purple-500 text-white text-xs flex items-center justify-center">1</span>
+                    اضافه کردن Cron Job اول: Laravel Schedule
+                </p>
+                <div class="space-y-3 mr-7">
+                    <div>
+                        <p class="text-xs text-gray-700 font-medium mb-1">زمان‌بندی:</p>
+                        <div class="grid grid-cols-5 gap-2 text-center text-xs">
+                            @foreach(['Minute' => '*', 'Hour' => '*', 'Day' => '*', 'Month' => '*', 'Weekday' => '*'] as $label => $val)
+                            <div class="bg-white border border-purple-200 rounded-lg p-2">
+                                <div class="font-mono font-bold text-gray-800 text-base">{{ $val }}</div>
+                                <div class="text-gray-400 mt-0.5">{{ $label }}</div>
+                            </div>
+                            @endforeach
                         </div>
-                        @endforeach
                     </div>
+                    <div>
+                        <p class="text-xs text-gray-700 font-medium mb-1">Command:</p>
+                        <div class="rounded-lg overflow-hidden" style="background:#1e1e2e">
+                            <pre class="p-3 text-xs font-mono overflow-x-auto whitespace-pre-wrap break-all" style="color:#a6e3a1;margin:0">{{ $cronCommand }}</pre>
+                        </div>
+                    </div>
+                    <button onclick="copyCron('cron-cmd')" class="text-xs px-3 py-1.5 bg-purple-500 text-white rounded-lg hover:bg-purple-600 flex items-center gap-1">
+                        <span class="material-symbols-outlined text-sm">content_copy</span>
+                        کپی دستور
+                    </button>
                 </div>
             </div>
-            <div class="flex gap-4">
-                <div class="w-7 h-7 rounded-full bg-primary text-white text-sm font-bold flex items-center justify-center shrink-0">۴</div>
-                <div>
-                    <p class="font-medium text-gray-800">در فیلد <strong>Command</strong> دستور زیر را وارد کنید:</p>
-                    <div class="mt-2 rounded-lg overflow-hidden" style="background:#1e1e2e">
-                        <pre class="p-3 text-xs font-mono overflow-x-auto whitespace-pre-wrap break-all" style="color:#a6e3a1;margin:0">{{ $cronCommand }}</pre>
+
+            {{-- Cron Job دوم --}}
+            <div class="bg-blue-50 border border-blue-200 rounded-xl p-4">
+    {{-- آموزش DirectAdmin --}}
+    <div class="bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden">
+        <div class="p-5 border-b border-gray-100 flex items-center gap-3">
+            <div class="w-9 h-9 rounded-lg bg-blue-100 text-blue-600 flex items-center justify-center">
+                <span class="material-symbols-outlined text-[18px]">dns</span>
+            </div>
+            <h3 class="font-bold text-gray-900">آموزش تنظیم در DirectAdmin</h3>
+        </div>
+        <div class="p-5 space-y-3 text-sm text-gray-700">
+            <p class="font-medium text-gray-900 mb-2">برای هر دو Cron Job:</p>
+            <p>۱. وارد DirectAdmin شوید → <strong>Advanced Features</strong> → <strong>Cronjobs</strong></p>
+            <p>۲. روی <strong>Add Another Cronjob</strong> کلیک کنید</p>
+            <p>۳. تمام فیلدهای زمانی را <code class="bg-gray-100 px-1 rounded">*</code> بگذارید</p>
+            <p>۴. <strong>Cron Job اول:</strong> دستور Laravel Schedule را وارد کنید</p>
+            <p>۵. دوباره <strong>Add Another Cronjob</strong> کلیک کنید</p>
+            <p>۶. <strong>Cron Job دوم:</strong> دستور پردازش اعلان‌ها را وارد کنید</p>
+            <div class="bg-blue-50 border border-blue-200 rounded-lg p-3 text-xs">
+                <strong>نکته:</strong> در DirectAdmin هم باید دو Cron Job جداگانه ایجاد کنید، هر کدام با زمان‌بندی <code class="bg-blue-100 px-1 rounded">* * * * *</code>
+            </div>
+        </div>
+    </div>              </div>
                     </div>
+                    <div>
+                        <p class="text-xs text-gray-700 font-medium mb-1">Command:</p>
+                        <div class="rounded-lg overflow-hidden" style="background:#1e1e2e">
+                            <pre class="p-3 text-xs font-mono overflow-x-auto whitespace-pre-wrap break-all" style="color:#a6e3a1;margin:0">{{ $phpPath }} {{ base_path('public/process-notifications.php') }}</pre>
+                        </div>
+                    </div>
+                    <button onclick="copyCron('cron-notification')" class="text-xs px-3 py-1.5 bg-blue-500 text-white rounded-lg hover:bg-blue-600 flex items-center gap-1">
+                        <span class="material-symbols-outlined text-sm">content_copy</span>
+                        کپی دستور
+                    </button>
                 </div>
             </div>
+
             <div class="flex gap-4">
                 <div class="w-7 h-7 rounded-full bg-green-500 text-white text-sm font-bold flex items-center justify-center shrink-0">✓</div>
                 <div>
-                    <p class="font-medium text-gray-800">روی <strong>Add New Cron Job</strong> کلیک کنید</p>
-                    <p class="text-sm text-gray-500 mt-0.5">تنظیم کامل شد. سیستم هر دقیقه به صورت خودکار اجرا می‌شود.</p>
+                    <p class="font-medium text-gray-800">هر دو Cron Job را با <strong>Add New Cron Job</strong> اضافه کنید</p>
+                    <p class="text-sm text-gray-500 mt-0.5">پس از اضافه کردن، باید دو Cron Job فعال در لیست خود ببینید.</p>
                 </div>
             </div>
         </div>
     </div>
+
 
     {{-- آموزش DirectAdmin --}}
     <div class="bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden">

@@ -12,8 +12,8 @@ class CategoryPageController extends Controller
             ->parents()
             ->ordered()
             ->with(['children' => function ($q) {
-                $q->active()->ordered()->with(['children' => function ($q2) {
-                    $q2->active()->ordered();
+                $q->active()->ordered()->withCount('listings')->with(['children' => function ($q2) {
+                    $q2->active()->ordered()->withCount('listings');
                 }]);
             }])
             ->withCount('listings')

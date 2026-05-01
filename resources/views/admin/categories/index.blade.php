@@ -6,16 +6,19 @@
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
         <div>
             <h2 class="text-2xl font-black text-gray-900">مدیریت دسته‌بندی‌ها</h2>
-            <p class="text-sm text-gray-500 mt-1">برای تغییر ترتیب، دسته‌ها را بکشید - برای مشاهده زیردسته‌ها کلیک کنید</p>
+            <p class="text-sm text-gray-500 mt-1">برای تغییر ترتیب، دسته‌ها را بکشید - برای مشاهده زیردسته‌ها کلیک کنید<br>
+            <span class="text-xs text-blue-600">💡 می‌توانید ترتیب دسته‌های سطح 1، 2 و 3 را تغییر دهید</span></p>
         </div>
-        <a href="{{ route('admin.categories.create') }}" class="px-4 py-2 bg-primary text-white rounded-lg hover:bg-primary/90 flex items-center gap-2 text-sm font-medium transition-colors">
-            <span class="material-symbols-outlined text-[18px]">add</span>
-            افزودن دسته‌بندی
-        </a>
-        <a href="{{ route('admin.category-commissions.index') }}" class="px-4 py-2 bg-orange-100 text-orange-700 rounded-lg hover:bg-orange-200 flex items-center gap-2 text-sm font-medium transition-colors">
-            <span class="material-symbols-outlined text-[18px]">percent</span>
-            کمیسیون دسته‌بندی‌ها
-        </a>
+        <div class="flex gap-2">
+            <a href="{{ route('admin.categories.create') }}" class="px-4 py-2 bg-primary text-white rounded-lg hover:bg-primary/90 flex items-center gap-2 text-sm font-medium transition-colors">
+                <span class="material-symbols-outlined text-[18px]">add</span>
+                افزودن دسته‌بندی
+            </a>
+            <a href="{{ route('admin.category-commissions.index') }}" class="px-4 py-2 bg-orange-100 text-orange-700 rounded-lg hover:bg-orange-200 flex items-center gap-2 text-sm font-medium transition-colors">
+                <span class="material-symbols-outlined text-[18px]">percent</span>
+                کمیسیون دسته‌بندی‌ها
+            </a>
+        </div>
     </div>
 
     @if(session('success'))
@@ -91,9 +94,14 @@
                 <!-- Children Categories -->
                 @if($category->children->count() > 0)
                 <div id="children-{{ $category->id }}" class="hidden bg-gray-50 border-t border-gray-200">
+                    <div id="sortable-children-{{ $category->id }}" class="divide-y divide-gray-200">
                     @foreach($category->children as $child)
-                    <div class="border-b border-gray-200 last:border-b-0">
+                    <div class="child-category" data-id="{{ $child->id }}" data-parent="{{ $category->id }}">
                         <div class="flex items-center gap-2 p-3 sm:p-4 sm:pr-16 pr-10 hover:bg-gray-100 transition-colors">
+                            <span class="material-symbols-outlined text-gray-400 cursor-grab active:cursor-grabbing drag-handle-child shrink-0">
+                                drag_indicator
+                            </span>
+                            
                             @if($child->children->count() > 0)
                             <button onclick="toggleGrandchildren({{ $child->id }})" class="p-1 hover:bg-gray-200 rounded transition-colors shrink-0">
                                 <span class="material-symbols-outlined text-gray-600 text-sm expand-icon" id="icon-grand-{{ $child->id }}">
@@ -148,8 +156,13 @@
                         <!-- Grandchildren (Level 3) -->
                         @if($child->children->count() > 0)
                         <div id="grandchildren-{{ $child->id }}" class="hidden bg-gray-100">
+                            <div id="sortable-grandchildren-{{ $child->id }}" class="divide-y divide-gray-300">
                             @foreach($child->children as $grandchild)
-                            <div class="flex items-center gap-2 p-3 sm:p-4 sm:pr-24 pr-14 hover:bg-gray-200 transition-colors border-b border-gray-300 last:border-b-0">
+                            <div class="grandchild-category" data-id="{{ $grandchild->id }}" data-parent="{{ $child->id }}">
+                            <div class="flex items-center gap-2 p-3 sm:p-4 sm:pr-24 pr-14 hover:bg-gray-200 transition-colors">
+                                <span class="material-symbols-outlined text-gray-400 cursor-grab active:cursor-grabbing drag-handle-grandchild shrink-0">
+                                    drag_indicator
+                                </span>
                                 <span class="text-gray-400 shrink-0">└──</span>
                                 
                                 @if($grandchild->icon)
@@ -187,11 +200,14 @@
                                     </form>
                                 </div>
                             </div>
+                            </div>
                             @endforeach
+                            </div>
                         </div>
                         @endif
                     </div>
                     @endforeach
+                    </div>
                 </div>
                 @endif
             </div>
@@ -217,6 +233,9 @@ function toggleChildren(categoryId) {
     if (childrenDiv.classList.contains('hidden')) {
         childrenDiv.classList.remove('hidden');
         icon.textContent = 'expand_more';
+        
+        // Initialize sortable for this children container
+        initChildrenSortable(categoryId);
     } else {
         childrenDiv.classList.add('hidden');
         icon.textContent = 'chevron_left';
@@ -231,10 +250,91 @@ function toggleGrandchildren(categoryId) {
     if (grandchildrenDiv.classList.contains('hidden')) {
         grandchildrenDiv.classList.remove('hidden');
         icon.textContent = 'expand_more';
+        
+        // Initialize sortable for this grandchildren container
+        initGrandchildrenSortable(categoryId);
     } else {
         grandchildrenDiv.classList.add('hidden');
         icon.textContent = 'chevron_left';
     }
+}
+
+// Initialize sortable for children
+function initChildrenSortable(parentId) {
+    const childContainer = document.getElementById('sortable-children-' + parentId);
+    if (!childContainer || childContainer.sortableInstance) return;
+    
+    childContainer.sortableInstance = new Sortable(childContainer, {
+        animation: 150,
+        handle: '.drag-handle-child',
+        ghostClass: 'bg-blue-50',
+        onEnd: function(evt) {
+            const children = Array.from(childContainer.querySelectorAll('.child-category'));
+            const order = children.map((child, index) => ({
+                id: child.dataset.id,
+                order: index + 1
+            }));
+
+            // ارسال ترتیب جدید به سرور
+            fetch('{{ route("admin.categories.reorder") }}', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRF-TOKEN': '{{ csrf_token() }}'
+                },
+                body: JSON.stringify({ order: order })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    showNotification('ترتیب زیردسته‌ها با موفقیت ذخیره شد', 'success');
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                showNotification('خطا در ذخیره ترتیب زیردسته‌ها', 'error');
+            });
+        }
+    });
+}
+
+// Initialize sortable for grandchildren
+function initGrandchildrenSortable(parentId) {
+    const grandchildContainer = document.getElementById('sortable-grandchildren-' + parentId);
+    if (!grandchildContainer || grandchildContainer.sortableInstance) return;
+    
+    grandchildContainer.sortableInstance = new Sortable(grandchildContainer, {
+        animation: 150,
+        handle: '.drag-handle-grandchild',
+        ghostClass: 'bg-blue-50',
+        onEnd: function(evt) {
+            const grandchildren = Array.from(grandchildContainer.querySelectorAll('.grandchild-category'));
+            const order = grandchildren.map((grandchild, index) => ({
+                id: grandchild.dataset.id,
+                order: index + 1
+            }));
+
+            // ارسال ترتیب جدید به سرور
+            fetch('{{ route("admin.categories.reorder") }}', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRF-TOKEN': '{{ csrf_token() }}'
+                },
+                body: JSON.stringify({ order: order })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    showNotification('ترتیب زیردسته‌ها با موفقیت ذخیره شد', 'success');
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                showNotification('خطا در ذخیره ترتیب زیردسته‌ها', 'error');
+            });
+        }
+    });
 }
 
 // Sortable for parent categories
@@ -242,6 +342,7 @@ document.addEventListener('DOMContentLoaded', function() {
     const container = document.getElementById('sortable-categories');
     if (!container) return;
 
+    // Sortable برای دسته‌های اصلی (سطح 1)
     new Sortable(container, {
         animation: 150,
         handle: '.drag-handle',
