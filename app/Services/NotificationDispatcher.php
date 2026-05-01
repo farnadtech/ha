@@ -86,21 +86,20 @@ class NotificationDispatcher
     {
         try {
             if ($setting->sms_pattern_id) {
-                // Send via Melipayamak pattern
+                // ارسال با پترن - SmsService خودش بر اساس درگاه فعال تبدیل می‌کند
+                // data باید associative باشه: ['order_number' => 'ORD-1', ...]
                 $this->sms->sendByPatternId(
                     $user->phone,
                     $setting->sms_pattern_id,
                     $data
                 );
             } elseif ($setting->sms_template) {
-                // Send plain text SMS
                 $text = $this->renderTemplate($setting->sms_template, $data);
                 $this->sms->sendText($user->phone, $text);
             }
         } catch (\Throwable $e) {
             Log::error("NotificationDispatcher SMS failed [{$setting->event_key}]", [
-                'user' => $user->id,
-                'error' => $e->getMessage(),
+                'user' => $user->id, 'error' => $e->getMessage(),
             ]);
         }
     }

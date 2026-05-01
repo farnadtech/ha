@@ -70,7 +70,7 @@ Route::middleware('guest')->group(function () {
     Route::post('/login/otp/verify', [\App\Http\Controllers\Auth\OtpController::class, 'verifyLogin'])->name('otp.login.verify');
 
     // فراموشی رمز عبور
-    Route::get('/forgot-password', [\App\Http\Controllers\Auth\ForgotPasswordController::class, 'showForm'])->name('password.request');
+    Route::get('/forgot-password', [\App\Http\Controllers\Auth\ForgotPasswordController::class, 'showForm'])->name('password.forgot.form');
     Route::get('/password/reset', function() { return view('auth.forgot-password'); })->name('password.forgot');
 });
 
@@ -248,8 +248,11 @@ Route::middleware('auth')->group(function () {
 
         // SMS Gateways
         Route::get('/sms-gateways', [\App\Http\Controllers\Admin\SmsGatewayController::class, 'index'])->name('admin.sms-gateways.index');
-        Route::post('/sms-gateways', [\App\Http\Controllers\Admin\SmsGatewayController::class, 'save'])->name('admin.sms-gateways.save');
-        Route::post('/sms-gateways/test', [\App\Http\Controllers\Admin\SmsGatewayController::class, 'test'])->name('admin.sms-gateways.test');
+        Route::post('/sms-gateways', [\App\Http\Controllers\Admin\SmsGatewayController::class, 'store'])->name('admin.sms-gateways.store');
+        Route::patch('/sms-gateways/{smsProvider}/activate', [\App\Http\Controllers\Admin\SmsGatewayController::class, 'activate'])->name('admin.sms-gateways.activate');
+        Route::patch('/sms-gateways/{smsProvider}/deactivate', [\App\Http\Controllers\Admin\SmsGatewayController::class, 'deactivate'])->name('admin.sms-gateways.deactivate');
+        Route::post('/sms-gateways/{smsProvider}/test', [\App\Http\Controllers\Admin\SmsGatewayController::class, 'test'])->name('admin.sms-gateways.test');
+        Route::delete('/sms-gateways/{smsProvider}', [\App\Http\Controllers\Admin\SmsGatewayController::class, 'destroy'])->name('admin.sms-gateways.destroy');
 
         // Email Settings
         Route::get('/email-settings', [\App\Http\Controllers\Admin\EmailSettingsController::class, 'index'])->name('admin.email-settings.index');

@@ -3,7 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
-use App\Models\MelipayamakSetting;
+use App\Models\SmsProvider;
 use App\Services\SmsService;
 use Illuminate\Http\Request;
 
@@ -11,55 +11,91 @@ class SmsGatewayController extends Controller
 {
     public function index()
     {
-        $settings = MelipayamakSetting::get();
-        return view('admin.sms-gateways.index', compact('settings'));
+        $providers = SmsProvider::orderBy('name')->get();
+        $activeProvider = SmsProvider::getActive();
+
+        return view('admin.sms-gateways.index', compact('providers', 'activeProvider'));
     }
 
-    public function save(Request $request)
+    public function store(Request $request)
     {
         $request->validate([
-            'username' => 'required|string|max:100',
-            'body_id'  => 'required|string|max:50',
-        ], [
-            'username.required' => 'نام کاربری الزامی است.',
-            'body_id.required'  => 'شناسه پترن (Body ID) برای ارسال کد OTP الزامی است.',
+            'name' => 'required|in:melipayamak,smsir',
+            'config' => 'required|array',
         ]);
 
-        $existing = MelipayamakSetting::first();
-
-        $data = [
-            'username'    => $request->username,
-            'from_number' => $request->from_number ?? '',
-            'body_id'     => $request->body_id,
-            'is_active'   => true,
+        $displayNames = [
+            'melipayamak' => 'ملی پیامک',
+            'smsir'       => 'SMS.ir',
         ];
 
-        // رمز عبور — فقط اگه وارد شده آپدیت کن
-        if ($request->filled('password')) {
-            $data['password'] = $request->password;
-        } elseif (!$existing) {
-            $data['password'] = '';
+        // اعتبارسنجی بر اساس نوع درگاه
+        if ($request->name === 'melipayamak') {
+            $request->validate([
+                'config.username' => 'required|string|max:100',
+            ], [
+                'config.username.required' => 'نام کاربری الزامی است.',
+            ]);
+        } elseif ($request->name === 'smsir') {
+            $request->validate([
+                'config.api_key' => 'required|string|max:200',
+            ], [
+                'config.api_key.required' => 'کلید API الزامی است.',
+            ]);
         }
 
-        // api_key — فقط اگه وارد شده آپدیت کن
-        if ($request->filled('api_key')) {
-            $data['api_key'] = $request->api_key;
-        } elseif (!$existing) {
-            $data['api_key'] = '';
-        }
+        // اگر provider قبلاً وجود داشته، config قدیمی رو با جدید merge کن
+        // تا فیلدهای خالی (مثل password) مقادیر قبلی رو پاک نکنن
+        $existing = SmsProvider::where('name', $request->name)->first();
+        $newConfig = $request->input('config', []);
 
         if ($existing) {
-            $existing->fill($data)->save();
+            $oldConfig = $existing->config ?? [];
+            // فقط فیلدهایی که مقدار دارن رو آپدیت کن، بقیه از قدیمی بمونن
+            foreach ($newConfig as $key => $value) {
+                if ($value !== null && $value !== '') {
+                    $oldConfig[$key] = $value;
+                }
+            }
+            $mergedConfig = $oldConfig;
         } else {
-            MelipayamakSetting::create($data);
+            $mergedConfig = $newConfig;
         }
+
+        $provider = SmsProvider::updateOrCreate(
+            ['name' => $request->name],
+            [
+                'display_name' => $displayNames[$request->name],
+                'config'       => $mergedConfig,
+            ]
+        );
 
         app()->forgetInstance(SmsService::class);
 
-        return back()->with('success', 'تنظیمات ملی پیامک با موفقیت ذخیره شد.');
+        return back()->with('success', "تنظیمات {$provider->display_name} با موفقیت ذخیره شد.");
     }
 
-    public function test(Request $request)
+    public function activate(Request $request, SmsProvider $smsProvider)
+    {
+        SmsProvider::query()->update(['is_active' => false]);
+        $smsProvider->update(['is_active' => true]);
+        $smsProvider->setAsDefault();
+
+        app()->forgetInstance(SmsService::class);
+
+        return back()->with('success', "درگاه {$smsProvider->display_name} فعال شد.");
+    }
+
+    public function deactivate(Request $request, SmsProvider $smsProvider)
+    {
+        $smsProvider->update(['is_active' => false]);
+
+        app()->forgetInstance(SmsService::class);
+
+        return back()->with('success', "درگاه {$smsProvider->display_name} غیرفعال شد.");
+    }
+
+    public function test(Request $request, SmsProvider $smsProvider)
     {
         $request->validate([
             'test_phone' => ['required', 'regex:/^09[0-9]{9}$/'],
@@ -68,15 +104,38 @@ class SmsGatewayController extends Controller
             'test_phone.regex'    => 'شماره موبایل باید ۱۱ رقمی و با ۰۹ شروع شود.',
         ]);
 
+        // ID درگاه فعال قبلی رو ذخیره کن (نه object رو - چون بعد از bulk update stale میشه)
+        $originalActiveId = SmsProvider::where('is_active', true)->value('id');
+
+        // موقتاً این درگاه را فعال کن برای تست
+        SmsProvider::query()->update(['is_active' => false]);
+        $smsProvider->update(['is_active' => true]);
+
         app()->forgetInstance(SmsService::class);
         $smsService = app(SmsService::class);
 
-        // تست با SendOtp — نیازی به شماره فرستنده ندارد
-        $testCode = '12345';
-        $result   = $smsService->sendOtpWithLog($request->test_phone, $testCode);
+        $result = $smsService->testConnection($request->test_phone);
+
+        // بازگرداندن وضعیت قبلی
+        SmsProvider::query()->update(['is_active' => false]);
+        if ($originalActiveId) {
+            SmsProvider::where('id', $originalActiveId)->update(['is_active' => true]);
+        }
+
+        app()->forgetInstance(SmsService::class);
 
         return back()
             ->with($result['success'] ? 'test_success' : 'test_error', $result['message'])
-            ->with('test_response', $result['response']);
+            ->with('test_response', $result['response'] ?? '');
+    }
+
+    public function destroy(SmsProvider $smsProvider)
+    {
+        $name = $smsProvider->display_name;
+        $smsProvider->delete();
+
+        app()->forgetInstance(SmsService::class);
+
+        return back()->with('success', "درگاه {$name} حذف شد.");
     }
 }

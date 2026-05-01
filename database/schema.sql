@@ -875,6 +875,21 @@ INSERT INTO `notification_settings` (`event_key`, `event_label`, `recipient`, `v
 UNLOCK TABLES;
 
 -- -----------------------------------------------------------
+-- sms_providers
+-- -----------------------------------------------------------
+CREATE TABLE `sms_providers` (
+  `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+  `name` varchar(255) NOT NULL,
+  `display_name` varchar(255) NOT NULL,
+  `config` longtext CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL CHECK (json_valid(`config`)),
+  `is_active` tinyint(1) NOT NULL DEFAULT 0,
+  `is_default` tinyint(1) NOT NULL DEFAULT 0,
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL,
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- -----------------------------------------------------------
 -- Re-enable FK checks
 -- -----------------------------------------------------------
 SET FOREIGN_KEY_CHECKS=1;

@@ -14,15 +14,20 @@ class NotificationSettingController extends Controller
         NotificationSetting::seedDefaults();
         $settings = NotificationSetting::orderBy('recipient')->orderBy('event_label')->get();
 
+        // درگاه فعال پیامک
+        $activeProvider = \App\Models\SmsProvider::getActive();
+        $providerName   = $activeProvider?->name ?? 'melipayamak'; // پیش‌فرض ملی‌پیامک
+
         // Attach sample/vars from static definition
         $events = NotificationSetting::getEvents();
         foreach ($settings as $setting) {
             $def = $events[$setting->event_key] ?? [];
-            $setting->sms_pattern_text = $def['sms_pattern_text'] ?? null;
+            // نمایش پترن بر اساس درگاه فعال
+            $setting->sms_pattern_text = $def[$providerName . '_pattern'] ?? $def['melipayamak_pattern'] ?? null;
             $setting->sms_vars         = $def['sms_vars'] ?? [];
         }
 
-        return view('admin.notification-settings.index', compact('settings'));
+        return view('admin.notification-settings.index', compact('settings', 'activeProvider', 'providerName'));
     }
 
     public function test(\App\Models\NotificationSetting $setting, \Illuminate\Http\Request $request)

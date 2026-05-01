@@ -32,6 +32,28 @@
     </div>
     @endif
 
+    {{-- نمایش درگاه پیامک فعال --}}
+    @if($activeProvider)
+    <div class="mb-4 p-3 rounded-lg text-sm flex items-center gap-2
+        {{ $providerName === 'smsir' ? 'bg-purple-50 border border-purple-200 text-purple-800' : 'bg-blue-50 border border-blue-200 text-blue-800' }}">
+        <span class="material-symbols-outlined text-base">sms</span>
+        درگاه پیامک فعال: <strong>{{ $activeProvider->display_name }}</strong>
+        — فرمت متغیرهای پترن:
+        @if($providerName === 'smsir')
+            <code class="bg-purple-100 px-1.5 py-0.5 rounded font-mono">#نام_متغیر#</code>
+        @else
+            <code class="bg-blue-100 px-1.5 py-0.5 rounded font-mono">{0}, {1}, {2}, ...</code>
+        @endif
+        <a href="{{ route('admin.sms-gateways.index') }}" class="mr-auto text-xs underline opacity-70 hover:opacity-100">تغییر درگاه</a>
+    </div>
+    @else
+    <div class="mb-4 p-3 bg-yellow-50 border border-yellow-200 text-yellow-800 rounded-lg text-sm flex items-center gap-2">
+        <span class="material-symbols-outlined text-base">warning</span>
+        هیچ درگاه پیامکی فعال نیست.
+        <a href="{{ route('admin.sms-gateways.index') }}" class="mr-auto text-xs underline">تنظیم درگاه پیامک</a>
+    </div>
+    @endif
+
     {{-- Admin Contact Settings --}}
     <div class="bg-white border border-gray-200 rounded-xl p-5 mb-6">
         <h2 class="text-sm font-bold text-gray-700 mb-3 flex items-center gap-2">
@@ -240,7 +262,14 @@
                         {{-- Header --}}
                         <div class="flex items-center gap-2">
                             <span class="material-symbols-outlined text-amber-500 text-sm">sms</span>
-                            <p class="text-xs font-bold text-amber-700">متن پیشنهادی پترن — فرمت باید به همین شکل باشد (متن قابل ویرایش است):</p>
+                            <p class="text-xs font-bold text-amber-700">
+                                متن پیشنهادی پترن
+                                @if($providerName === 'smsir')
+                                    <span class="text-purple-600">(SMS.ir — متغیرها با #name# هستند)</span>
+                                @else
+                                    <span class="text-blue-600">(ملی‌پیامک — متغیرها با {0}, {1}, ... هستند)</span>
+                                @endif
+                            </p>
                         </div>
                         {{-- Pattern text --}}
                         <div class="flex items-start gap-2">
@@ -258,18 +287,24 @@
                             <table class="w-full text-xs">
                                 <thead>
                                     <tr class="bg-amber-100">
-                                        <th class="px-3 py-1.5 text-right text-amber-700 font-semibold w-16">متغیر</th>
+                                        <th class="px-3 py-1.5 text-right text-amber-700 font-semibold w-24">متغیر در پترن</th>
                                         <th class="px-3 py-1.5 text-right text-amber-700 font-semibold">مقدار ارسالی از سیستم</th>
                                     </tr>
                                 </thead>
                                 <tbody>
-                                    @foreach($setting->sms_vars as $placeholder => $description)
+                                    @php $idx = 0; @endphp
+                                    @foreach($setting->sms_vars as $key => $description)
                                     <tr class="border-t border-amber-50">
                                         <td class="px-3 py-1.5">
-                                            <code class="bg-red-100 text-red-700 px-1.5 py-0.5 rounded font-mono font-bold">{{ $placeholder }}</code>
+                                            @if($providerName === 'smsir')
+                                                <code class="bg-purple-100 text-purple-700 px-1.5 py-0.5 rounded font-mono font-bold">#{{ $key }}#</code>
+                                            @else
+                                                <code class="bg-blue-100 text-blue-700 px-1.5 py-0.5 rounded font-mono font-bold">{{ '{' . $idx . '}' }}</code>
+                                            @endif
                                         </td>
-                                        <td class="px-3 py-1.5 text-gray-600">{{ $description }}</td>
+                                        <td class="px-3 py-1.5 text-gray-600">{{ $description }} <span class="text-gray-400 font-mono text-xs">({{ $key }})</span></td>
                                     </tr>
+                                    @php $idx++; @endphp
                                     @endforeach
                                 </tbody>
                             </table>
