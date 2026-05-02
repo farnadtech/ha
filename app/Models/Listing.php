@@ -13,6 +13,30 @@ class Listing extends Model
     use HasFactory;
 
     /**
+     * ستون `category` در دیتابیس سرور وجود دارد و با relation تداخل ایجاد می‌کند.
+     * با override کردن getAttribute، مطمئن می‌شویم که relation اولویت دارد.
+     */
+    public function getAttribute($key)
+    {
+        // اگر relation category لود شده یا در حال لود است، از relation استفاده کن
+        if ($key === 'category') {
+            if ($this->relationLoaded('category')) {
+                return $this->relations['category'];
+            }
+            // اگر relation تعریف شده، آن را اجرا کن
+            if (method_exists($this, 'category') && !array_key_exists('category', $this->attributes)) {
+                return $this->getRelationshipFromMethod('category');
+            }
+            // اگر ستون category در attributes هست ولی relation لود نشده
+            if (array_key_exists('category', $this->attributes)) {
+                // سعی کن relation رو لود کنی
+                return $this->getRelationshipFromMethod('category');
+            }
+        }
+        return parent::getAttribute($key);
+    }
+
+    /**
      * Get the route key for the model.
      */
     public function getRouteKeyName()
@@ -112,7 +136,7 @@ class Listing extends Model
 
     public function category(): BelongsTo
     {
-        return $this->belongsTo(Category::class);
+        return $this->belongsTo(Category::class, 'category_id');
     }
 
     public function highestBidder(): BelongsTo
