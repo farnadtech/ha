@@ -26,9 +26,15 @@ class RouteServiceProvider extends ServiceProvider
     {
         $this->configureRateLimiting();
 
-        // Custom binding: listing می‌تواند slug یا ID باشد
-        Route::bind('listing', function ($value) {
-            if (is_numeric($value)) {
+        // Custom binding: listing در admin می‌تواند slug یا ID باشد
+        // فقط در context ادمین از ID پشتیبانی می‌کنیم
+        Route::bind('listing', function ($value, $route) {
+            // بررسی اینکه آیا در مسیر admin هستیم
+            $routeName = $route->getName() ?? '';
+            $uri = $route->uri() ?? '';
+            $isAdmin = str_starts_with($routeName, 'admin.') || str_contains($uri, 'admin/');
+
+            if ($isAdmin && is_numeric($value)) {
                 return \App\Models\Listing::findOrFail($value);
             }
             return \App\Models\Listing::where('slug', $value)->firstOrFail();

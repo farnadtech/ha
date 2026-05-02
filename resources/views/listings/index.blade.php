@@ -312,7 +312,7 @@
             مشاهده همه <span class="material-symbols-outlined text-lg rtl:rotate-180">arrow_right_alt</span>
         </a>
     </div>
-    <div class="flex gap-6 overflow-x-auto no-scrollbar pb-4 snap-x">
+    <div class="flex gap-6 overflow-x-auto no-scrollbar pb-4 snap-x justify-center flex-wrap">
         @forelse($dbCats as $cat)
         <a href="{{ route('listings.index', ['category' => $cat->slug]) }}"
            class="group snap-center cursor-pointer flex-shrink-0"
