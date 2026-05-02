@@ -880,7 +880,38 @@ class ListingController extends Controller
             
             // اعمال تغییرات به آگهی
             $changes = $pendingChange->changes;
-            $listing->update($changes);
+
+            // فیلدهایی که نباید مستقیم به listing.update داده شوند
+            $nonListingFields = ['attributes', 'shipping_methods', 'shipping_costs', 'images', 'deleted_images', 'main_image_id'];
+            $listingFields = array_diff_key($changes, array_flip($nonListingFields));
+            if (!empty($listingFields)) {
+                $listing->update($listingFields);
+            }
+
+            // اعمال تصویر اصلی
+            if (!empty($changes['main_image_id'])) {
+                $mainImageId = (int) $changes['main_image_id'];
+                // تصویر اصلی = display_order = 0، بقیه = 1+
+                $listing->images()->where('id', '!=', $mainImageId)->update(['display_order' => 1]);
+                $listing->images()->where('id', $mainImageId)->update(['display_order' => 0]);
+            }
+
+            // اعمال حذف تصاویر
+            if (!empty($changes['deleted_images'])) {
+                $deletedIds = is_array($changes['deleted_images'])
+                    ? $changes['deleted_images']
+                    : array_filter(explode(',', $changes['deleted_images']));
+                foreach ($deletedIds as $imgId) {
+                    $imgId = (int) trim($imgId);
+                    if ($imgId) {
+                        $img = $listing->images()->find($imgId);
+                        if ($img) {
+                            \Illuminate\Support\Facades\Storage::disk('public')->delete($img->file_path);
+                            $img->delete();
+                        }
+                    }
+                }
+            }
             
             // به‌روزرسانی ویژگی‌ها اگر موجود باشد
             if (isset($changes['attributes']) && is_array($changes['attributes'])) {

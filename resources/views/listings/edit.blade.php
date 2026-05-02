@@ -222,13 +222,13 @@
                 @endif
 
                 @if($hasPendingChanges)
-                    <div class="bg-blue-50 border-r-4 border-blue-500 rounded-2xl p-6 mb-6">
+                    <div class="bg-orange-50 border-r-4 border-orange-500 rounded-2xl p-6 mb-6">
                         <div class="flex items-start gap-3">
-                            <span class="material-symbols-outlined text-blue-600 text-2xl">pending</span>
+                            <span class="material-symbols-outlined text-orange-600 text-2xl">pending_actions</span>
                             <div class="flex-1">
-                                <h3 class="text-sm font-bold text-blue-800 mb-2">تغییرات در انتظار تایید</h3>
-                                <p class="text-sm text-blue-700">
-                                    این آگهی دارای تغییرات در انتظار تایید ادمین است. تغییرات جدید پس از تایید تغییرات قبلی قابل ثبت خواهند بود.
+                                <h3 class="text-sm font-bold text-orange-800 mb-2">ویرایش غیرفعال — تغییرات در انتظار تایید</h3>
+                                <p class="text-sm text-orange-700">
+                                    این آگهی دارای تغییرات در انتظار تایید ادمین است. تا زمانی که ادمین تغییرات قبلی را تایید یا رد نکند، امکان ثبت تغییر جدید وجود ندارد.
                                 </p>
                             </div>
                         </div>
@@ -544,7 +544,7 @@
                                 @foreach($listing->images as $image)
                                 <div class="relative group {{ $hasActiveBids ? '' : 'cursor-pointer' }}" 
                                      id="existing-image-{{ $image->id }}" 
-                                     {{ $hasActiveBids ? '' : 'onclick=setMainImage(' . $image->id . ', \'existing\')' }}>
+                                     @if(!$hasActiveBids) onclick="setMainImage({{ $image->id }}, 'existing')" @endif>
                                     <img src="{{ $image->url }}" alt="تصویر محصول" 
                                          class="w-full h-32 object-cover rounded-lg border-2 {{ $loop->first ? 'border-primary' : 'border-gray-200' }} {{ $hasActiveBids ? '' : 'hover:border-primary/50' }} transition-all">
                                     @if(!$hasActiveBids)
@@ -634,9 +634,11 @@
 
                     <!-- Submit Buttons -->
                     <div class="flex gap-4">
-                        <button type="submit" class="flex-1 px-6 py-3 bg-primary text-white rounded-lg hover:bg-blue-600 transition-colors font-bold shadow-lg shadow-blue-500/20 flex items-center justify-center gap-2">
-                            <span class="material-symbols-outlined">check</span>
-                            ثبت حراجی
+                        <button type="submit" 
+                                @if($hasPendingChanges) disabled @endif
+                                class="flex-1 px-6 py-3 {{ $hasPendingChanges ? 'bg-gray-300 text-gray-500 cursor-not-allowed' : 'bg-primary text-white hover:bg-blue-600 shadow-lg shadow-blue-500/20' }} rounded-lg transition-colors font-bold flex items-center justify-center gap-2">
+                            <span class="material-symbols-outlined">{{ $hasPendingChanges ? 'lock' : 'check' }}</span>
+                            {{ $hasPendingChanges ? 'در انتظار تایید ادمین' : 'ثبت حراجی' }}
                         </button>
                         <a href="{{ route('my-listings') }}" class="px-6 py-3 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 transition-colors font-medium">
                             انصراف

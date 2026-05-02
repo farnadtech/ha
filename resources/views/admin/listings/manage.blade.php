@@ -173,20 +173,36 @@
                                 @php
                                     $oldValue = $listing->$field ?? null;
                                     
+                                    // برای main_image_id، تصویر اصلی فعلی رو از display_order بگیر
+                                    if ($field === 'main_image_id') {
+                                        $currentMainImage = $listing->images()->orderBy('display_order')->first();
+                                        $oldValue = $currentMainImage ? $currentMainImage->id : null;
+                                    }
+                                    
                                     // ذخیره مقادیر اصلی برای استفاده در فرمت کردن
                                     $oldValueOriginal = $oldValue;
                                     $newValueOriginal = $newValue;
                                     
-                                    // مقایسه دقیق برای تاریخ‌ها
+                                    // مقایسه type-safe
                                     if (in_array($field, ['starts_at', 'ends_at'])) {
                                         $oldValueTimestamp = $oldValue ? \Carbon\Carbon::parse($oldValue)->timestamp : null;
                                         $newValueTimestamp = $newValue ? \Carbon\Carbon::parse($newValue)->timestamp : null;
                                         $hasChanged = $oldValueTimestamp != $newValueTimestamp;
+                                    } elseif (in_array($field, ['starting_price', 'buy_now_price', 'required_deposit', 'bid_increment', 'category_id', 'main_image_id'])) {
+                                        // مقایسه عددی - cast هر دو به int
+                                        $hasChanged = (int)$oldValue !== (int)$newValue;
+                                    } elseif ($field === 'auto_extend') {
+                                        // مقایسه boolean
+                                        $hasChanged = (bool)$oldValue !== (bool)$newValue;
                                     } elseif (is_array($oldValue) || is_array($newValue)) {
                                         // مقایسه آرایه‌ها
-                                        $hasChanged = json_encode($oldValue) != json_encode($newValue);
+                                        $oldArr = is_array($oldValue) ? $oldValue : (json_decode($oldValue, true) ?? []);
+                                        $newArr = is_array($newValue) ? $newValue : (json_decode($newValue, true) ?? []);
+                                        sort($oldArr); sort($newArr);
+                                        $hasChanged = json_encode($oldArr) !== json_encode($newArr);
                                     } else {
-                                        $hasChanged = $oldValue != $newValue;
+                                        // مقایسه رشته‌ای - trim برای جلوگیری از تفاوت whitespace
+                                        $hasChanged = trim((string)$oldValue) !== trim((string)$newValue);
                                     }
                                     
                                     if (!$hasChanged) continue;

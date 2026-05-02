@@ -145,6 +145,11 @@ class ListingService
         
         // If listing is active/pending and approval is required, save as pending changes
         if (($listing->status === 'active' || $listing->status === 'pending') && $requiresApproval && !auth()->user()->isAdmin()) {
+
+            // اگر تغییر pending قبلی وجود دارد، اجازه ثبت تغییر جدید داده نمیشود
+            if ($listing->pendingChanges()->where('status', 'pending')->exists()) {
+                throw new \Exception('شما یک ویرایش در انتظار تایید دارید. لطفاً منتظر بمانید تا ادمین آن را بررسی کند.');
+            }
             // Handle new images first (upload them)
             $uploadedImages = [];
             if (isset($data['images']) && is_array($data['images'])) {
