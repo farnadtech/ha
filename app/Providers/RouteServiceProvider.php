@@ -26,6 +26,14 @@ class RouteServiceProvider extends ServiceProvider
     {
         $this->configureRateLimiting();
 
+        // Custom binding: listing می‌تواند slug یا ID باشد
+        Route::bind('listing', function ($value) {
+            if (is_numeric($value)) {
+                return \App\Models\Listing::findOrFail($value);
+            }
+            return \App\Models\Listing::where('slug', $value)->firstOrFail();
+        });
+
         $this->routes(function () {
             Route::middleware('api')
                 ->prefix('api')

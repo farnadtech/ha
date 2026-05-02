@@ -288,6 +288,11 @@ Route::middleware('auth')->group(function () {
         Route::get('/listings/export', [AdminListingController::class, 'export'])->name('admin.listings.export');
         Route::get('/listings/create', [AdminListingController::class, 'create'])->name('admin.listings.create');
         Route::post('/listings', [AdminListingController::class, 'store'])->name('admin.listings.store');
+        // redirect از ID به slug (برای notification های قدیمی)
+        Route::get('/listings/by-id/{id}', function ($id) {
+            $listing = \App\Models\Listing::findOrFail($id);
+            return redirect()->route('admin.listings.manage', $listing->slug);
+        })->where('id', '[0-9]+')->name('admin.listings.by-id');
         Route::get('/listings/{listing}', [AdminListingController::class, 'show'])->name('admin.listings.show');
         Route::get('/listings/{listing}/edit', [AdminListingController::class, 'edit'])->name('admin.listings.edit');
         Route::put('/listings/{listing}', [AdminListingController::class, 'update'])->name('admin.listings.update');
