@@ -60,13 +60,7 @@ class NotificationController extends Controller
 
         // If notification has a link, redirect to it
         if ($notification->link) {
-            // تبدیل URL کامل به path نسبی برای جلوگیری از مشکل APP_URL
-            $link = $notification->link;
-            if (str_starts_with($link, 'http://') || str_starts_with($link, 'https://')) {
-                $parsed = parse_url($link);
-                $link = ($parsed['path'] ?? '/') . (isset($parsed['query']) ? '?' . $parsed['query'] : '');
-            }
-            return redirect($link);
+            return redirect()->away($notification->link);
         }
 
         // Otherwise go back to notifications

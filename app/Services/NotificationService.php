@@ -34,7 +34,7 @@ class NotificationService
         try {
             $listing = \App\Models\Listing::find($listingId);
             if ($listing) {
-                return route('admin.listings.manage', $listing);
+                return route('admin.listings.manage', $listing->slug);
             }
         } catch (\Throwable $e) {}
         return route('admin.listings.index');
