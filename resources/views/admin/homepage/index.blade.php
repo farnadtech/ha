@@ -184,7 +184,7 @@
 <script id="blocks-data" type="application/json">@json($blocks)</script>
 
 @push('scripts')
-<script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.0/Sortable.min.js"></script>
+<script src="{{ asset('js/Sortable.min.js') }}"></script>
 <script>
 const CSRF = '{{ csrf_token() }}';
 const SAVE_URL   = '{{ route('admin.homepage.blocks.save') }}';

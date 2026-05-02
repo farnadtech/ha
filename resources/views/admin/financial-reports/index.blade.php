@@ -225,7 +225,7 @@
 
 @push('scripts')
 <script src="{{ url('js/persian-datepicker-package.js') }}?v={{ now()->timestamp }}"></script>
-<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="{{ asset('js/chart.umd.min.js') }}"></script>
 <script>
 // Initialize datepickers
 document.addEventListener('DOMContentLoaded', function() {

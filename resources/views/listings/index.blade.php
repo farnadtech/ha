@@ -172,7 +172,7 @@
                 <p class="text-gray-600 text-sm mb-3 line-clamp-2">{{ $b1Desc }}</p>
                 <span class="font-bold text-sm flex items-center gap-1" style="color: {{ $b1Color }}">مشاهده <span class="material-symbols-outlined text-sm rtl:rotate-180">chevron_right</span></span>
             </div>
-            @if($b1Img)<div style="width:100px; flex-shrink:0; align-self:stretch; overflow:hidden;"><img src="{{ url('storage/' . $b1Img) }}" alt="{{ $b1Title }}" style="width:100%; height:100%; object-fit:cover; display:block;"></div>@endif
+            @if($b1Img)<div style="width:140px; flex-shrink:0; align-self:stretch; display:flex; align-items:center; justify-content:center; padding:4px; overflow:hidden;"><img src="{{ url('storage/' . $b1Img) }}" alt="{{ $b1Title }}" style="max-width:100%; max-height:100%; width:auto; height:auto; object-fit:contain; display:block;"></div>@endif
         </a>
         <a href="{{ $b2Url ?: route('listings.index') }}" class="flex-1 relative rounded-2xl overflow-hidden flex items-center group" style="background-color: {{ $b2Bg }}; min-height:0;">
             <div class="flex-1 p-5 z-10 min-w-0">
@@ -181,7 +181,7 @@
                 <p class="text-gray-600 text-sm mb-3 line-clamp-2">{{ $b2Desc }}</p>
                 <span class="font-bold text-sm flex items-center gap-1" style="color: {{ $b2Color }}">مشاهده <span class="material-symbols-outlined text-sm rtl:rotate-180">chevron_right</span></span>
             </div>
-            @if($b2Img)<div style="width:100px; flex-shrink:0; align-self:stretch; overflow:hidden;"><img src="{{ url('storage/' . $b2Img) }}" alt="{{ $b2Title }}" style="width:100%; height:100%; object-fit:cover; display:block;"></div>@endif
+            @if($b2Img)<div style="width:140px; flex-shrink:0; align-self:stretch; display:flex; align-items:center; justify-content:center; padding:4px; overflow:hidden;"><img src="{{ url('storage/' . $b2Img) }}" alt="{{ $b2Title }}" style="max-width:100%; max-height:100%; width:auto; height:auto; object-fit:contain; display:block;"></div>@endif
         </a>
     </div>
     @endif
@@ -265,9 +265,9 @@
                 </span>
             </div>
             @if($b1Img)
-                <div style="width:100px; flex-shrink:0; align-self:stretch; overflow:hidden;">
+                <div style="width:140px; flex-shrink:0; align-self:stretch; display:flex; align-items:center; justify-content:center; padding:4px; overflow:hidden;">
                     <img src="{{ url('storage/' . $b1Img) }}" alt="{{ $b1Title }}"
-                         style="width:100%; height:100%; object-fit:cover; display:block; transition:transform .5s;"
+                         style="max-width:100%; max-height:100%; width:auto; height:auto; object-fit:contain; display:block; transition:transform .5s;"
                          class="group-hover:scale-105">
                 </div>
             @endif
@@ -286,9 +286,9 @@
                 </span>
             </div>
             @if($b2Img)
-                <div style="width:100px; flex-shrink:0; align-self:stretch; overflow:hidden;">
+                <div style="width:140px; flex-shrink:0; align-self:stretch; display:flex; align-items:center; justify-content:center; padding:4px; overflow:hidden;">
                     <img src="{{ url('storage/' . $b2Img) }}" alt="{{ $b2Title }}"
-                         style="width:100%; height:100%; object-fit:cover; display:block; transition:transform .5s;"
+                         style="max-width:100%; max-height:100%; width:auto; height:auto; object-fit:contain; display:block; transition:transform .5s;"
                          class="group-hover:scale-105">
                 </div>
             @endif
