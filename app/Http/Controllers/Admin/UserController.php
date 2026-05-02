@@ -151,6 +151,25 @@ class UserController extends Controller
             ->with('success', 'موجودی کیف پول با موفقیت به‌روزرسانی شد.');
     }
 
+    public function changePassword(Request $request, User $user)
+    {
+        $request->validate([
+            'password' => 'required|string|min:8|confirmed',
+        ], [
+            'password.required' => 'رمز عبور الزامی است.',
+            'password.min' => 'رمز عبور باید حداقل ۸ کاراکتر باشد.',
+            'password.confirmed' => 'تکرار رمز عبور مطابقت ندارد.',
+        ]);
+
+        $user->update([
+            'password' => \Illuminate\Support\Facades\Hash::make($request->password),
+        ]);
+
+        return redirect()
+            ->route('admin.users.show', $user)
+            ->with('success', 'رمز عبور کاربر با موفقیت تغییر یافت.');
+    }
+
     public function export(Request $request)
     {
         $roleLabels = ['admin' => 'مدیر', 'seller' => 'فروشنده', 'buyer' => 'خریدار'];

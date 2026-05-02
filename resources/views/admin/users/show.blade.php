@@ -119,6 +119,36 @@
     </div>
     @endif
 
+    {{-- تغییر پسورد کاربر --}}
+    <div class="bg-white rounded-xl border border-gray-200 p-6 mb-6">
+        <h3 class="text-lg font-bold text-gray-900 mb-4 flex items-center gap-2">
+            <span class="material-symbols-outlined">lock_reset</span>
+            تغییر رمز عبور کاربر
+        </h3>
+        <form action="{{ route('admin.users.change-password', $user) }}" method="POST" class="space-y-4">
+            @csrf
+            @method('PUT')
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">رمز عبور جدید</label>
+                    <input type="password" name="password" minlength="8"
+                           class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                           placeholder="حداقل ۸ کاراکتر" required>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">تکرار رمز عبور جدید</label>
+                    <input type="password" name="password_confirmation" minlength="8"
+                           class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                           placeholder="تکرار رمز عبور" required>
+                </div>
+            </div>
+            <button type="submit" class="px-6 py-2.5 bg-orange-600 text-white rounded-lg hover:bg-orange-700 font-bold flex items-center gap-2">
+                <span class="material-symbols-outlined text-[18px]">lock_reset</span>
+                تغییر رمز عبور
+            </button>
+        </form>
+    </div>
+
     <!-- Stats Cards - Different for Buyer vs Seller -->
     @if($user->role === 'buyer')
     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
@@ -278,7 +308,7 @@
             <div>
                 <p class="text-sm text-gray-500">نام فروشگاه</p>
                 <p class="text-base font-medium text-gray-900 mt-1">
-                    {{ $user->store->name ?: 'فروشگاه ' . $user->name }}
+                    {{ $user->store->store_name ?: ($user->store->name ?: 'بدون نام') }}
                 </p>
             </div>
             @if($user->store->description)

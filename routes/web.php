@@ -327,6 +327,7 @@ Route::middleware('auth')->group(function () {
         Route::post('/users/{user}/activate', [\App\Http\Controllers\Admin\UserController::class, 'activate'])->name('admin.users.activate');
         Route::post('/users/{user}/verify-email', [\App\Http\Controllers\Admin\UserController::class, 'verifyEmail'])->name('admin.users.verify-email');
         Route::post('/users/{user}/adjust-wallet', [\App\Http\Controllers\Admin\UserController::class, 'adjustWallet'])->name('admin.users.adjustWallet');
+        Route::put('/users/{user}/change-password', [\App\Http\Controllers\Admin\UserController::class, 'changePassword'])->name('admin.users.change-password');
         
         // Seller Management
         Route::get('/sellers', [\App\Http\Controllers\Admin\SellerController::class, 'index'])->name('admin.sellers.index');
