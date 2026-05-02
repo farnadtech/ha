@@ -230,6 +230,10 @@
                               {{ request()->routeIs('admin.listings.*') ? 'bg-primary/10 text-primary font-bold' : 'text-gray-600 hover:bg-gray-100 hover:text-gray-900 font-medium' }}">
                         <span class="material-symbols-outlined text-[18px]">sell</span>
                         <span>مدیریت آگهی‌ها</span>
+                        @php $pendingChangesCount = \App\Models\ListingPendingChange::pending()->count(); @endphp
+                        @if($pendingChangesCount > 0)
+                            <span class="bg-orange-500 text-white text-[10px] px-1.5 py-0.5 rounded-full mr-auto">@persian($pendingChangesCount)</span>
+                        @endif
                     </a>
                     <a href="{{ route('admin.categories.index') }}"
                        class="nav-item flex items-center gap-3 px-3 py-2.5 rounded-xl transition-colors text-sm

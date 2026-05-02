@@ -350,7 +350,7 @@ class ListingController extends Controller
         ];
 
         // Get listings with pagination
-        $listings = $query->with(['category', 'images'])
+        $listings = $query->with(['category.parent', 'images'])
             ->withCount('bids')
             ->orderBy('created_at', 'desc')
             ->paginate(20)

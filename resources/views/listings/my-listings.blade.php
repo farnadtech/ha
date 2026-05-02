@@ -74,7 +74,17 @@
                                             @endif
                                             <div>
                                                 <p class="text-sm font-bold text-gray-900">{{ $listing->title }}</p>
-                                                <p class="text-xs text-gray-500">{{ $listing->category->name ?? 'بدون دسته' }}</p>
+                                                <p class="text-xs text-gray-500">
+                                                    @if($listing->category)
+                                                        @if($listing->category->parent)
+                                                            {{ $listing->category->parent->name }} / {{ $listing->category->name }}
+                                                        @else
+                                                            {{ $listing->category->name }}
+                                                        @endif
+                                                    @else
+                                                        بدون دسته
+                                                    @endif
+                                                </p>
                                             </div>
                                         </div>
                                     </td>
