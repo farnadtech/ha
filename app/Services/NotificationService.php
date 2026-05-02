@@ -31,7 +31,13 @@ class NotificationService
 
     private function adminListingPath(int|string $listingId): string
     {
-        return url('/admin/listings/' . $listingId);
+        try {
+            $listing = \App\Models\Listing::find($listingId);
+            if ($listing) {
+                return route('admin.listings.manage', $listing);
+            }
+        } catch (\Throwable $e) {}
+        return route('admin.listings.index');
     }
 
     private function adminOrderPath(int|string $orderId): string

@@ -62,13 +62,11 @@ class NotificationController extends Controller
         // If notification has a link, redirect to it
         if ($notification->link) {
             $link = $notification->link;
-            
-            // If it's a full URL, use it directly
+            // تبدیل URL کامل به path نسبی
             if (str_starts_with($link, 'http://') || str_starts_with($link, 'https://')) {
-                return redirect($link);
+                $parsed = parse_url($link);
+                $link = ($parsed['path'] ?? '/') . (isset($parsed['query']) ? '?' . $parsed['query'] : '');
             }
-            
-            // Otherwise treat as relative path
             return redirect($link);
         }
 
