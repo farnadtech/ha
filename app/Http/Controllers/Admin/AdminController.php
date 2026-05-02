@@ -13,10 +13,33 @@ class AdminController extends Controller
     public function dashboard()
     {
         $now = now();
-        $monthAgo = $now->copy()->startOfMonth();
-        $twoMonthsAgo = $now->copy()->subMonth()->startOfMonth();
-        $prevMonthEnd = $now->copy()->subMonth()->endOfMonth();
-        $weekAgo = $now->copy()->subDays(7);
+
+        // محاسبه ابتدا و انتهای ماه شمسی جاری و قبلی
+        $jalaliNow    = \Morilog\Jalali\Jalalian::fromCarbon($now);
+        $jYear        = $jalaliNow->getYear();
+        $jMonth       = $jalaliNow->getMonth();
+
+        // ابتدای ماه شمسی جاری → میلادی
+        $monthAgo = \Morilog\Jalali\Jalalian::fromFormat('Y/m/d', sprintf('%d/%02d/01', $jYear, $jMonth))
+            ->toCarbon()->startOfDay();
+
+        // ماه قبل شمسی
+        if ($jMonth === 1) {
+            $prevJYear  = $jYear - 1;
+            $prevJMonth = 12;
+        } else {
+            $prevJYear  = $jYear;
+            $prevJMonth = $jMonth - 1;
+        }
+        // تعداد روزهای ماه قبل (ماه‌های ۱-۶ = ۳۱ روز، ۷-۱۱ = ۳۰ روز، ۱۲ = ۲۹/۳۰)
+        $prevMonthDays = $prevJMonth <= 6 ? 31 : ($prevJMonth <= 11 ? 30 : (\Morilog\Jalali\Jalalian::isLeapYear($prevJYear) ? 30 : 29));
+
+        $twoMonthsAgo = \Morilog\Jalali\Jalalian::fromFormat('Y/m/d', sprintf('%d/%02d/01', $prevJYear, $prevJMonth))
+            ->toCarbon()->startOfDay();
+        $prevMonthEnd = \Morilog\Jalali\Jalalian::fromFormat('Y/m/d', sprintf('%d/%02d/%02d', $prevJYear, $prevJMonth, $prevMonthDays))
+            ->toCarbon()->endOfDay();
+
+        $weekAgo     = $now->copy()->subDays(7);
         $twoWeeksAgo = $now->copy()->subDays(14);
 
         // درآمد سایت = واریزی‌های کمیسیون به کیف پول سایت
