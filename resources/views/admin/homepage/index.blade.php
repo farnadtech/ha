@@ -408,6 +408,14 @@ function buildConfigFromForm(form, id) {
         delete config.remove_image;
     }
 
+    // نگه داشتن عکس‌های بنر کناری قبلی
+    if (stored?.config?.side_banner1_image && config.side_banner1_image === undefined) {
+        config.side_banner1_image = stored.config.side_banner1_image;
+    }
+    if (stored?.config?.side_banner2_image && config.side_banner2_image === undefined) {
+        config.side_banner2_image = stored.config.side_banner2_image;
+    }
+
     return config;
 }
 

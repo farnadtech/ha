@@ -104,6 +104,14 @@ class HomepageController extends Controller
                     $config['custom_image'] = $block['config']['custom_image'] ?? null;
                 }
 
+                // حفظ عکس‌های بنر کناری اگر فایل جدید آپلود نشده
+                if (!isset($config['side_banner1_image'])) {
+                    $config['side_banner1_image'] = $block['config']['side_banner1_image'] ?? null;
+                }
+                if (!isset($config['side_banner2_image'])) {
+                    $config['side_banner2_image'] = $block['config']['side_banner2_image'] ?? null;
+                }
+
                 // آپلود تصاویر بنرها (banner_image_0, banner_image_1, ...)
                 if (isset($config['banners']) && is_array($config['banners'])) {
                     foreach ($config['banners'] as $idx => &$banner) {
