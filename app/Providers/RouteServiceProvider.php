@@ -28,8 +28,10 @@ class RouteServiceProvider extends ServiceProvider
 
         // Custom binding: listing در admin می‌تواند slug یا ID باشد
         Route::bind('listing', function ($value, $route) {
-            // بررسی اینکه آیا در مسیر admin هستیم از طریق request path
-            $isAdmin = request()->is('admin/*') || str_contains($route->uri() ?? '', 'admin');
+            // بررسی اینکه آیا در مسیر admin هستیم
+            // از path کامل request استفاده می‌کنیم
+            $path = request()->path(); // مثلاً: admin/listings/3/manage یا public/admin/listings/3/manage
+            $isAdmin = str_contains($path, 'admin/listings') || str_contains($path, 'admin/listing');
 
             // اگر در admin هستیم و مقدار عدد است، با ID پیدا کن
             if ($isAdmin && is_numeric($value)) {
