@@ -266,6 +266,13 @@
                                         <span class="material-symbols-outlined text-[20px]">play_circle</span>
                                     </button>
                                 @endif
+
+                                {{-- دکمه حذف کامل --}}
+                                <button onclick="deleteListing('{{ $listing->slug }}', '{{ addslashes($listing->title) }}')" 
+                                        class="text-red-600 hover:text-red-800" 
+                                        title="حذف کامل آگهی">
+                                    <span class="material-symbols-outlined text-[20px]">delete_forever</span>
+                                </button>
                             </div>
                         </td>
                     </tr>
@@ -518,6 +525,43 @@ function exportListings() {
         text: 'قابلیت خروجی Excel به زودی اضافه خواهد شد',
         icon: 'info',
         confirmButtonColor: '#3b82f6'
+    });
+}
+
+function deleteListing(listingId, listingTitle) {
+    Swal.fire({
+        title: 'حذف کامل آگهی',
+        html: `آیا از حذف کامل آگهی <strong>"${listingTitle}"</strong> اطمینان دارید؟<br><br><span style="color:#ef4444">این عمل غیرقابل بازگشت است.</span>`,
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonColor: '#ef4444',
+        cancelButtonColor: '#6b7280',
+        confirmButtonText: 'بله، حذف کن',
+        cancelButtonText: 'انصراف',
+    }).then((result) => {
+        if (result.isConfirmed) {
+            fetch(baseUrl + '/admin/listings/' + listingId, {
+                method: 'DELETE',
+                headers: {
+                    'X-CSRF-TOKEN': csrfToken,
+                    'Accept': 'application/json',
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    Swal.fire({
+                        title: 'حذف شد!',
+                        text: 'آگهی با موفقیت حذف شد',
+                        icon: 'success',
+                        confirmButtonColor: '#10b981'
+                    }).then(() => location.reload());
+                } else {
+                    Swal.fire({ title: 'خطا!', text: data.message || 'خطا در حذف آگهی', icon: 'error', confirmButtonColor: '#ef4444' });
+                }
+            })
+            .catch(() => Swal.fire({ title: 'خطا!', text: 'خطا در ارتباط با سرور', icon: 'error', confirmButtonColor: '#ef4444' }));
+        }
     });
 }
 </script>

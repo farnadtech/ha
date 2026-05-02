@@ -754,10 +754,17 @@ class ListingController extends Controller
             // حذف آگهی
             $listing->delete();
 
+            if (request()->wantsJson()) {
+                return response()->json(['success' => true, 'message' => 'آگهی با موفقیت حذف شد.']);
+            }
+
             return redirect()
                 ->route('admin.listings.index')
                 ->with('success', 'آگهی با موفقیت حذف شد.');
         } catch (\Exception $e) {
+            if (request()->wantsJson()) {
+                return response()->json(['success' => false, 'message' => $e->getMessage()], 500);
+            }
             return redirect()
                 ->back()
                 ->with('error', 'خطا در حذف آگهی: ' . $e->getMessage());

@@ -109,6 +109,12 @@
                 فعال‌سازی مجدد
             </button>
             @endif
+
+            {{-- دکمه حذف کامل آگهی --}}
+            <button onclick="confirmDeleteListing()" class="px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 flex items-center gap-2 text-sm font-medium transition-colors">
+                <span class="material-symbols-outlined text-[18px]">delete_forever</span>
+                حذف کامل آگهی
+            </button>
         </div>
     </div>
 
@@ -1406,6 +1412,34 @@ function confirmActivate() {
                 }
             })
             .catch(error => handleFetchError(error, 'خطا در فعال‌سازی مزایده'));
+        }
+    );
+}
+
+function confirmDeleteListing() {
+    showConfirmModal(
+        'حذف کامل آگهی',
+        'آیا از حذف کامل این آگهی اطمینان دارید؟ این عمل غیرقابل بازگشت است و تمام تصاویر، پیشنهادات و اطلاعات مرتبط حذف خواهند شد.',
+        'حذف کامل',
+        'انصراف',
+        () => {
+            fetch(`{{ route('admin.listings.destroy', $listing) }}`, {
+                method: 'DELETE',
+                headers: {
+                    'X-CSRF-TOKEN': '{{ csrf_token() }}',
+                    'Accept': 'application/json'
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    showNotification('آگهی با موفقیت حذف شد', 'success');
+                    setTimeout(() => window.location.href = '{{ route('admin.listings.index') }}', 1500);
+                } else {
+                    showNotification('خطا در حذف آگهی: ' + (data.message || ''), 'error');
+                }
+            })
+            .catch(error => handleFetchError(error, 'خطا در حذف آگهی'));
         }
     );
 }
