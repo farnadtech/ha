@@ -153,19 +153,90 @@
                     <span class="material-symbols-outlined text-primary text-lg">menu</span>
                     لینک‌های منوی هدر (اختیاری)
                 </h3>
-                <div id="nav-links-container" class="space-y-2 mb-3">
+                <div id="nav-links-container" class="space-y-3 mb-3">
                     @foreach($settings['header_nav_links'] as $i => $link)
-                    <div class="nav-link-row grid gap-2 p-3 bg-gray-50 rounded-lg" style="grid-template-columns:1fr 1fr 120px auto;" data-index="{{ $i }}">
-                        <div><label class="text-xs text-gray-500 block mb-1">عنوان</label>
-                            <input type="text" name="header_nav_links[label][]" value="{{ $link['label'] }}" class="w-full px-2 py-1.5 border border-gray-300 rounded text-sm"></div>
-                        <div><label class="text-xs text-gray-500 block mb-1">لینک</label>
-                            <input type="text" name="header_nav_links[url][]" value="{{ $link['url'] }}" class="w-full px-2 py-1.5 border border-gray-300 rounded text-sm" placeholder="/listings"></div>
-                        <div><label class="text-xs text-gray-500 block mb-1">آیکون</label>
-                            <input type="text" name="header_nav_links[icon][]" value="{{ $link['icon'] ?? '' }}" class="w-full px-2 py-1.5 border border-gray-300 rounded text-sm" placeholder="home"></div>
-                        <div class="flex items-end pb-0.5">
-                            <button type="button" onclick="this.closest('.nav-link-row').remove()"
-                                    class="p-1.5 border border-red-200 rounded bg-red-50 text-red-500 hover:bg-red-100">
-                                <span class="material-symbols-outlined text-sm">delete</span>
+                    <div class="nav-link-row border border-gray-200 rounded-xl overflow-hidden" data-index="{{ $i }}">
+                        {{-- ردیف اصلی --}}
+                        <div class="grid gap-2 p-3 bg-gray-50 items-end" style="grid-template-columns:1fr 1fr 110px auto auto;">
+                            <div>
+                                <label class="text-xs text-gray-500 block mb-1">عنوان</label>
+                                <input type="text" name="header_nav_links[label][]" value="{{ $link['label'] }}" class="w-full px-2 py-1.5 border border-gray-300 rounded text-sm">
+                            </div>
+                            <div>
+                                <label class="text-xs text-gray-500 block mb-1">لینک</label>
+                                <input type="text" name="header_nav_links[url][]" value="{{ $link['url'] }}" class="w-full px-2 py-1.5 border border-gray-300 rounded text-sm" placeholder="/listings">
+                            </div>
+                            <div>
+                                <label class="text-xs text-gray-500 block mb-1">آیکون</label>
+                                <input type="text" name="header_nav_links[icon][]" value="{{ $link['icon'] ?? '' }}" class="w-full px-2 py-1.5 border border-gray-300 rounded text-sm" placeholder="home">
+                            </div>
+                            <div class="flex items-end gap-1">
+                                <button type="button" onclick="toggleChildren(this)"
+                                        class="p-1.5 border border-blue-200 rounded bg-blue-50 text-blue-600 hover:bg-blue-100" title="زیرمنو">
+                                    <span class="material-symbols-outlined text-sm">expand_more</span>
+                                </button>
+                                <button type="button" onclick="this.closest('.nav-link-row').remove()"
+                                        class="p-1.5 border border-red-200 rounded bg-red-50 text-red-500 hover:bg-red-100">
+                                    <span class="material-symbols-outlined text-sm">delete</span>
+                                </button>
+                            </div>
+                        </div>
+                        {{-- زیرمنو سطح ۱ --}}
+                        <div class="children-container {{ count($link['children'] ?? []) > 0 ? '' : 'hidden' }} border-t border-gray-200 bg-white p-3 space-y-2">
+                            <p class="text-xs font-semibold text-gray-500 mb-2">زیرمنو سطح ۱</p>
+                            <div class="child-rows space-y-2">
+                                @foreach($link['children'] ?? [] as $j => $child)
+                                <div class="child-row border border-gray-100 rounded-lg overflow-hidden">
+                                    <div class="grid gap-2 p-2 bg-blue-50 items-end" style="grid-template-columns:1fr 1fr 100px auto auto;">
+                                        <div>
+                                            <label class="text-xs text-gray-400 block mb-1">عنوان</label>
+                                            <input type="text" name="header_nav_links[child_label][{{ $i }}][]" value="{{ $child['label'] }}" class="w-full px-2 py-1.5 border border-gray-300 rounded text-sm">
+                                        </div>
+                                        <div>
+                                            <label class="text-xs text-gray-400 block mb-1">لینک</label>
+                                            <input type="text" name="header_nav_links[child_url][{{ $i }}][]" value="{{ $child['url'] }}" class="w-full px-2 py-1.5 border border-gray-300 rounded text-sm">
+                                        </div>
+                                        <div>
+                                            <label class="text-xs text-gray-400 block mb-1">آیکون</label>
+                                            <input type="text" name="header_nav_links[child_icon][{{ $i }}][]" value="{{ $child['icon'] ?? '' }}" class="w-full px-2 py-1.5 border border-gray-300 rounded text-sm">
+                                        </div>
+                                        <div class="flex items-end gap-1">
+                                            <button type="button" onclick="toggleGrandchildren(this)"
+                                                    class="p-1.5 border border-purple-200 rounded bg-purple-50 text-purple-600 hover:bg-purple-100" title="زیرمنو سطح ۲">
+                                                <span class="material-symbols-outlined text-sm">expand_more</span>
+                                            </button>
+                                            <button type="button" onclick="this.closest('.child-row').remove()"
+                                                    class="p-1.5 border border-red-200 rounded bg-red-50 text-red-500">
+                                                <span class="material-symbols-outlined text-sm">delete</span>
+                                            </button>
+                                        </div>
+                                    </div>
+                                    {{-- زیرمنو سطح ۲ --}}
+                                    <div class="grandchildren-container {{ count($child['children'] ?? []) > 0 ? '' : 'hidden' }} border-t border-gray-100 bg-purple-50 p-2 space-y-1">
+                                        <p class="text-xs font-semibold text-gray-400 mb-1">زیرمنو سطح ۲</p>
+                                        <div class="grand-rows space-y-1">
+                                            @foreach($child['children'] ?? [] as $k => $grand)
+                                            <div class="grand-row grid gap-2 items-center" style="grid-template-columns:1fr 1fr 90px auto;">
+                                                <input type="text" name="header_nav_links[grand_label][{{ $i }}][{{ $j }}][]" value="{{ $grand['label'] }}" class="px-2 py-1 border border-gray-300 rounded text-xs" placeholder="عنوان">
+                                                <input type="text" name="header_nav_links[grand_url][{{ $i }}][{{ $j }}][]" value="{{ $grand['url'] }}" class="px-2 py-1 border border-gray-300 rounded text-xs" placeholder="/url">
+                                                <input type="text" name="header_nav_links[grand_icon][{{ $i }}][{{ $j }}][]" value="{{ $grand['icon'] ?? '' }}" class="px-2 py-1 border border-gray-300 rounded text-xs" placeholder="آیکون">
+                                                <button type="button" onclick="this.closest('.grand-row').remove()" class="p-1 border border-red-200 rounded bg-red-50 text-red-500">
+                                                    <span class="material-symbols-outlined text-xs">delete</span>
+                                                </button>
+                                            </div>
+                                            @endforeach
+                                        </div>
+                                        <button type="button" onclick="addGrandchild(this, {{ $i }}, {{ $j }})"
+                                                class="mt-1 text-xs text-purple-600 flex items-center gap-1 hover:underline">
+                                            <span class="material-symbols-outlined text-xs">add</span> افزودن سطح ۲
+                                        </button>
+                                    </div>
+                                </div>
+                                @endforeach
+                            </div>
+                            <button type="button" onclick="addChild(this, {{ $i }})"
+                                    class="mt-1 text-xs text-blue-600 flex items-center gap-1 hover:underline">
+                                <span class="material-symbols-outlined text-xs">add</span> افزودن زیرمنو
                             </button>
                         </div>
                     </div>
@@ -660,27 +731,104 @@ document.addEventListener('keydown', e => {
 });
 
 // Nav links
+function toggleChildren(btn) {
+    const container = btn.closest('.nav-link-row').querySelector('.children-container');
+    container.classList.toggle('hidden');
+    btn.querySelector('.material-symbols-outlined').textContent =
+        container.classList.contains('hidden') ? 'expand_more' : 'expand_less';
+}
+
+function toggleGrandchildren(btn) {
+    const container = btn.closest('.child-row').querySelector('.grandchildren-container');
+    container.classList.toggle('hidden');
+    btn.querySelector('.material-symbols-outlined').textContent =
+        container.classList.contains('hidden') ? 'expand_more' : 'expand_less';
+}
+
 function addNavLink() {
     const c = document.getElementById('nav-links-container');
     const i = c.querySelectorAll('.nav-link-row').length;
     const div = document.createElement('div');
-    div.className = 'nav-link-row grid gap-2 p-3 bg-gray-50 rounded-lg';
-    div.style.gridTemplateColumns = '1fr 1fr 120px auto';
+    div.className = 'nav-link-row border border-gray-200 rounded-xl overflow-hidden';
     div.setAttribute('data-index', i);
     div.innerHTML = `
-        <div><label class="text-xs text-gray-500 block mb-1">عنوان</label>
-            <input type="text" name="header_nav_links[label][]" class="w-full px-2 py-1.5 border border-gray-300 rounded text-sm"></div>
-        <div><label class="text-xs text-gray-500 block mb-1">لینک</label>
-            <input type="text" name="header_nav_links[url][]" class="w-full px-2 py-1.5 border border-gray-300 rounded text-sm" placeholder="/listings"></div>
-        <div><label class="text-xs text-gray-500 block mb-1">آیکون</label>
-            <input type="text" name="header_nav_links[icon][]" class="w-full px-2 py-1.5 border border-gray-300 rounded text-sm" placeholder="home"></div>
-        <div class="flex items-end pb-0.5">
-            <button type="button" onclick="this.closest('.nav-link-row').remove()"
-                    class="p-1.5 border border-red-200 rounded bg-red-50 text-red-500">
-                <span class="material-symbols-outlined text-sm">delete</span>
+        <div class="grid gap-2 p-3 bg-gray-50 items-end" style="grid-template-columns:1fr 1fr 110px auto auto;">
+            <div><label class="text-xs text-gray-500 block mb-1">عنوان</label>
+                <input type="text" name="header_nav_links[label][]" class="w-full px-2 py-1.5 border border-gray-300 rounded text-sm"></div>
+            <div><label class="text-xs text-gray-500 block mb-1">لینک</label>
+                <input type="text" name="header_nav_links[url][]" class="w-full px-2 py-1.5 border border-gray-300 rounded text-sm" placeholder="/listings"></div>
+            <div><label class="text-xs text-gray-500 block mb-1">آیکون</label>
+                <input type="text" name="header_nav_links[icon][]" class="w-full px-2 py-1.5 border border-gray-300 rounded text-sm" placeholder="home"></div>
+            <div class="flex items-end gap-1">
+                <button type="button" onclick="toggleChildren(this)"
+                        class="p-1.5 border border-blue-200 rounded bg-blue-50 text-blue-600 hover:bg-blue-100" title="زیرمنو">
+                    <span class="material-symbols-outlined text-sm">expand_more</span>
+                </button>
+                <button type="button" onclick="this.closest('.nav-link-row').remove()"
+                        class="p-1.5 border border-red-200 rounded bg-red-50 text-red-500">
+                    <span class="material-symbols-outlined text-sm">delete</span>
+                </button>
+            </div>
+        </div>
+        <div class="children-container hidden border-t border-gray-200 bg-white p-3 space-y-2">
+            <p class="text-xs font-semibold text-gray-500 mb-2">زیرمنو سطح ۱</p>
+            <div class="child-rows space-y-2"></div>
+            <button type="button" onclick="addChild(this, ${i})"
+                    class="mt-1 text-xs text-blue-600 flex items-center gap-1 hover:underline">
+                <span class="material-symbols-outlined text-xs">add</span> افزودن زیرمنو
             </button>
         </div>`;
     c.appendChild(div);
+}
+
+function addChild(btn, parentIdx) {
+    const childRows = btn.closest('.children-container').querySelector('.child-rows');
+    const j = childRows.querySelectorAll('.child-row').length;
+    const div = document.createElement('div');
+    div.className = 'child-row border border-gray-100 rounded-lg overflow-hidden';
+    div.innerHTML = `
+        <div class="grid gap-2 p-2 bg-blue-50 items-end" style="grid-template-columns:1fr 1fr 100px auto auto;">
+            <div><label class="text-xs text-gray-400 block mb-1">عنوان</label>
+                <input type="text" name="header_nav_links[child_label][${parentIdx}][]" class="w-full px-2 py-1.5 border border-gray-300 rounded text-sm"></div>
+            <div><label class="text-xs text-gray-400 block mb-1">لینک</label>
+                <input type="text" name="header_nav_links[child_url][${parentIdx}][]" class="w-full px-2 py-1.5 border border-gray-300 rounded text-sm"></div>
+            <div><label class="text-xs text-gray-400 block mb-1">آیکون</label>
+                <input type="text" name="header_nav_links[child_icon][${parentIdx}][]" class="w-full px-2 py-1.5 border border-gray-300 rounded text-sm"></div>
+            <div class="flex items-end gap-1">
+                <button type="button" onclick="toggleGrandchildren(this)"
+                        class="p-1.5 border border-purple-200 rounded bg-purple-50 text-purple-600 hover:bg-purple-100">
+                    <span class="material-symbols-outlined text-sm">expand_more</span>
+                </button>
+                <button type="button" onclick="this.closest('.child-row').remove()"
+                        class="p-1.5 border border-red-200 rounded bg-red-50 text-red-500">
+                    <span class="material-symbols-outlined text-sm">delete</span>
+                </button>
+            </div>
+        </div>
+        <div class="grandchildren-container hidden border-t border-gray-100 bg-purple-50 p-2 space-y-1">
+            <p class="text-xs font-semibold text-gray-400 mb-1">زیرمنو سطح ۲</p>
+            <div class="grand-rows space-y-1"></div>
+            <button type="button" onclick="addGrandchild(this, ${parentIdx}, ${j})"
+                    class="mt-1 text-xs text-purple-600 flex items-center gap-1 hover:underline">
+                <span class="material-symbols-outlined text-xs">add</span> افزودن سطح ۲
+            </button>
+        </div>`;
+    childRows.appendChild(div);
+}
+
+function addGrandchild(btn, parentIdx, childIdx) {
+    const grandRows = btn.closest('.grandchildren-container').querySelector('.grand-rows');
+    const div = document.createElement('div');
+    div.className = 'grand-row grid gap-2 items-center';
+    div.style.gridTemplateColumns = '1fr 1fr 90px auto';
+    div.innerHTML = `
+        <input type="text" name="header_nav_links[grand_label][${parentIdx}][${childIdx}][]" class="px-2 py-1 border border-gray-300 rounded text-xs" placeholder="عنوان">
+        <input type="text" name="header_nav_links[grand_url][${parentIdx}][${childIdx}][]" class="px-2 py-1 border border-gray-300 rounded text-xs" placeholder="/url">
+        <input type="text" name="header_nav_links[grand_icon][${parentIdx}][${childIdx}][]" class="px-2 py-1 border border-gray-300 rounded text-xs" placeholder="آیکون">
+        <button type="button" onclick="this.closest('.grand-row').remove()" class="p-1 border border-red-200 rounded bg-red-50 text-red-500">
+            <span class="material-symbols-outlined text-xs">delete</span>
+        </button>`;
+    grandRows.appendChild(div);
 }
 
 // Bottom links

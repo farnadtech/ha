@@ -668,13 +668,6 @@
                             <span class="material-symbols-outlined text-gray-400">add_circle</span>ایجاد آگهی
                         </a>
                     @endif
-                    <div class="border-t border-gray-100 my-2"></div>
-                    <form method="POST" action="{{ route('logout') }}">
-                        @csrf
-                        <button type="submit" class="w-full flex items-center gap-3 px-3 py-2.5 text-red-600 hover:bg-red-50 rounded-xl transition-colors text-right">
-                            <span class="material-symbols-outlined">logout</span>خروج
-                        </button>
-                    </form>
                 @else
                     <a href="{{ route('login') }}" class="flex items-center gap-3 px-3 py-2.5 text-primary font-bold hover:bg-primary/5 rounded-xl transition-colors">
                         <span class="material-symbols-outlined">person</span>ورود / ثبت نام
@@ -683,10 +676,74 @@
                 @if($thCats || count($thNav) > 0)
                     <div class="border-t border-gray-100 my-2"></div>
                     @foreach($thNav as $navLink)
+                        @if(!empty($navLink['children']))
+                        {{-- موبایل: لینک با زیرمنو accordion --}}
+                        <div x-data="{ open: false }">
+                            <div class="flex items-center">
+                                @if(!empty($navLink['url']) && $navLink['url'] !== '#')
+                                <a href="{{ $navLink['url'] }}"
+                                   class="flex items-center gap-3 flex-1 px-3 py-2.5 text-gray-700 hover:bg-gray-50 rounded-xl transition-colors">
+                                    @if(!empty($navLink['icon']))<span class="material-symbols-outlined text-gray-400">{{ $navLink['icon'] }}</span>@endif
+                                    <span>{{ $navLink['label'] ?? '' }}</span>
+                                </a>
+                                @else
+                                <span class="flex items-center gap-3 flex-1 px-3 py-2.5 text-gray-700">
+                                    @if(!empty($navLink['icon']))<span class="material-symbols-outlined text-gray-400">{{ $navLink['icon'] }}</span>@endif
+                                    <span>{{ $navLink['label'] ?? '' }}</span>
+                                </span>
+                                @endif
+                                <button @click="open = !open"
+                                        class="px-3 py-2.5 text-gray-400 hover:bg-gray-50 rounded-xl transition-colors">
+                                    <span class="material-symbols-outlined text-[18px] transition-transform" :class="open ? 'rotate-180' : ''">expand_more</span>
+                                </button>
+                            </div>
+                            <div x-show="open" x-transition class="pr-4 space-y-0.5">
+                                @foreach($navLink['children'] as $child)
+                                    @if(!empty($child['children']))
+                                    {{-- سطح ۲ accordion --}}
+                                    <div x-data="{ open2: false }">
+                                        <div class="flex items-center">
+                                            @if(!empty($child['url']) && $child['url'] !== '#')
+                                            <a href="{{ $child['url'] }}"
+                                               class="flex items-center gap-2 flex-1 px-3 py-2 text-sm text-gray-700 hover:bg-gray-50 rounded-xl transition-colors">
+                                                @if(!empty($child['icon']))<span class="material-symbols-outlined text-gray-400 text-[16px]">{{ $child['icon'] }}</span>@endif
+                                                <span>{{ $child['label'] ?? '' }}</span>
+                                            </a>
+                                            @else
+                                            <span class="flex items-center gap-2 flex-1 px-3 py-2 text-sm text-gray-700">
+                                                @if(!empty($child['icon']))<span class="material-symbols-outlined text-gray-400 text-[16px]">{{ $child['icon'] }}</span>@endif
+                                                <span>{{ $child['label'] ?? '' }}</span>
+                                            </span>
+                                            @endif
+                                            <button @click="open2 = !open2"
+                                                    class="px-2 py-2 text-gray-400 hover:bg-gray-50 rounded-xl transition-colors">
+                                                <span class="material-symbols-outlined text-[16px] transition-transform" :class="open2 ? 'rotate-180' : ''">expand_more</span>
+                                            </button>
+                                        </div>
+                                        <div x-show="open2" x-transition class="pr-4 space-y-0.5">
+                                            @foreach($child['children'] as $grand)
+                                            <a href="{{ $grand['url'] ?? '#' }}" class="flex items-center gap-2 px-3 py-1.5 text-xs text-gray-600 hover:bg-gray-50 rounded-xl transition-colors">
+                                                @if(!empty($grand['icon']))<span class="material-symbols-outlined text-gray-400 text-[14px]">{{ $grand['icon'] }}</span>@endif
+                                                {{ $grand['label'] ?? '' }}
+                                            </a>
+                                            @endforeach
+                                        </div>
+                                    </div>
+                                    @else
+                                    <a href="{{ $child['url'] ?? '#' }}" class="flex items-center gap-2 px-3 py-2 text-sm text-gray-600 hover:bg-gray-50 rounded-xl transition-colors">
+                                        @if(!empty($child['icon']))<span class="material-symbols-outlined text-gray-400 text-[16px]">{{ $child['icon'] }}</span>@endif
+                                        {{ $child['label'] ?? '' }}
+                                    </a>
+                                    @endif
+                                @endforeach
+                            </div>
+                        </div>
+                        @else
                         <a href="{{ $navLink['url'] ?? '#' }}" class="flex items-center gap-3 px-3 py-2.5 text-gray-700 hover:bg-gray-50 rounded-xl transition-colors">
                             @if(!empty($navLink['icon']))<span class="material-symbols-outlined text-gray-400">{{ $navLink['icon'] }}</span>@endif
                             {{ $navLink['label'] ?? '' }}
                         </a>
+                        @endif
                     @endforeach
                     @if($thDiscount)
                         <a href="{{ $thDiscountUrl }}" class="flex items-center gap-3 px-3 py-2.5 text-red-500 hover:bg-red-50 rounded-xl transition-colors">
@@ -758,6 +815,15 @@
                         @endif
                     @endforeach
                 @endif
+                @auth
+                <div class="border-t border-gray-100 my-2"></div>
+                <form method="POST" action="{{ route('logout') }}">
+                    @csrf
+                    <button type="submit" class="w-full flex items-center gap-3 px-3 py-2.5 text-red-600 hover:bg-red-50 rounded-xl transition-colors text-right">
+                        <span class="material-symbols-outlined">logout</span>خروج
+                    </button>
+                </form>
+                @endauth
             </nav>
         </div>
         <script>
@@ -782,10 +848,58 @@
                 <nav class="flex items-center gap-4 h-12">
                     @if($thCats)<x-category-megamenu />@endif
                     @foreach($thNav as $navLink)
+                    @if(!empty($navLink['children']))
+                    {{-- لینک با dropdown - JS-based --}}
+                    <div class="relative h-full flex items-center nav-dropdown-parent">
+                        <a href="{{ $navLink['url'] ?? '#' }}"
+                           class="flex items-center gap-1 text-sm hover:text-primary transition-colors px-2 h-full whitespace-nowrap"
+                           style="color:{{ $thTextColor }};">
+                            @if(!empty($navLink['icon']))<span class="material-symbols-outlined text-base">{{ $navLink['icon'] }}</span>@endif
+                            {{ $navLink['label'] ?? '' }}
+                            <span class="material-symbols-outlined text-sm">expand_more</span>
+                        </a>
+                        {{-- Dropdown سطح ۱ — position:relative تا سطح ۲ نسبت به این قرار بگیره --}}
+                        <div class="nav-dropdown absolute top-full right-0 min-w-[200px] bg-white border border-gray-200 rounded-xl shadow-lg z-50 py-1 hidden" style="position:absolute;">
+                            @foreach($navLink['children'] as $child)
+                            @if(!empty($child['children']))
+                            {{-- آیتم با زیرمنو سطح ۲ --}}
+                            <div class="nav-dropdown-parent-sub" style="position:relative;">
+                                <a href="{{ $child['url'] ?? '#' }}"
+                                   class="flex items-center justify-between gap-2 px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 hover:text-primary transition-colors">
+                                    <span class="flex items-center gap-2">
+                                        @if(!empty($child['icon']))<span class="material-symbols-outlined text-base">{{ $child['icon'] }}</span>@endif
+                                        {{ $child['label'] ?? '' }}
+                                    </span>
+                                    <span class="material-symbols-outlined text-sm">chevron_left</span>
+                                </a>
+                                {{-- Dropdown سطح ۲ — right:100% نسبت به parent-sub --}}
+                                <div class="nav-dropdown-sub hidden" style="position:absolute; top:0; right:100%; min-width:180px; background:#fff; border:1px solid #e5e7eb; border-radius:12px; box-shadow:0 10px 25px rgba(0,0,0,.1); z-index:60; padding:4px 0; margin-right:2px;">
+                                    @foreach($child['children'] as $grand)
+                                    <a href="{{ $grand['url'] ?? '#' }}"
+                                       class="flex items-center gap-2 px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 hover:text-primary transition-colors">
+                                        @if(!empty($grand['icon']))<span class="material-symbols-outlined text-base">{{ $grand['icon'] }}</span>@endif
+                                        {{ $grand['label'] ?? '' }}
+                                    </a>
+                                    @endforeach
+                                </div>
+                            </div>
+                            @else
+                            <a href="{{ $child['url'] ?? '#' }}"
+                               class="flex items-center gap-2 px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 hover:text-primary transition-colors">
+                                @if(!empty($child['icon']))<span class="material-symbols-outlined text-base">{{ $child['icon'] }}</span>@endif
+                                {{ $child['label'] ?? '' }}
+                            </a>
+                            @endif
+                            @endforeach
+                        </div>
+                    </div>
+                    @else
+                    {{-- لینک ساده --}}
                     <a href="{{ $navLink['url'] ?? '#' }}" class="flex items-center gap-1 text-sm hover:text-primary transition-colors px-2 h-full whitespace-nowrap" style="color:{{ $thTextColor }};">
                         @if(!empty($navLink['icon']))<span class="material-symbols-outlined text-base">{{ $navLink['icon'] }}</span>@endif
                         {{ $navLink['label'] ?? '' }}
                     </a>
+                    @endif
                     @endforeach
                     @if($thDiscount)
                     <a class="text-red-500 hover:bg-red-50 whitespace-nowrap h-full flex items-center gap-1 px-4 rounded-lg transition-colors mr-auto" href="{{ $thDiscountUrl }}">
@@ -1019,6 +1133,62 @@
                 })
                 .catch(function() { mobileSuggestions.classList.add('hidden'); });
             }, 250);
+        });
+    });
+    </script>
+
+    <script>
+    // ===== Dropdown Nav Menu (Desktop) =====
+    document.addEventListener('DOMContentLoaded', function () {
+        // سطح ۱: hover روی parent اصلی
+        document.querySelectorAll('.nav-dropdown-parent').forEach(function (parent) {
+            var dropdown = parent.querySelector(':scope > .nav-dropdown');
+            if (!dropdown) return;
+            var timer;
+
+            parent.addEventListener('mouseenter', function () {
+                clearTimeout(timer);
+                dropdown.classList.remove('hidden');
+            });
+            parent.addEventListener('mouseleave', function () {
+                timer = setTimeout(function () {
+                    dropdown.classList.add('hidden');
+                    // بستن همه سطح ۲ها
+                    dropdown.querySelectorAll('.nav-dropdown-sub').forEach(function (sub) {
+                        sub.classList.add('hidden');
+                    });
+                }, 100);
+            });
+
+            // سطح ۲: hover روی آیتم‌های دارای زیرمنو
+            dropdown.querySelectorAll('.nav-dropdown-parent-sub').forEach(function (subParent) {
+                var subDropdown = subParent.querySelector(':scope > .nav-dropdown-sub');
+                if (!subDropdown) return;
+                var subTimer;
+
+                subParent.addEventListener('mouseenter', function () {
+                    clearTimeout(subTimer);
+                    // بستن بقیه سطح ۲ها
+                    dropdown.querySelectorAll('.nav-dropdown-sub').forEach(function (s) {
+                        s.classList.add('hidden');
+                    });
+                    subDropdown.classList.remove('hidden');
+                });
+                subParent.addEventListener('mouseleave', function () {
+                    subTimer = setTimeout(function () {
+                        subDropdown.classList.add('hidden');
+                    }, 100);
+                });
+                // وقتی موس وارد subDropdown میشه تایمر رو کنسل کن
+                subDropdown.addEventListener('mouseenter', function () {
+                    clearTimeout(subTimer);
+                });
+                subDropdown.addEventListener('mouseleave', function () {
+                    subTimer = setTimeout(function () {
+                        subDropdown.classList.add('hidden');
+                    }, 100);
+                });
+            });
         });
     });
     </script>

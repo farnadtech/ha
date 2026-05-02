@@ -43,17 +43,41 @@ class ThemeController extends Controller
             $data['dashboard_logo'] = $path;
         }
 
-        // Save nav links as JSON
+        // Save nav links as JSON (with nested children support)
         if (isset($data['header_nav_links'])) {
             $links = [];
-            foreach ($data['header_nav_links']['label'] ?? [] as $i => $label) {
-                if (!empty($label)) {
-                    $links[] = [
-                        'label' => $label,
-                        'url'   => $data['header_nav_links']['url'][$i] ?? '#',
-                        'icon'  => $data['header_nav_links']['icon'][$i] ?? '',
+            $raw = $data['header_nav_links'];
+            foreach ($raw['label'] ?? [] as $i => $label) {
+                if (empty($label)) continue;
+                $link = [
+                    'label'    => $label,
+                    'url'      => $raw['url'][$i] ?? '#',
+                    'icon'     => $raw['icon'][$i] ?? '',
+                    'children' => [],
+                ];
+                // سطح ۱ زیرمنو
+                $childLabels = $raw['child_label'][$i] ?? [];
+                foreach ($childLabels as $j => $childLabel) {
+                    if (empty($childLabel)) continue;
+                    $child = [
+                        'label'    => $childLabel,
+                        'url'      => $raw['child_url'][$i][$j] ?? '#',
+                        'icon'     => $raw['child_icon'][$i][$j] ?? '',
+                        'children' => [],
                     ];
+                    // سطح ۲ زیرمنو
+                    $grandLabels = $raw['grand_label'][$i][$j] ?? [];
+                    foreach ($grandLabels as $k => $grandLabel) {
+                        if (empty($grandLabel)) continue;
+                        $child['children'][] = [
+                            'label' => $grandLabel,
+                            'url'   => $raw['grand_url'][$i][$j][$k] ?? '#',
+                            'icon'  => $raw['grand_icon'][$i][$j][$k] ?? '',
+                        ];
+                    }
+                    $link['children'][] = $child;
                 }
+                $links[] = $link;
             }
             SiteSetting::set('theme_header_nav_links', json_encode($links, JSON_UNESCAPED_UNICODE), 'json');
             unset($data['header_nav_links']);
