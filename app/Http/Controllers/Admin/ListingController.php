@@ -486,14 +486,23 @@ class ListingController extends Controller
     public function activate(Listing $listing)
     {
         try {
+            // جلوگیری از فعال‌سازی مستقیم قبل از تأیید ادمین (مسیر قبلی activate به‌اشتباه به‌جای approve صدا زده می‌شد)
+            if ($listing->status === 'pending' && !$listing->approved_at) {
+                $msg = 'ابتدا آگهی را از بخش «تایید و انتشار» تأیید کنید؛ فعال‌سازی مستقیم برای آگهیٔ منتظر تأیید مجاز نیست.';
+                if (request()->expectsJson()) {
+                    return response()->json(['success' => false, 'message' => $msg], 422);
+                }
+                return back()->with('error', $msg);
+            }
+
             $now = \Carbon\Carbon::now();
             $updateData = ['status' => 'active'];
-            
-            // اگر starts_at آینده‌ست، به الان تغییر بده
+
+            // اگر starts_at آینده‌ست، به الان تغییر بده (شروع زودهنگام با خواست ادمین)
             if ($listing->starts_at && $listing->starts_at->isFuture()) {
                 $updateData['starts_at'] = $now;
             }
-            
+
             $listing->update($updateData);
 
             \App\Models\AdminActionLog::create([

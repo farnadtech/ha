@@ -248,11 +248,26 @@
                 <h3 class="text-lg font-bold text-gray-900 mb-4">عملیات سریع</h3>
                 
                 <div class="space-y-2">
-                    @if($listing->status === 'pending')
-                    <button onclick="activateListing()" 
+                    @if($listing->status === 'pending' && !$listing->approved_at)
+                    <button type="button" onclick="approveListing()"
                             class="w-full py-2 px-4 bg-green-50 hover:bg-green-100 text-green-700 rounded-lg text-sm font-medium transition-colors flex items-center justify-center gap-2">
                         <span class="material-symbols-outlined text-[18px]">check_circle</span>
-                        تایید و فعال‌سازی
+                        تایید و انتشار
+                    </button>
+                    <button type="button" onclick="rejectListing()"
+                            class="w-full py-2 px-4 bg-red-50 hover:bg-red-100 text-red-700 rounded-lg text-sm font-medium transition-colors flex items-center justify-center gap-2">
+                        <span class="material-symbols-outlined text-[18px]">cancel</span>
+                        رد کردن
+                    </button>
+                    @elseif($listing->status === 'pending' && $listing->approved_at)
+                    <div class="w-full py-3 px-4 bg-blue-50 border border-blue-100 rounded-lg text-sm text-blue-800 text-center leading-relaxed">
+                        <span class="material-symbols-outlined text-[20px] align-middle">schedule</span>
+                        تایید شده؛ تا زمان شروع برنامه‌ریزی‌شده به‌صورت «در انتظار شروع» باقی می‌ماند و در لیست عمومی طبق تنظیمات سایت نمایش داده می‌شود.
+                    </div>
+                    <button type="button" onclick="forceActivateListing()"
+                            class="w-full py-2 px-4 bg-amber-50 hover:bg-amber-100 text-amber-900 rounded-lg text-sm font-medium transition-colors flex items-center justify-center gap-2 border border-amber-200">
+                        <span class="material-symbols-outlined text-[18px]">bolt</span>
+                        شروع فوری مزایده (همین الان فعال شود)
                     </button>
                     @endif
                     
@@ -278,22 +293,62 @@
 
 @push('scripts')
 <script>
-function activateListing() {
-    if (confirm('آیا از فعال‌سازی این آگهی اطمینان دارید؟')) {
-        fetch('{{ route('admin.listings.activate', $listing) }}', {
-            method: 'POST',
-            headers: {
-                'X-CSRF-TOKEN': '{{ csrf_token() }}',
-                'Accept': 'application/json'
-            }
-        })
-        .then(response => response.json())
-        .then(data => {
-            if (data.success) {
-                location.reload();
-            }
-        });
-    }
+function approveListing() {
+    if (!confirm('آیا این آگهی را تأیید می‌کنید؟ اگر زمان شروع در آینده باشد، مانند حراج در حال برگزاری فعال نمی‌شود؛ فقط با دکمهٔ «شروع فوری» می‌توانید همین الان فعالش کنید.')) return;
+    fetch('{{ route('admin.listings.approve', $listing) }}', {
+        method: 'POST',
+        headers: {
+            'X-CSRF-TOKEN': '{{ csrf_token() }}',
+            'Accept': 'application/json',
+            'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({})
+    })
+    .then(r => r.json())
+    .then(data => {
+        if (data.success) location.reload();
+        else alert(data.message || 'خطا در تایید');
+    })
+    .catch(() => alert('خطا در ارتباط با سرور'));
+}
+
+function rejectListing() {
+    const reason = prompt('دلیل رد آگهی (اختیاری):') || 'بدون دلیل';
+    fetch('{{ route('admin.listings.reject', $listing) }}', {
+        method: 'POST',
+        headers: {
+            'X-CSRF-TOKEN': '{{ csrf_token() }}',
+            'Accept': 'application/json',
+            'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({ reason })
+    })
+    .then(r => r.json())
+    .then(data => {
+        if (data.success) window.location.href = '{{ route('admin.listings.index') }}';
+        else alert(data.message || 'خطا در رد آگهی');
+    })
+    .catch(() => alert('خطا در ارتباط با سرور'));
+}
+
+function forceActivateListing() {
+    if (!confirm('زمان شروع به «همین الان» تغییر می‌کند و آگهی به‌صورت فعال منتشر می‌شود. ادامه می‌دهید؟')) return;
+    fetch('{{ route('admin.listings.activate', $listing) }}', {
+        method: 'POST',
+        headers: {
+            'X-CSRF-TOKEN': '{{ csrf_token() }}',
+            'Accept': 'application/json'
+        }
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            location.reload();
+        } else {
+            alert(data.message || 'خطا');
+        }
+    })
+    .catch(() => alert('خطا در ارتباط با سرور'));
 }
 
 function suspendListing() {
