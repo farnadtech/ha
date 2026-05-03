@@ -759,6 +759,41 @@ function buildEditForm(id, type, config) {
                     </select>
                 </div>
             </div>
+            <div style="background:#f0fdf4; border:1px solid #bbf7d0; border-radius:8px; padding:12px;">
+                <div style="display:flex; align-items:center; justify-content:space-between; gap:12px;">
+                    <div>
+                        <div style="font-size:13px; font-weight:600; color:#166534;">اسکرول افقی</div>
+                        <div style="font-size:11px; color:#6b7280; margin-top:2px;">نمایش کارت‌ها به صورت ردیف قابل اسکرول</div>
+                    </div>
+                    <label style="display:flex; align-items:center; gap:8px; cursor:pointer;">
+                        <input type="checkbox" name="config[scroll_mode]" value="1" id="scroll_mode_chk_${id}"
+                               ${config.scroll_mode==1||config.scroll_mode==='1'?'checked':''}
+                               onchange="document.getElementById('scroll_visible_row_'+this.closest('form').dataset.blockId).style.display=this.checked?'grid':'none'"
+                               style="width:18px; height:18px; accent-color:#22c55e; cursor:pointer;">
+                        <span style="font-size:12px; color:#374151;">فعال</span>
+                    </label>
+                </div>
+                <div id="scroll_visible_row_${id}" style="display:${config.scroll_mode==1||config.scroll_mode==='1'?'grid':'none'}; grid-template-columns:1fr 1fr; gap:10px; margin-top:10px; padding-top:10px; border-top:1px solid #bbf7d0;">
+                    <div>
+                        <label class="label">کارت‌های نمایش اولیه (دسکتاپ)</label>
+                        <select name="config[scroll_visible]" class="input">
+                            <option value="2" ${(config.scroll_visible||3)==2?'selected':''}>۲ کارت</option>
+                            <option value="3" ${(config.scroll_visible||3)==3?'selected':''}>۳ کارت</option>
+                            <option value="4" ${(config.scroll_visible||3)==4?'selected':''}>۴ کارت</option>
+                            <option value="5" ${(config.scroll_visible||3)==5?'selected':''}>۵ کارت</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="label">اسکرول خودکار (ثانیه)</label>
+                        <select name="config[scroll_interval]" class="input">
+                            <option value="0"  ${(config.scroll_interval||3)==0?'selected':''}>غیرفعال</option>
+                            <option value="2"  ${(config.scroll_interval||3)==2?'selected':''}>۲ ثانیه</option>
+                            <option value="3"  ${(config.scroll_interval||3)==3?'selected':''}>۳ ثانیه</option>
+                            <option value="5"  ${(config.scroll_interval||3)==5?'selected':''}>۵ ثانیه</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
             <div>
                 <label class="label">فیلتر دسته‌بندی (خالی = همه دسته‌ها)</label>
                 <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; padding:10px; max-height:160px; overflow-y:auto;">
@@ -920,9 +955,35 @@ function buildEditForm(id, type, config) {
 
     const hasFileUpload = (type === 'hero' || type === 'banner');
 
-    return `<form id="block-edit-form" ${hasFileUpload ? 'enctype="multipart/form-data"' : ''}>
+    return `<form id="block-edit-form" data-block-id="${id}" ${hasFileUpload ? 'enctype="multipart/form-data"' : ''}>
         <input type="hidden" name="_token" value="${CSRF}">
         ${fields}
+        <div style="margin-top:16px; padding:12px; background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px;">
+            <div style="font-size:13px; font-weight:600; color:#374151; margin-bottom:8px; display:flex; align-items:center; gap:6px;">
+                <span class="material-symbols-outlined" style="font-size:16px;">devices</span>
+                نمایش در دستگاه‌ها
+            </div>
+            <div style="display:flex; gap:16px; flex-wrap:wrap;">
+                <label style="display:flex; align-items:center; gap:6px; cursor:pointer; font-size:13px; color:#374151;">
+                    <input type="checkbox" name="config[visible_mobile]" value="1"
+                           ${(config.visible_mobile===undefined||config.visible_mobile==1||config.visible_mobile==='1')?'checked':''}
+                           style="width:15px; height:15px; accent-color:#3b82f6; cursor:pointer;">
+                    <span class="material-symbols-outlined" style="font-size:16px; color:#6b7280;">smartphone</span> موبایل
+                </label>
+                <label style="display:flex; align-items:center; gap:6px; cursor:pointer; font-size:13px; color:#374151;">
+                    <input type="checkbox" name="config[visible_tablet]" value="1"
+                           ${(config.visible_tablet===undefined||config.visible_tablet==1||config.visible_tablet==='1')?'checked':''}
+                           style="width:15px; height:15px; accent-color:#3b82f6; cursor:pointer;">
+                    <span class="material-symbols-outlined" style="font-size:16px; color:#6b7280;">tablet</span> تبلت
+                </label>
+                <label style="display:flex; align-items:center; gap:6px; cursor:pointer; font-size:13px; color:#374151;">
+                    <input type="checkbox" name="config[visible_desktop]" value="1"
+                           ${(config.visible_desktop===undefined||config.visible_desktop==1||config.visible_desktop==='1')?'checked':''}
+                           style="width:15px; height:15px; accent-color:#3b82f6; cursor:pointer;">
+                    <span class="material-symbols-outlined" style="font-size:16px; color:#6b7280;">desktop_windows</span> دسکتاپ
+                </label>
+            </div>
+        </div>
         <div class="flex justify-end gap-3 pt-5 mt-5 border-t border-gray-100">
             <button type="button" onclick="closeModal()"
                     class="px-4 py-2 border border-gray-300 rounded-lg text-sm text-gray-700 hover:bg-gray-50">

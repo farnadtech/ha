@@ -20,7 +20,25 @@
 
 @foreach($blocks as $block)
 @if(!($block['enabled'] ?? true)) @continue @endif
-@php $cfg = $block['config'] ?? []; @endphp
+@php
+    $cfg = $block['config'] ?? [];
+    // visibility — اگه تنظیم نشده، پیش‌فرض نمایش در همه دستگاه‌هاست
+    $visM = !isset($cfg['visible_mobile'])  || $cfg['visible_mobile']  == 1 || $cfg['visible_mobile']  === '1';
+    $visT = !isset($cfg['visible_tablet'])  || $cfg['visible_tablet']  == 1 || $cfg['visible_tablet']  === '1';
+    $visD = !isset($cfg['visible_desktop']) || $cfg['visible_desktop'] == 1 || $cfg['visible_desktop'] === '1';
+    // ساخت class مخفی‌سازی
+    // breakpoints: mobile=<640, tablet=640-1024, desktop=>1024
+    if (!$visM && !$visT && !$visD) { $visClass = 'hidden'; }
+    elseif ($visM && $visT && $visD) { $visClass = ''; }
+    elseif (!$visM && !$visT)        { $visClass = 'hidden lg:block'; }
+    elseif (!$visM && !$visD)        { $visClass = 'hidden sm:block lg:hidden'; }
+    elseif (!$visT && !$visD)        { $visClass = 'sm:hidden'; }
+    elseif (!$visM)                  { $visClass = 'hidden sm:block'; }
+    elseif (!$visT)                  { $visClass = 'sm:hidden lg:block'; }
+    else                             { $visClass = 'lg:hidden'; }
+@endphp
+@if($visClass !== 'hidden')
+<div @if($visClass) class="{{ $visClass }}" @endif>
 
 {{-- ===== HERO ===== --}}
 @if($block['type'] === 'hero')
@@ -436,6 +454,7 @@
         $fListings = $fListings->values()->take($fCount);
     }
     $fColsMap = [2=>'grid-cols-1 sm:grid-cols-2', 3=>'grid-cols-1 sm:grid-cols-2 lg:grid-cols-3', 4=>'grid-cols-1 sm:grid-cols-2 lg:grid-cols-4'];
+    $fScrollMode = !empty($cfg['scroll_mode']) && ($cfg['scroll_mode'] == 1 || $cfg['scroll_mode'] === '1');
 
     // ساخت URL داینامیک برای دکمه مشاهده بیشتر
     $viewMoreParams = ['sort' => $fFilter];
@@ -453,6 +472,7 @@
     $fViewMoreColor = $cfg['view_more_color'] ?? '#60a5fa';
 @endphp
 @if($fListings->isNotEmpty())
+@if(!$fScrollMode)
 <section class="rounded-2xl overflow-hidden p-6" style="background-color: {{ $fBg }}">
     <div class="flex items-center justify-between mb-6">
         <div>
@@ -471,6 +491,134 @@
         @endforeach
     </div>
 </section>
+@else
+{{-- حالت اسکرول افقی --}}
+@php
+    $scrollId = 'hscroll-' . $block['id'];
+    $scrollVisible = (int)($cfg['scroll_visible'] ?? 3);
+    $scrollInterval = (int)($cfg['scroll_interval'] ?? 3);
+    // عرض کارت: در دسکتاپ N کارت، در موبایل/تبلت عرض ثابت مناسب
+    // از CSS clamp استفاده می‌کنیم: حداقل 260px، حداکثر 1/N عرض container
+    $cardWidthStyle = "clamp(260px, calc((100% - " . (($scrollVisible - 1) * 16) . "px) / {$scrollVisible}), 400px)";
+@endphp
+<section class="rounded-2xl overflow-hidden p-6" style="background-color: {{ $fBg }}">
+    <div class="flex items-center justify-between mb-5">
+        <div>
+            <h2 class="text-2xl font-black {{ $fTextDark ? 'text-gray-900' : 'text-white' }}">{{ $fTitle }}</h2>
+            @if(!empty($cfg['subtitle']))
+                <p class="{{ $fTextDark ? 'text-gray-600' : 'text-white/70' }} text-sm mt-1">{{ $cfg['subtitle'] }}</p>
+            @endif
+        </div>
+        <div class="flex items-center gap-2 mr-auto">
+            <button onclick="hscrollMove('{{ $scrollId }}', 1)"
+                    style="width:36px; height:36px; border-radius:50%; border:none; cursor:pointer; display:flex; align-items:center; justify-content:center; background:rgba(255,255,255,.25); backdrop-filter:blur(4px); color:white; transition:background .2s; flex-shrink:0;"
+                    onmouseover="this.style.background='rgba(255,255,255,.45)'" onmouseout="this.style.background='rgba(255,255,255,.25)'">
+                <span class="material-symbols-outlined" style="font-size:20px;">chevron_right</span>
+            </button>
+            <button onclick="hscrollMove('{{ $scrollId }}', -1)"
+                    style="width:36px; height:36px; border-radius:50%; border:none; cursor:pointer; display:flex; align-items:center; justify-content:center; background:rgba(255,255,255,.25); backdrop-filter:blur(4px); color:white; transition:background .2s; flex-shrink:0;"
+                    onmouseover="this.style.background='rgba(255,255,255,.45)'" onmouseout="this.style.background='rgba(255,255,255,.25)'">
+                <span class="material-symbols-outlined" style="font-size:20px;">chevron_left</span>
+            </button>
+            <a href="{{ $viewMoreUrl }}" class="text-sm font-bold flex items-center gap-1" style="color: {{ $fViewMoreColor }}; text-decoration: none;">
+                مشاهده همه <span class="material-symbols-outlined text-sm rtl:rotate-180">arrow_right_alt</span>
+            </a>
+        </div>
+    </div>
+    <div id="{{ $scrollId }}"
+         style="display:flex; gap:1rem; overflow-x:auto; padding:0.5rem 0.25rem 1rem; scroll-snap-type:x mandatory; -webkit-overflow-scrolling:touch; scrollbar-width:none; cursor:grab; user-select:none;"
+         onmouseenter="hscrollPause('{{ $scrollId }}')" onmouseleave="hscrollResume('{{ $scrollId }}')">
+        @foreach($fListings as $listing)
+        <div data-hscroll-item style="flex:0 0 {{ $cardWidthStyle }}; scroll-snap-align:start;">
+            <x-listing-card :listing="$listing" />
+        </div>
+        @endforeach
+    </div>
+</section>
+<script>
+(function(){
+    const id = '{{ $scrollId }}';
+    const el = document.getElementById(id);
+    if (!el) return;
+    const intervalMs = {{ $scrollInterval }} * 1000;
+    let timer = null, paused = false, isDragging = false;
+
+    function cardW() {
+        const c = el.querySelector('[data-hscroll-item]');
+        return c ? c.offsetWidth + 16 : 280;
+    }
+
+    // Chrome RTL: scrollLeft=0 → اول لیست (راست)، scrollLeft=-max → آخر لیست (چپ)
+    // اسکرول به چپ (آگهی بعدی) = scrollLeft منفی‌تر = scrollBy(-cardW)
+    function autoStep() {
+        if (paused || isDragging) return;
+        const cw = cardW();
+        const max = el.scrollWidth - el.clientWidth;
+        // نرمال‌سازی: مقدار مطلق scrollLeft
+        const absScroll = Math.abs(el.scrollLeft);
+        if (absScroll >= max - cw / 2) {
+            // به آخر رسیدیم، برگرد اول
+            el.scrollTo({ left: 0, behavior: 'smooth' });
+        } else {
+            el.scrollBy({ left: -cw, behavior: 'smooth' });
+        }
+    }
+
+    function start() {
+        if (intervalMs <= 0) return;
+        stop();
+        timer = setInterval(autoStep, intervalMs);
+    }
+    function stop() { clearInterval(timer); timer = null; }
+
+    // drag: موس به راست = scrollLeft بیشتر (به اول)، موس به چپ = scrollLeft کمتر (به آخر)
+    let startX = 0, startScroll = 0;
+    el.addEventListener('mousedown', e => {
+        if (e.button !== 0) return;
+        isDragging = true;
+        startX = e.pageX; startScroll = el.scrollLeft;
+        el.style.cursor = 'grabbing';
+        el.style.scrollSnapType = 'none';
+        stop(); e.preventDefault();
+    });
+    document.addEventListener('mousemove', e => {
+        if (!isDragging) return;
+        // Chrome RTL: scrollLeft منفی است، موس به راست = برگشت به اول = scrollLeft به سمت 0
+        el.scrollLeft = startScroll + (e.pageX - startX);
+    });
+    document.addEventListener('mouseup', () => {
+        if (!isDragging) return;
+        isDragging = false;
+        el.style.cursor = 'grab';
+        el.style.scrollSnapType = 'x mandatory';
+        if (!paused) start();
+    });
+
+    el.addEventListener('mouseenter', () => { paused = true; stop(); });
+    el.addEventListener('mouseleave', () => { if (!isDragging) { paused = false; start(); } });
+
+    // دکمه راست (chevron_right) = آگهی قبلی = scrollLeft بیشتر = +cardW
+    // دکمه چپ (chevron_left) = آگهی بعدی = scrollLeft کمتر = -cardW
+    const _p = window.hscrollPause  || function(){};
+    const _r = window.hscrollResume || function(){};
+    const _m = window.hscrollMove   || function(){};
+    window.hscrollPause  = function(i){ if(i===id){ paused=true; stop(); } else _p(i); };
+    window.hscrollResume = function(i){ if(i===id){ if(!isDragging){ paused=false; start(); } } else _r(i); };
+    window.hscrollMove   = function(i, dir){
+        if(i===id){
+            stop();
+            // dir=1 → دکمه راست → آگهی قبلی → scrollLeft به سمت 0 → +cardW
+            // dir=-1 → دکمه چپ → آگهی بعدی → scrollLeft منفی‌تر → -cardW
+            el.scrollBy({ left: dir * cardW(), behavior: 'smooth' });
+            if(!paused) setTimeout(start, 800);
+        } else _m(i, dir);
+    };
+
+    // صبر کن DOM کامل render بشه بعد شروع کن
+    setTimeout(start, 300);
+})();
+</script>
+@endif
 @endif
 @endif
 
@@ -632,6 +780,9 @@
 {{-- ===== DIVIDER ===== --}}
 @if($block['type'] === 'divider')
 <hr style="border-color: {{ $cfg['color'] ?? '#e5e7eb' }}">
+@endif
+
+</div>
 @endif
 
 @endforeach

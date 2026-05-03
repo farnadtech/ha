@@ -136,6 +136,18 @@ class HomepageController extends Controller
                 }
 
                 $block['config'] = $config;
+
+                // checkbox هایی که وقتی تیک ندارن ارسال نمیشن — باید صفر بشن
+                if ($block['type'] === 'auction_list' && !isset($config['scroll_mode'])) {
+                    $block['config']['scroll_mode'] = 0;
+                }
+                // visibility checkboxes
+                foreach (['visible_mobile', 'visible_tablet', 'visible_desktop'] as $vis) {
+                    if (!isset($config[$vis])) {
+                        $block['config'][$vis] = 0;
+                    }
+                }
+
                 break;
             }
         }
