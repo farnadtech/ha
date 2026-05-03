@@ -53,6 +53,9 @@
     /* آیکون‌های دسته‌بندی - رنگ سفید در hover */
     .group:hover .group-hover\:text-white { color: #ffffff !important; }
     .group:hover .group-hover\:bg-primary { background-color: var(--color-primary) !important; }
+    /* ویجت دسته‌بندی - پیش‌فرض رنگ primary، hover رنگ primary-hover */
+    .cat-icon-wrap { background-color: var(--color-primary); }
+    .group:hover .cat-icon-wrap { background-color: var(--color-primary-hover) !important; }
     .focus\:border-primary:focus { border-color: var(--color-primary) !important; }
     .focus\:ring-primary\/20:focus { --tw-ring-color: color-mix(in srgb, var(--color-primary) 20%, transparent) !important; }
     .shadow-blue-500\/30 { box-shadow: 0 4px 14px color-mix(in srgb, var(--color-primary) 30%, transparent) !important; }

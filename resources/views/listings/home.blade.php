@@ -78,43 +78,64 @@
         <div class="flex gap-6 overflow-x-auto no-scrollbar pb-4 snap-x">
             <!-- Category Item -->
             <a class="group flex flex-col items-center gap-3 min-w-[100px] snap-center cursor-pointer" href="{{ route('listings.index') }}">
-                <div class="w-20 h-20 rounded-full bg-blue-50 flex items-center justify-center text-primary group-hover:bg-primary group-hover:text-white transition-all duration-300 shadow-sm group-hover:shadow-md">
+                <div class="w-20 h-20 rounded-full flex items-center justify-center text-white transition-all duration-300 shadow-sm group-hover:shadow-md"
+                     style="background-color: var(--color-primary);"
+                     onmouseover="this.style.backgroundColor='var(--color-primary-hover)'"
+                     onmouseout="this.style.backgroundColor='var(--color-primary)'">
                     <span class="material-symbols-outlined text-3xl">devices</span>
                 </div>
                 <span class="text-sm font-medium text-gray-700 group-hover:text-primary transition-colors">دیجیتال</span>
             </a>
             <a class="group flex flex-col items-center gap-3 min-w-[100px] snap-center cursor-pointer" href="{{ route('listings.index') }}">
-                <div class="w-20 h-20 rounded-full bg-blue-50 flex items-center justify-center text-primary group-hover:bg-primary group-hover:text-white transition-all duration-300 shadow-sm group-hover:shadow-md">
+                <div class="w-20 h-20 rounded-full flex items-center justify-center text-white transition-all duration-300 shadow-sm group-hover:shadow-md"
+                     style="background-color: var(--color-primary);"
+                     onmouseover="this.style.backgroundColor='var(--color-primary-hover)'"
+                     onmouseout="this.style.backgroundColor='var(--color-primary)'">
                     <span class="material-symbols-outlined text-3xl">checkroom</span>
                 </div>
                 <span class="text-sm font-medium text-gray-700 group-hover:text-primary transition-colors">مد و پوشاک</span>
             </a>
             <a class="group flex flex-col items-center gap-3 min-w-[100px] snap-center cursor-pointer" href="{{ route('listings.index') }}">
-                <div class="w-20 h-20 rounded-full bg-blue-50 flex items-center justify-center text-primary group-hover:bg-primary group-hover:text-white transition-all duration-300 shadow-sm group-hover:shadow-md">
+                <div class="w-20 h-20 rounded-full flex items-center justify-center text-white transition-all duration-300 shadow-sm group-hover:shadow-md"
+                     style="background-color: var(--color-primary);"
+                     onmouseover="this.style.backgroundColor='var(--color-primary-hover)'"
+                     onmouseout="this.style.backgroundColor='var(--color-primary)'">
                     <span class="material-symbols-outlined text-3xl">diamond</span>
                 </div>
                 <span class="text-sm font-medium text-gray-700 group-hover:text-primary transition-colors">جواهرات</span>
             </a>
             <a class="group flex flex-col items-center gap-3 min-w-[100px] snap-center cursor-pointer" href="{{ route('listings.index') }}">
-                <div class="w-20 h-20 rounded-full bg-blue-50 flex items-center justify-center text-primary group-hover:bg-primary group-hover:text-white transition-all duration-300 shadow-sm group-hover:shadow-md">
+                <div class="w-20 h-20 rounded-full flex items-center justify-center text-white transition-all duration-300 shadow-sm group-hover:shadow-md"
+                     style="background-color: var(--color-primary);"
+                     onmouseover="this.style.backgroundColor='var(--color-primary-hover)'"
+                     onmouseout="this.style.backgroundColor='var(--color-primary)'">
                     <span class="material-symbols-outlined text-3xl">chair</span>
                 </div>
                 <span class="text-sm font-medium text-gray-700 group-hover:text-primary transition-colors">دکوراسیون</span>
             </a>
             <a class="group flex flex-col items-center gap-3 min-w-[100px] snap-center cursor-pointer" href="{{ route('listings.index') }}">
-                <div class="w-20 h-20 rounded-full bg-blue-50 flex items-center justify-center text-primary group-hover:bg-primary group-hover:text-white transition-all duration-300 shadow-sm group-hover:shadow-md">
+                <div class="w-20 h-20 rounded-full flex items-center justify-center text-white transition-all duration-300 shadow-sm group-hover:shadow-md"
+                     style="background-color: var(--color-primary);"
+                     onmouseover="this.style.backgroundColor='var(--color-primary-hover)'"
+                     onmouseout="this.style.backgroundColor='var(--color-primary)'">
                     <span class="material-symbols-outlined text-3xl">brush</span>
                 </div>
                 <span class="text-sm font-medium text-gray-700 group-hover:text-primary transition-colors">هنر</span>
             </a>
             <a class="group flex flex-col items-center gap-3 min-w-[100px] snap-center cursor-pointer" href="{{ route('listings.index') }}">
-                <div class="w-20 h-20 rounded-full bg-blue-50 flex items-center justify-center text-primary group-hover:bg-primary group-hover:text-white transition-all duration-300 shadow-sm group-hover:shadow-md">
+                <div class="w-20 h-20 rounded-full flex items-center justify-center text-white transition-all duration-300 shadow-sm group-hover:shadow-md"
+                     style="background-color: var(--color-primary);"
+                     onmouseover="this.style.backgroundColor='var(--color-primary-hover)'"
+                     onmouseout="this.style.backgroundColor='var(--color-primary)'">
                     <span class="material-symbols-outlined text-3xl">directions_car</span>
                 </div>
                 <span class="text-sm font-medium text-gray-700 group-hover:text-primary transition-colors">خودرو</span>
             </a>
             <a class="group flex flex-col items-center gap-3 min-w-[100px] snap-center cursor-pointer" href="{{ route('listings.index') }}">
-                <div class="w-20 h-20 rounded-full bg-blue-50 flex items-center justify-center text-primary group-hover:bg-primary group-hover:text-white transition-all duration-300 shadow-sm group-hover:shadow-md">
+                <div class="w-20 h-20 rounded-full flex items-center justify-center text-white transition-all duration-300 shadow-sm group-hover:shadow-md"
+                     style="background-color: var(--color-primary);"
+                     onmouseover="this.style.backgroundColor='var(--color-primary-hover)'"
+                     onmouseout="this.style.backgroundColor='var(--color-primary)'">
                     <span class="material-symbols-outlined text-3xl">sports_esports</span>
                 </div>
                 <span class="text-sm font-medium text-gray-700 group-hover:text-primary transition-colors">سرگرمی</span>
@@ -165,7 +186,8 @@
                             }
                         }
                     @endphp
-                    <div class="absolute top-3 left-3 z-10 {{ $hoursLeft < 3 ? 'bg-red-500 animate-pulse' : 'bg-orange-500' }} text-white text-xs font-bold px-2 py-1 rounded-md shadow-sm">
+                    <div class="absolute top-3 left-3 z-10 {{ $hoursLeft < 3 ? 'bg-red-500 animate-pulse' : '' }} text-white text-xs font-bold px-2 py-1 rounded-md shadow-sm"
+                         style="{{ $hoursLeft >= 3 ? 'background-color: var(--color-primary);' : '' }}">
                         {{ $timeLeft }} مانده
                     </div>
                 @endif

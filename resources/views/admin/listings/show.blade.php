@@ -44,6 +44,8 @@
                             <h3 class="text-xl font-bold text-gray-900">{{ $listing->title }}</h3>
                             @if($listing->status === 'active')
                                 <span class="px-2 py-1 text-xs font-medium rounded-full bg-green-100 text-green-800">فعال</span>
+                            @elseif($listing->status === 'pending' && $listing->approved_at)
+                                <span class="px-2 py-1 text-xs font-medium rounded-full bg-blue-100 text-blue-800">در انتظار شروع</span>
                             @elseif($listing->status === 'pending')
                                 <span class="px-2 py-1 text-xs font-medium rounded-full bg-yellow-100 text-yellow-800">در انتظار</span>
                             @elseif($listing->status === 'completed')
@@ -239,37 +241,6 @@
                    class="mt-4 block text-center py-2 px-4 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-lg text-sm font-medium transition-colors">
                     مشاهده پروفایل
                 </a>
-            </div>
-
-            <!-- Stats -->
-            <div class="bg-white rounded-xl border border-gray-200 p-6">
-                <h3 class="text-lg font-bold text-gray-900 mb-4 flex items-center gap-2">
-                    <span class="material-symbols-outlined">analytics</span>
-                    آمار
-                </h3>
-                
-                <div class="space-y-3">
-                    <div class="flex justify-between items-center p-3 bg-blue-50 rounded-lg">
-                        <span class="text-sm text-gray-700">بازدیدها</span>
-                        <span class="text-lg font-bold text-blue-600">
-                            {{ \App\Services\PersianNumberService::convertToPersian($listing->views) }}
-                        </span>
-                    </div>
-                    
-                    <div class="flex justify-between items-center p-3 bg-purple-50 rounded-lg">
-                        <span class="text-sm text-gray-700">علاقه‌مندی‌ها</span>
-                        <span class="text-lg font-bold text-purple-600">
-                            {{ \App\Services\PersianNumberService::convertToPersian($listing->favorites) }}
-                        </span>
-                    </div>
-                    
-                    <div class="flex justify-between items-center p-3 bg-green-50 rounded-lg">
-                        <span class="text-sm text-gray-700">اشتراک‌گذاری</span>
-                        <span class="text-lg font-bold text-green-600">
-                            {{ \App\Services\PersianNumberService::convertToPersian($listing->shares) }}
-                        </span>
-                    </div>
-                </div>
             </div>
 
             <!-- Quick Actions -->

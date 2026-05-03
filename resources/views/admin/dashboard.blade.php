@@ -182,6 +182,8 @@
                             <td class="px-6 py-4 text-center">
                                 @if($listing->status === 'active')
                                     <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800">فعال</span>
+                                @elseif($listing->status === 'pending' && $listing->approved_at)
+                                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800">در انتظار شروع</span>
                                 @elseif($listing->status === 'pending')
                                     <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-yellow-100 text-yellow-800">در انتظار تایید</span>
                                 @elseif($listing->status === 'ended')

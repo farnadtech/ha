@@ -50,7 +50,8 @@
         else $timeStr = 'کمتر از یک دقیقه';
     @endphp
     <div class="absolute top-3 left-3 z-10">
-        <span class="px-2 py-1 {{ $hoursLeft < 3 ? 'bg-red-500 animate-pulse' : 'bg-orange-500' }} text-white text-xs font-bold rounded-md shadow">
+        <span class="px-2 py-1 {{ $hoursLeft < 3 ? 'bg-red-500 animate-pulse' : '' }} text-white text-xs font-bold rounded-md shadow"
+              style="{{ $hoursLeft >= 3 ? 'background-color: var(--color-primary);' : '' }}">
             {{ $timeStr }}
         </span>
     </div>

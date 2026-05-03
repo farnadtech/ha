@@ -111,8 +111,8 @@ class AdminController extends Controller
             ? round((($usersThisMonth - $usersPrevMonth) / $usersPrevMonth) * 100)
             : ($usersThisMonth > 0 ? 100 : 0);
 
-        // Pending approvals
-        $pendingListings = Listing::where('status', 'pending')->count();
+        // Pending approvals - only listings that truly need admin review (no approved_at)
+        $pendingListings = Listing::where('status', 'pending')->whereNull('approved_at')->count();
         $pendingSellerCount = User::where('seller_status', 'pending')->count();
 
         $stats = [

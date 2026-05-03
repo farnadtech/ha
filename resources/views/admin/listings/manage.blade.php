@@ -898,20 +898,6 @@
                             {{ \App\Services\PersianNumberService::convertToPersian($listing->participations->count()) }}
                         </span>
                     </div>
-                    
-                    <div class="flex justify-between items-center p-3 bg-purple-50 rounded-lg">
-                        <span class="text-sm text-gray-700">علاقه‌مندی‌ها</span>
-                        <span class="text-lg font-bold text-purple-600">
-                            {{ \App\Services\PersianNumberService::convertToPersian($listing->favorites ?? 0) }}
-                        </span>
-                    </div>
-                    
-                    <div class="flex justify-between items-center p-3 bg-orange-50 rounded-lg">
-                        <span class="text-sm text-gray-700">اشتراک‌گذاری</span>
-                        <span class="text-lg font-bold text-orange-600">
-                            {{ \App\Services\PersianNumberService::convertToPersian($listing->shares ?? 0) }}
-                        </span>
-                    </div>
                 </div>
             </div>
         </div>
