@@ -93,6 +93,14 @@ class HomepageController extends Controller
                     $data = $request->json()->all();
                     $config = $data['config'] ?? [];
                 }
+                
+                // اگر JSON بود، مستقیم از json()->all() بگیر تا false ها درست باشن
+                if ($request->isJson()) {
+                    $jsonData = $request->json()->all();
+                    if (isset($jsonData['config'])) {
+                        $config = $jsonData['config'];
+                    }
+                }
 
                 // آپلود عکس (فقط در form-data)
                 if ($request->hasFile('hero_image')) {

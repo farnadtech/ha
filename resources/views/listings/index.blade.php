@@ -35,7 +35,7 @@
     $lCount   = (int)($cfg['listings_count'] ?? 6);
     $lBg      = $cfg['listings_bg'] ?? '#1e40af';
     $lTitle   = $cfg['listings_title'] ?? 'محصولات ویژه';
-    $showSideBanners = $cfg['show_side_banners'] ?? true;
+    $showSideBanners = isset($cfg['show_side_banners']) ? (bool)$cfg['show_side_banners'] : true;
 
     $heroListings = $allListings->where('status','active');
     $heroListings = match($lFilter) {
@@ -54,7 +54,7 @@
         default  => 'position:absolute; bottom:0; right:0; left:0; padding:2rem; color:white;',
     };
 @endphp
-@php $showSideBanners = $cfg['show_side_banners'] ?? true; @endphp
+@php $showSideBanners = isset($cfg['show_side_banners']) ? (bool)$cfg['show_side_banners'] : true; @endphp
 <section class="grid grid-cols-1 {{ $showSideBanners ? 'lg:grid-cols-12' : '' }} gap-6 h-auto lg:h-[480px]">
     {{-- اسلایدر اصلی --}}
     <div class="{{ $showSideBanners ? 'lg:col-span-8' : 'col-span-full' }} relative rounded-2xl overflow-hidden"
@@ -192,7 +192,7 @@
 @php
     $bgColor         = $cfg['bg_color'] ?? '#1e40af';
     $customImage     = $cfg['custom_image'] ?? null;
-    $showSideBanners = $cfg['show_side_banners'] ?? true;
+    $showSideBanners = isset($cfg['show_side_banners']) ? (bool)$cfg['show_side_banners'] : true;
     $textPos         = $cfg['text_position'] ?? 'right';
     $textColor       = $cfg['text_color'] ?? '#ffffff';
     $btnBg           = $cfg['btn_bg'] ?? '#3b82f6';
@@ -205,20 +205,32 @@
         default  => 'position:absolute; bottom:0; right:0; padding:2rem; z-index:20; max-width:36rem; display:flex; flex-direction:column; align-items:flex-start; text-align:right;',
     };
 @endphp
+@php
+    $heroHasText = !empty($cfg['title']) || !empty($cfg['subtitle']) || !empty($cfg['button_text']);
+    $heroLink = $cfg['button_url'] ?? '';
+@endphp
 <section class="grid grid-cols-1 {{ $showSideBanners ? 'lg:grid-cols-12' : '' }} gap-6 h-auto lg:h-[480px]">
-    <div class="{{ $showSideBanners ? 'lg:col-span-8' : 'col-span-full' }} relative rounded-2xl overflow-hidden group"
-         style="background-color: {{ $bgColor }}">
+    @if(!$heroHasText && $heroLink)
+    <a href="{{ $heroLink }}" class="{{ $showSideBanners ? 'lg:col-span-8' : 'col-span-full' }} relative rounded-2xl overflow-hidden group block" style="background-color: {{ $bgColor }}">
+    @else
+    <div class="{{ $showSideBanners ? 'lg:col-span-8' : 'col-span-full' }} relative rounded-2xl overflow-hidden group" style="background-color: {{ $bgColor }}">
+    @endif
+        @if($heroHasText)
         <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent z-10"></div>
+        @endif
         @if($customImage)
             <img alt="hero" class="w-full h-full object-cover transform group-hover:scale-105 transition-transform duration-700 min-h-[300px]"
                  src="{{ url('storage/' . $customImage) }}"/>
         @else
             <div class="w-full min-h-[300px]" style="background-color: {{ $bgColor }}"></div>
         @endif
+        @if($heroHasText)
         <div style="{{ $textContainerStyle }}">
+            @if(!empty($cfg['title']))
             <h2 style="font-size:clamp(1.5rem,4vw,3rem); font-weight:900; margin:0 0 1rem; line-height:1.2; color:{{ $textColor }};">
-                {{ $cfg['title'] ?? 'بهترین مزایده‌های آنلاین' }}
+                {{ $cfg['title'] }}
             </h2>
+            @endif
             @if(!empty($cfg['subtitle']))
                 <p style="font-size:1.1rem; margin:0 0 1.5rem; opacity:.85; color:{{ $textColor }};">{{ $cfg['subtitle'] }}</p>
             @endif
@@ -231,7 +243,12 @@
             </a>
             @endif
         </div>
+        @endif
+    @if(!$heroHasText && $heroLink)
+    </a>
+    @else
     </div>
+    @endif
     @if($showSideBanners)
     <div class="lg:col-span-4 flex flex-col gap-6">
         @php
@@ -557,7 +574,7 @@
     // max 4 per row on desktop
     $bannerCols = min($bannerCount, 4);
 @endphp
-<section style="display:grid; grid-template-columns:repeat({{ $bannerCols }}, 1fr); gap:1rem;" class="banner-grid">
+<section style="display:flex; flex-wrap:wrap; gap:1rem; align-items:flex-start;" class="banner-grid">
     @foreach($bannerItems as $bn)
     @php
         $bnBg    = $bn['bg_color'] ?? '#f59e0b';
@@ -566,22 +583,34 @@
         $bnSub   = $bn['subtitle'] ?? '';
         $bnBtnTxt= $bn['button_text'] ?? '';
         $bnBtnUrl= $bn['button_url'] ?? route('listings.index');
+        $hasText = !empty($bnTitle) || !empty($bnSub) || !empty($bnBtnTxt);
+        // عرض هر بنر بر اساس تعداد
+        $bnWidth = $bannerCount === 1 ? '100%' : ($bannerCount === 2 ? 'calc(50% - 0.5rem)' : ($bannerCount === 3 ? 'calc(33.333% - 0.667rem)' : 'calc(25% - 0.75rem)'));
     @endphp
-    {{-- کل بنر کلیک‌پذیره اگه لینک داشت --}}
     <a href="{{ $bnBtnUrl ?: route('listings.index') }}"
-       class="rounded-2xl overflow-hidden relative flex items-center justify-between p-6 min-h-[140px] group cursor-pointer"
-       style="background-color: {{ $bnBg }}; text-decoration:none;">
+       class="rounded-2xl overflow-hidden relative flex group cursor-pointer"
+       style="background-color: {{ $bnBg }}; text-decoration:none; width:{{ $bnWidth }}; flex-shrink:0;">
         @if($bnImg)
-            <img src="{{ url('storage/' . $bnImg) }}" class="absolute inset-0 w-full h-full object-cover opacity-40 group-hover:opacity-50 transition-opacity">
+            @if(!$hasText)
+                {{-- فقط عکس — سایز بر اساس عکس --}}
+                <img src="{{ url('storage/' . $bnImg) }}" class="w-full h-auto object-contain group-hover:opacity-90 transition-opacity" style="display:block;">
+            @else
+                {{-- عکس + متن --}}
+                <img src="{{ url('storage/' . $bnImg) }}" class="absolute inset-0 w-full h-full object-cover opacity-40 group-hover:opacity-50 transition-opacity">
+            @endif
         @endif
-        <div class="text-white relative z-10 flex-1 min-w-0">
-            <h2 class="text-2xl font-black mb-1 leading-tight">{{ $bnTitle }}</h2>
-            @if($bnSub)<p class="text-white/80">{{ $bnSub }}</p>@endif
+        @if($hasText)
+        <div class="relative z-10 flex items-center justify-between p-6 w-full" style="min-height:140px;">
+            <div class="text-white flex-1 min-w-0">
+                @if($bnTitle)<h2 class="text-2xl font-black mb-1 leading-tight">{{ $bnTitle }}</h2>@endif
+                @if($bnSub)<p class="text-white/80">{{ $bnSub }}</p>@endif
+            </div>
+            @if($bnBtnTxt)
+            <span class="bg-white text-gray-900 font-bold px-6 py-2.5 rounded-xl hover:shadow-lg transition-all flex-shrink-0 mr-4 text-sm whitespace-nowrap">
+                {{ $bnBtnTxt }}
+            </span>
+            @endif
         </div>
-        @if($bnBtnTxt)
-        <span class="bg-white text-gray-900 font-bold px-6 py-2.5 rounded-xl hover:shadow-lg transition-all flex-shrink-0 relative z-10 mr-4 text-sm whitespace-nowrap">
-            {{ $bnBtnTxt }}
-        </span>
         @endif
     </a>
     @endforeach

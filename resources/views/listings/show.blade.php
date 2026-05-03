@@ -455,7 +455,17 @@
                             {{ \App\Services\PersianNumberService::convertToPersian($listing->views ?? 0) }} بازدید
                         </span>
                         <span class="w-1 h-1 bg-gray-300 rounded-full"></span>
-                        <span class="text-green-600 font-bold bg-green-50 px-2 py-0.5 rounded text-xs whitespace-nowrap">نو - آکبند</span>
+                        @if($listing->condition)
+                        @php
+                            $conditionConfig = match($listing->condition) {
+                                'new'      => ['label' => 'نو - آکبند',  'class' => 'text-green-600 bg-green-50'],
+                                'like_new' => ['label' => 'در حد نو',    'class' => 'text-blue-600 bg-blue-50'],
+                                'used'     => ['label' => 'دست دوم',     'class' => 'text-orange-600 bg-orange-50'],
+                                default    => ['label' => 'نو - آکبند',  'class' => 'text-green-600 bg-green-50'],
+                            };
+                        @endphp
+                        <span class="{{ $conditionConfig['class'] }} font-bold px-2 py-0.5 rounded text-xs whitespace-nowrap">{{ $conditionConfig['label'] }}</span>
+                        @endif
                     </div>
                 </div>
 
