@@ -575,14 +575,6 @@ function buildEditForm(id, type, config) {
                         <option value="left"   ${config.text_position==='left'?'selected':''}>چپ</option>
                     </select>
                 </div>
-                <div>
-                    <label class="label">بنرهای کناری</label>
-                    <label style="display:flex; align-items:center; gap:6px; cursor:pointer; margin-top:4px;">
-                        <input type="checkbox" name="config[show_side_banners]" value="1" ${config.show_side_banners !== false ? 'checked' : ''} style="accent-color:#3b82f6; width:16px; height:16px;" id="side-banners-toggle" onchange="toggleSideBanners(this.checked)">
-                        <span style="font-size:13px; color:#374151;">نمایش بنرهای کناری</span>
-                    </label>
-                </div>
-                {{-- بنرهای کناری --}}
 
                 <div>
                     <label class="label">تصویر بنر</label>
@@ -637,14 +629,16 @@ function buildEditForm(id, type, config) {
                         <label class="label">رنگ پس‌زمینه (fallback)</label>
                         <input type="color" name="config[listings_bg]" value="${config.listings_bg||'#1e40af'}" style="width:48px; height:36px; border-radius:6px; border:1px solid #d1d5db; cursor:pointer; padding:2px;">
                     </div>
-                    <div>
-                        <label class="label">بنرهای کناری</label>
-                        <label style="display:flex; align-items:center; gap:6px; cursor:pointer; margin-top:4px;">
-                            <input type="checkbox" name="config[show_side_banners]" value="1" ${config.show_side_banners !== false ? 'checked' : ''} style="accent-color:#3b82f6; width:16px; height:16px;" onchange="toggleSideBanners(this.checked)">
-                            <span style="font-size:13px; color:#374151;">نمایش بنرهای کناری</span>
-                        </label>
-                    </div>
                 </div>
+            </div>
+
+            {{-- یک چک‌باکس مشترک؛ دو چک‌باکس هم‌نام باعث می‌شد بخش مخفی listings مقدار را بازنویسی کند --}}
+            <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px; padding:12px 14px;">
+                <label class="label" style="margin-bottom:6px;">بنرهای کناری</label>
+                <label style="display:flex; align-items:center; gap:6px; cursor:pointer;">
+                    <input type="checkbox" name="config[show_side_banners]" value="1" ${config.show_side_banners !== false ? 'checked' : ''} style="accent-color:#3b82f6; width:16px; height:16px;" id="side-banners-toggle" onchange="toggleSideBanners(this.checked)">
+                    <span style="font-size:13px; color:#374151;">نمایش بنرهای کناری</span>
+                </label>
             </div>
 
             {{-- تنظیمات بنرهای کناری (مشترک برای هر دو حالت) --}}
@@ -713,6 +707,8 @@ function buildEditForm(id, type, config) {
                     <option value="pill"   ${config.style==='pill'?'selected':''}>قرص‌شکل</option>
                 </select>
             </div>
+            <div><label class="label">رنگ لینک «مشاهده همه»</label>
+                <input type="color" name="config[view_more_color]" value="${config.view_more_color||'#2563eb'}" style="width:48px; height:36px; border-radius:6px; border:1px solid #d1d5db; cursor:pointer; padding:2px;"></div>
         </div>`;
     } else if (type === 'auction_list') {
         const allCats = @json(\App\Models\Category::whereNull('parent_id')->orderBy('name')->with(['children' => fn($q) => $q->orderBy('name')->with(['children' => fn($q2) => $q2->orderBy('name')])])->get(['id','name','parent_id']));
@@ -779,6 +775,8 @@ function buildEditForm(id, type, config) {
                     </select>
                 </div>
             </div>
+            <div><label class="label">رنگ لینک «مشاهده همه»</label>
+                <input type="color" name="config[view_more_color]" value="${config.view_more_color||'#60a5fa'}" style="width:48px; height:36px; border-radius:6px; border:1px solid #d1d5db; cursor:pointer; padding:2px;"></div>
         </div>`;
     } else if (type === 'trust_badges') {
         const badges = config.badges || [];
@@ -905,8 +903,9 @@ function buildEditForm(id, type, config) {
     } else if (type === 'text_block') {
         fields = `
         <div class="space-y-4">
-            <div><label class="label">محتوا</label>
-                <textarea name="config[content]" rows="4" class="input">${esc(config.content||'')}</textarea></div>
+            <div><label class="label">محتوا (متن یا HTML)</label>
+                <textarea name="config[content]" rows="8" class="input font-mono text-sm">${esc(config.content||'')}</textarea>
+                <p class="text-xs text-gray-400 mt-1">می‌توانید تگ‌های HTML معتبر وارد کنید؛ خروجی بدون escape در صفحه اصلی رندر می‌شود.</p></div>
             <div><label class="label">تراز متن</label>
                 <select name="config[align]" class="input">
                     <option value="right"  ${config.align==='right'?'selected':''}>راست</option>

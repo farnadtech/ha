@@ -321,11 +321,12 @@
 @php
     $dbCats = \App\Models\Category::whereNull('parent_id')->take((int)($cfg['count'] ?? 8))->get();
     $catStyle = $cfg['style'] ?? 'circle';
+    $catViewMoreColor = $cfg['view_more_color'] ?? '#2563eb';
 @endphp
 <section>
     <div class="flex items-center justify-between mb-6">
         <h2 class="text-2xl font-bold text-gray-900">{{ $cfg['title'] ?? 'دسته‌بندی‌ها' }}</h2>
-        <a class="text-primary text-sm font-bold flex items-center gap-1 hover:gap-2 transition-all" href="{{ route('categories.index') }}">
+        <a class="text-sm font-bold flex items-center gap-1 hover:gap-2 transition-all" style="color: {{ $catViewMoreColor }}; text-decoration: none;" href="{{ route('categories.index') }}">
             مشاهده همه <span class="material-symbols-outlined text-lg rtl:rotate-180">arrow_right_alt</span>
         </a>
     </div>
@@ -447,6 +448,7 @@
         }
     }
     $viewMoreUrl = route('listings.index', $viewMoreParams);
+    $fViewMoreColor = $cfg['view_more_color'] ?? '#60a5fa';
 @endphp
 @if($fListings->isNotEmpty())
 <section class="rounded-2xl overflow-hidden p-6" style="background-color: {{ $fBg }}">
@@ -457,7 +459,7 @@
                 <p class="{{ $fTextDark ? 'text-gray-600' : 'text-white/70' }} text-sm mt-1">{{ $cfg['subtitle'] }}</p>
             @endif
         </div>
-        <a href="{{ $viewMoreUrl }}" class="mr-auto text-primary text-sm font-bold flex items-center gap-1" style="text-decoration:none;">
+        <a href="{{ $viewMoreUrl }}" class="mr-auto text-sm font-bold flex items-center gap-1" style="color: {{ $fViewMoreColor }}; text-decoration: none;">
             مشاهده همه <span class="material-symbols-outlined text-sm rtl:rotate-180">arrow_right_alt</span>
         </a>
     </div>
@@ -621,7 +623,7 @@
 {{-- ===== TEXT BLOCK ===== --}}
 @if($block['type'] === 'text_block')
 <section class="py-4" style="text-align: {{ $cfg['align'] ?? 'center' }}">
-    <div class="prose max-w-none text-gray-700">{!! nl2br(e($cfg['content'] ?? '')) !!}</div>
+    <div class="prose max-w-none text-gray-700">{!! $cfg['content'] ?? '' !!}</div>
 </section>
 @endif
 
