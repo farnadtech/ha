@@ -224,7 +224,7 @@
         </div>
         
         <div class="mt-8 text-center">
-            <p class="text-xs text-gray-400">© ۱۴۰۳ تمامی حقوق محفوظ است</p>
+            <p class="text-xs text-gray-400">© {{ \App\Services\PersianNumberService::toPersian(\Morilog\Jalali\Jalalian::now()->format('Y')) }} تمامی حقوق محفوظ است</p>
         </div>
     </div>
 

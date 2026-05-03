@@ -4,39 +4,31 @@
     <meta charset="utf-8"/>
     <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
     @php
-        $siteName = \App\Models\SiteSetting::get('site_name', 'حراج‌استون');
-        $siteTagline = \App\Models\SiteSetting::get('site_tagline', '');
         $siteFavicon = \App\Models\SiteSetting::get('site_favicon', '');
         $faviconUrl = $siteFavicon ? rtrim(config('app.url'), '/') . '/storage/' . $siteFavicon : '';
     @endphp
-    <title>تایید کد | {{ $siteName }}{{ $siteTagline ? ' - ' . $siteTagline : '' }}</title>
+    <title>تایید کد | {{ \App\Models\SiteSetting::get('site_name', 'حراج‌استون') }}</title>
     @if($faviconUrl)<link rel="icon" type="image/png" href="{{ $faviconUrl }}"><link rel="shortcut icon" href="{{ $faviconUrl }}">@endif
     <link href="{{ asset('css/app.css') }}" rel="stylesheet"/>
     <link href="{{ asset('css/vazirmatn-local.css') }}" rel="stylesheet"/>
+    @php
+        $primaryColor = \App\Models\SiteSetting::get('color_primary', '#135bec');
+        $primaryHover = \App\Models\SiteSetting::get('color_primary_hover', '#0e4bc7');
+    @endphp
+    <link href="{{ asset('css/material-symbols-local.css') }}" rel="stylesheet"/>
     <style>
-    @font-face {
-        font-family: 'Material Symbols Outlined';
-        font-style: normal;
-        font-weight: 100 700;
-        font-display: block;
-        src: url('{{ asset('fonts/MaterialSymbolsOutlined.woff2') }}') format('woff2');
-    }
-    .material-symbols-outlined {
-        font-family: 'Material Symbols Outlined';
-        font-weight: normal;
-        font-style: normal;
-        font-size: 24px;
-        line-height: 1;
-        letter-spacing: normal;
-        text-transform: none;
-        display: inline-block;
-        white-space: nowrap;
-        direction: ltr;
-        -webkit-font-feature-settings: 'liga';
-        font-feature-settings: 'liga';
-        -webkit-font-smoothing: antialiased;
-    }
     body { font-family: 'Vazirmatn', sans-serif; }
+    :root {
+        --color-primary: {{ $primaryColor }};
+        --color-primary-hover: {{ $primaryHover }};
+    }
+    .text-primary { color: var(--color-primary) !important; }
+    .bg-primary { background-color: var(--color-primary) !important; }
+    .border-primary { border-color: var(--color-primary) !important; }
+    .bg-primary\/10 { background-color: color-mix(in srgb, var(--color-primary) 10%, transparent) !important; }
+    .focus\:border-primary:focus { border-color: var(--color-primary) !important; }
+    .hover\:bg-primary-hover:hover { background-color: var(--color-primary-hover) !important; }
+    .shadow-blue-500\/30 { box-shadow: 0 4px 14px color-mix(in srgb, var(--color-primary) 30%, transparent) !important; }
 
     /* ورودی کد OTP */
     .otp-input {
@@ -53,14 +45,7 @@
 <body class="bg-gray-50 text-gray-900 antialiased min-h-screen flex items-center justify-center p-4">
     <div class="bg-white rounded-3xl shadow-2xl overflow-hidden w-full max-w-md p-8 sm:p-12">
 
-        <div style="display:flex; flex-direction:row; align-items:center; justify-content:center; gap:12px; margin-bottom:2rem; width:100%; direction:ltr;">
-            <div class="w-10 h-10 rounded-xl flex items-center justify-center" style="background-color: color-mix(in srgb, var(--color-primary) 10%, transparent);">
-                <span class="material-symbols-outlined text-2xl" style="color: var(--color-primary);">gavel</span>
-            </div>
-            <h1 class="text-xl font-black tracking-tight" style="color: var(--color-primary);">
-                حراج<span>استون</span>
-            </h1>
-        </div>
+        <x-auth-header />
 
         <div class="mb-8">
             <div class="w-16 h-16 bg-green-100 rounded-2xl flex items-center justify-center text-green-600 mx-auto mb-4">
@@ -141,7 +126,7 @@
         </div>
 
         <div class="mt-8 text-center">
-            <p class="text-xs text-gray-400">© ۱۴۰۳ تمامی حقوق محفوظ است</p>
+            <p class="text-xs text-gray-400">© {{ \App\Services\PersianNumberService::toPersian(\Morilog\Jalali\Jalalian::now()->format('Y')) }} تمامی حقوق محفوظ است</p>
         </div>
     </div>
 

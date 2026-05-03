@@ -112,11 +112,13 @@
             {{-- دکمه‌های ناوبری --}}
             @if($heroListings->count() > 1)
             <button onclick="slideHero('{{ $sliderId }}', -1)"
+                    class="hero-nav-btn hero-nav-prev"
                     style="position:absolute; top:50%; right:1rem; transform:translateY(-50%); z-index:30; background:rgba(255,255,255,.2); backdrop-filter:blur(4px); border:none; color:white; width:44px; height:44px; border-radius:50%; cursor:pointer; display:flex; align-items:center; justify-content:center; transition:background .2s;"
                     onmouseover="this.style.background='rgba(255,255,255,.4)'" onmouseout="this.style.background='rgba(255,255,255,.2)'">
                 <span class="material-symbols-outlined" style="font-size:22px;">chevron_right</span>
             </button>
             <button onclick="slideHero('{{ $sliderId }}', 1)"
+                    class="hero-nav-btn hero-nav-next"
                     style="position:absolute; top:50%; left:1rem; transform:translateY(-50%); z-index:30; background:rgba(255,255,255,.2); backdrop-filter:blur(4px); border:none; color:white; width:44px; height:44px; border-radius:50%; cursor:pointer; display:flex; align-items:center; justify-content:center; transition:background .2s;"
                     onmouseover="this.style.background='rgba(255,255,255,.4)'" onmouseout="this.style.background='rgba(255,255,255,.2)'">
                 <span class="material-symbols-outlined" style="font-size:22px;">chevron_left</span>
@@ -637,6 +639,23 @@
 </div>
 
 @push('scripts')
+<style>
+@media (max-width: 640px) {
+    .hero-nav-btn {
+        top: 0.65rem !important;
+        transform: none !important;
+        width: 32px !important;
+        height: 32px !important;
+    }
+    .hero-nav-prev {
+        right: auto !important;
+        left: 3.2rem !important;
+    }
+    .hero-nav-next {
+        left: 0.6rem !important;
+    }
+}
+</style>
 <script>
 // اسلایدر hero
 const _sliderState = {};
