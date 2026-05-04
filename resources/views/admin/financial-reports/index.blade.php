@@ -119,7 +119,7 @@
             </div>
         </div>
         <div id="admin-chart-container" style="position:relative;height:280px;"></div>
-        <div id="admin-chart-labels" style="display:flex;gap:2px;margin-top:6px;overflow:hidden;"></div>
+        <div id="admin-chart-labels" style="display:flex;gap:2px;margin-top:6px;overflow:hidden;direction:ltr;"></div>
         <div class="flex items-center gap-6 mt-4 justify-center flex-wrap">
             <span class="flex items-center gap-1.5 text-xs text-gray-500"><span style="width:12px;height:12px;border-radius:3px;background:#22c55e;display:inline-block;"></span>کل درآمد</span>
             <span class="flex items-center gap-1.5 text-xs text-gray-500"><span style="width:12px;height:12px;border-radius:3px;background:#3b82f6;display:inline-block;"></span>کمیسیون</span>
