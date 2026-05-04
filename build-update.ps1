@@ -7,7 +7,7 @@ param(
     [Parameter(Mandatory=$true)] [string]$FromTag
 )
 
-$OutputDir   = ".\dist"
+$OutputDir   = Join-Path $PSScriptRoot "dist"
 $PackageName = "update-v$Version"
 $TempDir     = "$OutputDir\$PackageName"
 

@@ -517,8 +517,9 @@ class AuctionService
             $listing = $orderItem->listing;
             $totalAmount = $order->total;
             
-            // Calculate commission based on payer setting
-            $commission = $this->commissionService->calculateCommission($totalAmount, $listing->category_id);
+            // کمیسیون فقط بر اساس قیمت کالا (subtotal) محاسبه میشه، نه هزینه ارسال
+            $commissionBase = $order->subtotal ?? $order->total;
+            $commission = $this->commissionService->calculateCommission($commissionBase, $listing->category_id);
             $payer = \App\Models\SiteSetting::get('commission_payer', 'seller');
             $splitPercentage = (float) \App\Models\SiteSetting::get('commission_split_percentage', 50);
 

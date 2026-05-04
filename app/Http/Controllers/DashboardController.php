@@ -36,13 +36,33 @@ class DashboardController extends Controller
         // Base query
         $ordersQuery = Order::where('seller_id', $user->id);
 
+        $completedStatuses = ['completed', 'delivered', 'processing', 'shipped', 'paid'];
+
         $stats = [
             'active_auctions'    => Listing::where('seller_id', $user->id)->where('status', 'active')->count(),
             'pending_listings'   => Listing::where('seller_id', $user->id)->where('status', 'pending')->count(),
             'scheduled_listings' => Listing::where('seller_id', $user->id)->where('status', 'scheduled')->count(),
             'completed_auctions' => Listing::where('seller_id', $user->id)->where('status', 'completed')->count(),
-            'total_sales'        => (clone $ordersQuery)->where('status', 'completed')->sum('total'),
+            // مجموع subtotal (بدون هزینه ارسال) سفارش‌های تکمیل‌شده
+            'total_sales'        => (clone $ordersQuery)->whereIn('status', $completedStatuses)->sum('subtotal'),
         ];
+
+        // محاسبه کمیسیون از روی سفارش‌های تکمیل‌شده
+        $commissionService = app(\App\Services\CommissionService::class);
+        $completedOrders = (clone $ordersQuery)
+            ->whereIn('status', $completedStatuses)
+            ->with('items.listing')
+            ->get(['id', 'subtotal', 'total']);
+
+        $totalCommissionPaid = 0;
+        foreach ($completedOrders as $order) {
+            $categoryId = optional($order->items->first()?->listing)->category_id;
+            $base = $order->subtotal ?? $order->total;
+            $totalCommissionPaid += $commissionService->calculateCommission((int)$base, $categoryId);
+        }
+
+        $stats['total_commission_paid'] = $totalCommissionPaid;
+        $stats['net_revenue'] = max(0, $stats['total_sales'] - $totalCommissionPaid);
 
         // Financial breakdown by status
         $financials = [

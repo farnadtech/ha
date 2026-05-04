@@ -471,7 +471,7 @@ class AdminController extends Controller
             $commissionService = app(\App\Services\CommissionService::class);
             $walletService = app(\App\Services\WalletService::class);
 
-            $commission = $commissionService->calculateCommission($order->total, $listing?->category_id);
+            $commission = $commissionService->calculateCommission($order->subtotal ?? $order->total, $listing?->category_id);
 
             // Deposit commission to site wallet
             $walletService->addFunds(

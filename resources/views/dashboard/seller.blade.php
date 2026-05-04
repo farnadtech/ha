@@ -8,7 +8,7 @@
 <div class="space-y-6">
 
     {{-- Stats Cards --}}
-    <div class="grid grid-cols-2 lg:grid-cols-5 gap-4">
+    <div class="grid grid-cols-2 lg:grid-cols-6 gap-4">
         <div class="bg-white p-5 rounded-2xl border border-gray-200 shadow-sm flex items-center gap-3">
             <div class="w-11 h-11 rounded-xl bg-blue-50 text-primary flex items-center justify-center flex-shrink-0">
                 <span class="material-symbols-outlined text-xl">payments</span>
@@ -16,7 +16,20 @@
             <div>
                 <p class="text-xs text-gray-500">درآمد تکمیل‌شده</p>
                 <h3 class="text-lg font-black text-gray-900">
-                    @persian(number_format($stats['total_sales'] ?? 0))
+                    @persian(number_format($stats['net_revenue'] ?? 0))
+                    <span class="text-xs font-normal text-gray-400">ت</span>
+                </h3>
+            </div>
+        </div>
+
+        <div class="bg-white p-5 rounded-2xl border border-gray-200 shadow-sm flex items-center gap-3">
+            <div class="w-11 h-11 rounded-xl bg-red-50 text-red-500 flex items-center justify-center flex-shrink-0">
+                <span class="material-symbols-outlined text-xl">percent</span>
+            </div>
+            <div>
+                <p class="text-xs text-gray-500">کمیسیون پرداختی</p>
+                <h3 class="text-lg font-black text-gray-900">
+                    @persian(number_format($stats['total_commission_paid'] ?? 0))
                     <span class="text-xs font-normal text-gray-400">ت</span>
                 </h3>
             </div>
@@ -133,7 +146,7 @@
             </div>
         </div>
         <div class="p-5">
-            <div id="chart-container" style="height:192px;display:flex;align-items:flex-end;gap:2px;overflow:hidden;"></div>
+            <div id="chart-container" style="height:220px;position:relative;"></div>
             <div id="chart-labels" style="display:flex;gap:2px;margin-top:4px;overflow:hidden;"></div>
         </div>
     </div>
@@ -275,10 +288,9 @@ function renderChart(data) {
     var labelsEl  = document.getElementById('chart-labels');
     if (!container) return;
 
-    var values = data.values;
-    var labels = data.labels;
+    var values = data.values.slice();
+    var labels = data.labels.slice();
     var maxVal = data.max || 1;
-    var containerH = 192; // px - matches h-48
     var hasData = values.some(function(v){ return v > 0; });
 
     if (!hasData) {
@@ -287,47 +299,103 @@ function renderChart(data) {
         return;
     }
 
-    // Limit visible bars
-    var maxBars = 30;
+    // Limit bars
+    var maxBars = 60;
     if (values.length > maxBars) {
         var step = Math.ceil(values.length / maxBars);
         var sv = [], sl = [];
-        for (var i = 0; i < values.length; i += step) {
-            sv.push(values[i]);
-            sl.push(labels[i]);
-        }
+        for (var i = 0; i < values.length; i += step) { sv.push(values[i]); sl.push(labels[i]); }
         values = sv; labels = sl;
         maxVal = Math.max.apply(null, values.concat([1]));
     }
 
-    var barsHtml = '';
-    var labelsHtml = '';
-    // How many labels to show (avoid crowding)
-    var maxLabels = 10;
-    var labelStep = values.length > maxLabels ? Math.ceil(values.length / maxLabels) : 1;
+    var n = values.length;
+    var W = container.offsetWidth || 600;
+    var H = 220;
+    container.innerHTML = '<canvas id="sales-canvas" style="display:block;"></canvas>' +
+        '<div id="chart-tooltip" style="position:absolute;background:rgba(15,23,42,.88);color:#fff;padding:7px 12px;border-radius:10px;font-size:12px;pointer-events:none;display:none;white-space:nowrap;z-index:10;box-shadow:0 4px 16px rgba(0,0,0,.2);"></div>';
+    var canvas = document.getElementById('sales-canvas');
+    var tooltipEl = document.getElementById('chart-tooltip');
+    var dpr = window.devicePixelRatio || 1;
+    canvas.width  = W * dpr;
+    canvas.height = H * dpr;
+    canvas.style.width  = W + 'px';
+    canvas.style.height = H + 'px';
+    var ctx = canvas.getContext('2d');
+    ctx.scale(dpr, dpr);
 
-    for (var j = 0; j < values.length; j++) {
-        var val = values[j];
-        var barH = Math.max(4, Math.round((val / maxVal) * containerH));
-        var color = val > 0 ? '#3b82f6' : '#dbeafe';
-        var fullLabel = labels[j]; // e.g. 1404/2/3
-        // Short label: only month/day (remove year)
-        var parts = fullLabel.split('/');
-        var shortLabel = parts.length >= 3 ? parts[1] + '/' + parts[2] : fullLabel;
-        var tooltip = fullLabel + (val > 0 ? '\n' + Number(val).toLocaleString('fa-IR') + ' تومان' : '');
+    var padL = 10, padR = 10, padT = 20, padB = 8;
+    var chartW = W - padL - padR;
+    var chartH = H - padT - padB;
+    var gap = chartW / n;
+    var barW = Math.max(3, Math.min(gap * 0.65, 36));
 
-        barsHtml += '<div style="flex:1;display:flex;align-items:flex-end;min-width:0;">' +
-            '<div title="' + tooltip + '" style="width:100%;height:' + barH + 'px;background:' + color + ';border-radius:3px 3px 0 0;cursor:default;opacity:0.7;transition:opacity 0.2s;" ' +
-            'onmouseover="this.style.opacity=\'1\'" onmouseout="this.style.opacity=\'0.7\'"></div>' +
-            '</div>';
-
-        // Show label only every N steps to avoid crowding
-        var showLabel = (j % labelStep === 0) || (j === values.length - 1);
-        labelsHtml += '<div style="flex:1;text-align:center;font-size:10px;color:#9ca3af;overflow:hidden;white-space:nowrap;min-width:0;" title="' + fullLabel + '">'
-            + (showLabel ? shortLabel : '') + '</div>';
+    // Grid lines
+    for (var g = 0; g <= 4; g++) {
+        var gy = padT + chartH - (g / 4) * chartH;
+        ctx.strokeStyle = g === 0 ? '#e2e8f0' : '#f1f5f9';
+        ctx.lineWidth = g === 0 ? 1.5 : 1;
+        ctx.beginPath(); ctx.moveTo(padL, gy); ctx.lineTo(W - padR, gy); ctx.stroke();
     }
 
-    container.innerHTML = barsHtml;
+    // Bars with gradient + rounded top
+    for (var j = 0; j < n; j++) {
+        var val = values[j];
+        var bh = val > 0 ? Math.max(4, Math.round((val / maxVal) * chartH)) : 3;
+        var bx = padL + j * gap + (gap - barW) / 2;
+        var by = padT + chartH - bh;
+        var r  = Math.min(5, barW / 2, bh / 2);
+
+        if (val > 0) {
+            var grad = ctx.createLinearGradient(0, by, 0, by + bh);
+            grad.addColorStop(0, '#3b82f6');
+            grad.addColorStop(1, '#bfdbfe');
+            ctx.fillStyle = grad;
+            ctx.shadowColor = 'rgba(59,130,246,0.3)';
+            ctx.shadowBlur = 8;
+        } else {
+            ctx.fillStyle = '#e2e8f0';
+            ctx.shadowBlur = 0;
+        }
+
+        ctx.beginPath();
+        ctx.moveTo(bx + r, by);
+        ctx.lineTo(bx + barW - r, by);
+        ctx.quadraticCurveTo(bx + barW, by, bx + barW, by + r);
+        ctx.lineTo(bx + barW, by + bh);
+        ctx.lineTo(bx, by + bh);
+        ctx.lineTo(bx, by + r);
+        ctx.quadraticCurveTo(bx, by, bx + r, by);
+        ctx.closePath();
+        ctx.fill();
+        ctx.shadowBlur = 0;
+    }
+
+    // Hover tooltip
+    canvas.onmousemove = function(e) {
+        var rect = canvas.getBoundingClientRect();
+        var mx = e.clientX - rect.left;
+        var idx = Math.floor((mx - padL) / gap);
+        if (idx < 0 || idx >= n) { tooltipEl.style.display = 'none'; return; }
+        var v = values[idx], l = labels[idx];
+        tooltipEl.style.display = 'block';
+        tooltipEl.style.left = Math.min(mx + 14, W - 150) + 'px';
+        tooltipEl.style.top  = '6px';
+        tooltipEl.innerHTML = '<span style="color:#93c5fd;font-size:11px;">' + l + '</span><br>' +
+            (v > 0 ? '<strong style="font-size:13px;">' + Number(v).toLocaleString('fa-IR') + '</strong> تومان' : '<span style="color:#94a3b8">بدون فروش</span>');
+    };
+    canvas.onmouseleave = function() { tooltipEl.style.display = 'none'; };
+
+    // X labels
+    var maxLabels = 10;
+    var labelStep = n > maxLabels ? Math.ceil(n / maxLabels) : 1;
+    var labelsHtml = '';
+    for (var k = 0; k < n; k++) {
+        var parts = labels[k].split('/');
+        var short = parts.length >= 3 ? parts[1] + '/' + parts[2] : labels[k];
+        var show = (k % labelStep === 0) || (k === n - 1);
+        labelsHtml += '<div style="flex:1;text-align:center;font-size:10px;color:#94a3b8;overflow:hidden;white-space:nowrap;min-width:0;">' + (show ? short : '') + '</div>';
+    }
     labelsEl.innerHTML = labelsHtml;
 }
 

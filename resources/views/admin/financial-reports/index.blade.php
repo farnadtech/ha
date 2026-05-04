@@ -111,10 +111,19 @@
     </div>
 
     <!-- نمودار درآمد روزانه -->
-    <div class="bg-white rounded-lg shadow-md p-6 mb-8 overflow-hidden">
-        <h2 class="text-xl lg:text-2xl font-bold mb-6">نمودار درآمد روزانه</h2>
-        <div class="relative" style="height: 300px;">
-            <canvas id="dailyRevenueChart"></canvas>
+    <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 mb-8 overflow-hidden">
+        <div class="flex items-center justify-between mb-6">
+            <div>
+                <h2 class="text-lg font-bold text-gray-900">نمودار درآمد روزانه</h2>
+                <p class="text-xs text-gray-500 mt-0.5">کمیسیون، سپرده ضبط‌شده و کل درآمد</p>
+            </div>
+        </div>
+        <div id="admin-chart-container" style="position:relative;height:280px;"></div>
+        <div id="admin-chart-labels" style="display:flex;gap:2px;margin-top:6px;overflow:hidden;"></div>
+        <div class="flex items-center gap-6 mt-4 justify-center flex-wrap">
+            <span class="flex items-center gap-1.5 text-xs text-gray-500"><span style="width:12px;height:12px;border-radius:3px;background:#22c55e;display:inline-block;"></span>کل درآمد</span>
+            <span class="flex items-center gap-1.5 text-xs text-gray-500"><span style="width:12px;height:12px;border-radius:3px;background:#3b82f6;display:inline-block;"></span>کمیسیون</span>
+            <span class="flex items-center gap-1.5 text-xs text-gray-500"><span style="width:12px;height:12px;border-radius:3px;background:#f97316;display:inline-block;"></span>سپرده ضبط‌شده</span>
         </div>
     </div>
 
@@ -225,80 +234,106 @@
 
 @push('scripts')
 <script src="{{ url('js/persian-datepicker-package.js') }}?v={{ now()->timestamp }}"></script>
-<script src="{{ asset('js/chart.umd.min.js') }}"></script>
 <script>
-// Initialize datepickers
 document.addEventListener('DOMContentLoaded', function() {
+    // datepickers
     const startDateInput = document.getElementById('start_date');
-    if (startDateInput && !startDateInput.dataset.pickerInitialized) {
-        new PersianDatePicker(startDateInput);
-    }
-    
+    if (startDateInput && !startDateInput.dataset.pickerInitialized) new PersianDatePicker(startDateInput);
     const endDateInput = document.getElementById('end_date');
-    if (endDateInput && !endDateInput.dataset.pickerInitialized) {
-        new PersianDatePicker(endDateInput);
-    }
-});
+    if (endDateInput && !endDateInput.dataset.pickerInitialized) new PersianDatePicker(endDateInput);
 
-    // نمودار درآمد روزانه
-    const dailyData = @json($dailyRevenue);
-    
-    const ctx = document.getElementById('dailyRevenueChart').getContext('2d');
-    new Chart(ctx, {
-        type: 'line',
-        data: {
-            labels: dailyData.map(d => d.date),
-            datasets: [
-                {
-                    label: 'کمیسیون',
-                    data: dailyData.map(d => d.commissions),
-                    borderColor: 'rgb(59, 130, 246)',
-                    backgroundColor: 'rgba(59, 130, 246, 0.1)',
-                    tension: 0.4
-                },
-                {
-                    label: 'سپرده ضبط شده',
-                    data: dailyData.map(d => d.forfeited_deposits),
-                    borderColor: 'rgb(239, 68, 68)',
-                    backgroundColor: 'rgba(239, 68, 68, 0.1)',
-                    tension: 0.4
-                },
-                {
-                    label: 'کل درآمد',
-                    data: dailyData.map(d => d.total),
-                    borderColor: 'rgb(34, 197, 94)',
-                    backgroundColor: 'rgba(34, 197, 94, 0.1)',
-                    tension: 0.4
-                }
-            ]
-        },
-        options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            plugins: {
-                legend: {
-                    position: 'top',
-                },
-                tooltip: {
-                    callbacks: {
-                        label: function(context) {
-                            return context.dataset.label + ': ' + context.parsed.y.toLocaleString('fa-IR') + ' تومان';
-                        }
-                    }
-                }
-            },
-            scales: {
-                y: {
-                    beginAtZero: true,
-                    ticks: {
-                        callback: function(value) {
-                            return value.toLocaleString('fa-IR');
-                        }
-                    }
-                }
-            }
-        }
-    });
+    // نمودار Canvas
+    var dailyData = @json($dailyRevenue);
+    var container = document.getElementById('admin-chart-container');
+    var labelsEl  = document.getElementById('admin-chart-labels');
+    if (!container || !dailyData || !dailyData.length) return;
+
+    var labels   = dailyData.map(function(d){ return d.date; });
+    var totals   = dailyData.map(function(d){ return d.total || 0; });
+    var comms    = dailyData.map(function(d){ return d.commissions || 0; });
+    var forfeits = dailyData.map(function(d){ return d.forfeited_deposits || 0; });
+    var n = labels.length;
+    var maxVal = Math.max.apply(null, totals.concat(comms).concat(forfeits).concat([1]));
+
+    var W = container.offsetWidth || 800;
+    var H = 280;
+    container.innerHTML = '<canvas id="admin-sales-canvas" style="display:block;"></canvas>' +
+        '<div id="admin-tooltip" style="position:absolute;background:rgba(15,23,42,.88);color:#fff;padding:7px 12px;border-radius:10px;font-size:12px;pointer-events:none;display:none;white-space:nowrap;z-index:10;box-shadow:0 4px 16px rgba(0,0,0,.2);"></div>';
+    var canvas = document.getElementById('admin-sales-canvas');
+    var tooltipEl = document.getElementById('admin-tooltip');
+    var dpr = window.devicePixelRatio || 1;
+    canvas.width  = W * dpr; canvas.height = H * dpr;
+    canvas.style.width = W + 'px'; canvas.style.height = H + 'px';
+    var ctx = canvas.getContext('2d');
+    ctx.scale(dpr, dpr);
+
+    var padL = 10, padR = 10, padT = 20, padB = 8;
+    var chartW = W - padL - padR;
+    var chartH = H - padT - padB;
+    var gap = chartW / n;
+    // 3 bars per group
+    var groupW = Math.min(gap * 0.85, 48);
+    var bw = groupW / 3;
+
+    // Grid
+    for (var g = 0; g <= 4; g++) {
+        var gy = padT + chartH - (g / 4) * chartH;
+        ctx.strokeStyle = g === 0 ? '#e2e8f0' : '#f1f5f9';
+        ctx.lineWidth = g === 0 ? 1.5 : 1;
+        ctx.beginPath(); ctx.moveTo(padL, gy); ctx.lineTo(W - padR, gy); ctx.stroke();
+    }
+
+    function drawBar(x, val, color1, color2) {
+        if (val <= 0) return;
+        var bh = Math.max(3, Math.round((val / maxVal) * chartH));
+        var by = padT + chartH - bh;
+        var r = Math.min(4, bw / 2, bh / 2);
+        var grad = ctx.createLinearGradient(0, by, 0, by + bh);
+        grad.addColorStop(0, color1); grad.addColorStop(1, color2);
+        ctx.fillStyle = grad;
+        ctx.shadowColor = color1 + '55'; ctx.shadowBlur = 6;
+        ctx.beginPath();
+        ctx.moveTo(x + r, by); ctx.lineTo(x + bw - r, by);
+        ctx.quadraticCurveTo(x + bw, by, x + bw, by + r);
+        ctx.lineTo(x + bw, by + bh); ctx.lineTo(x, by + bh);
+        ctx.lineTo(x, by + r); ctx.quadraticCurveTo(x, by, x + r, by);
+        ctx.closePath(); ctx.fill(); ctx.shadowBlur = 0;
+    }
+
+    for (var j = 0; j < n; j++) {
+        var gx = padL + j * gap + (gap - groupW) / 2;
+        drawBar(gx,          totals[j],   '#22c55e', '#bbf7d0');
+        drawBar(gx + bw,     comms[j],    '#3b82f6', '#bfdbfe');
+        drawBar(gx + bw * 2, forfeits[j], '#f97316', '#fed7aa');
+    }
+
+    // Hover
+    canvas.onmousemove = function(e) {
+        var rect = canvas.getBoundingClientRect();
+        var mx = e.clientX - rect.left;
+        var idx = Math.floor((mx - padL) / gap);
+        if (idx < 0 || idx >= n) { tooltipEl.style.display = 'none'; return; }
+        tooltipEl.style.display = 'block';
+        tooltipEl.style.left = Math.min(mx + 14, W - 180) + 'px';
+        tooltipEl.style.top = '6px';
+        tooltipEl.innerHTML =
+            '<span style="color:#86efac;font-size:11px;">' + labels[idx] + '</span><br>' +
+            '<span style="color:#86efac;">●</span> کل: <strong>' + Number(totals[idx]).toLocaleString('fa-IR') + '</strong> ت<br>' +
+            '<span style="color:#93c5fd;">●</span> کمیسیون: <strong>' + Number(comms[idx]).toLocaleString('fa-IR') + '</strong> ت<br>' +
+            '<span style="color:#fdba74;">●</span> سپرده: <strong>' + Number(forfeits[idx]).toLocaleString('fa-IR') + '</strong> ت';
+    };
+    canvas.onmouseleave = function() { tooltipEl.style.display = 'none'; };
+
+    // X labels
+    var maxLabels = 12;
+    var labelStep = n > maxLabels ? Math.ceil(n / maxLabels) : 1;
+    var lHtml = '';
+    for (var k = 0; k < n; k++) {
+        var show = (k % labelStep === 0) || (k === n - 1);
+        lHtml += '<div style="flex:1;text-align:center;font-size:10px;color:#94a3b8;overflow:hidden;white-space:nowrap;min-width:0;">' + (show ? labels[k] : '') + '</div>';
+    }
+    labelsEl.innerHTML = lHtml;
+});
 </script>
 @endpush
 @endsection
