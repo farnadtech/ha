@@ -474,7 +474,7 @@
                                     </div>
                                     <div class="flex-1 min-w-0">
                                         <h4 class="font-bold text-gray-900">سفارش #{{ \App\Services\PersianNumberService::convertToPersian($order->id) }}</h4>
-                                        <p class="text-sm text-gray-500 mt-1">{{ \App\Services\PersianNumberService::convertToPersian(number_format($order->total_amount)) }} تومان</p>
+                                        <p class="text-sm text-gray-500 mt-1">{{ \App\Services\PersianNumberService::convertToPersian(number_format($order->total ?? $order->total_amount ?? 0)) }} تومان</p>
                                         <p class="text-xs text-gray-400 mt-1">{{ $order->created_at->diffForHumans() }}</p>
                                     </div>
                                     <a href="{{ route('orders.show', $order) }}" class="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors text-sm font-medium">
