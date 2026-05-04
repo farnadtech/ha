@@ -147,7 +147,7 @@
         </div>
         <div class="p-5">
             <div id="chart-container" style="height:220px;position:relative;"></div>
-            <div id="chart-labels" style="display:flex;gap:2px;margin-top:4px;overflow:hidden;"></div>
+            <div id="chart-labels" style="display:flex;gap:2px;margin-top:4px;overflow:hidden;direction:ltr;"></div>
         </div>
     </div>
 

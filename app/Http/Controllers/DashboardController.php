@@ -36,7 +36,7 @@ class DashboardController extends Controller
         // Base query
         $ordersQuery = Order::where('seller_id', $user->id);
 
-        $completedStatuses = ['completed', 'delivered', 'processing', 'shipped', 'paid'];
+        $completedStatuses = ['completed', 'delivered'];
 
         $stats = [
             'active_auctions'    => Listing::where('seller_id', $user->id)->where('status', 'active')->count(),
