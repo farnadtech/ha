@@ -33,7 +33,7 @@ class FinancialReportService
             ->where('description', 'LIKE', '%کمیسیون%')
             ->sum('amount');
 
-        // سپرده‌های ضبط شده و جریمه‌ها (همه انواع درآمد غیر از کمیسیون)
+        // سپرده‌های ضبط شده، جریمه‌ها و کسورات (همه انواع درآمد غیر از کمیسیون)
         $forfeitedDeposits = WalletTransaction::where('wallet_id', $siteWallet->id)
             ->whereBetween('created_at', [$startDate, $endDate])
             ->where(function($q) {
@@ -46,7 +46,9 @@ class FinancialReportService
                              $q3->where('description', 'LIKE', '%سهم سایت از سپرده ضبط شده%')
                                 ->orWhere('description', 'LIKE', '%کارمزد بازنده مزایده%')
                                 ->orWhere('description', 'LIKE', '%ضبط سپرده%')
-                                ->orWhere('description', 'LIKE', '%جریمه%');
+                                ->orWhere('description', 'LIKE', '%جریمه%')
+                                ->orWhere('description', 'LIKE', '%کسورات%')
+                                ->orWhere('description', 'LIKE', '%penalty%');
                          });
                   });
             })

@@ -95,7 +95,7 @@
                 <span class="material-symbols-outlined text-red-600">block</span>
             </div>
             <p class="text-2xl font-bold text-gray-900">@persian(number_format($summary['forfeited_deposits'])) تومان</p>
-            <p class="text-sm text-gray-500 mt-2">از برندگان عدم پرداخت</p>
+            <p class="text-sm text-gray-500 mt-2">سپرده ضبط‌شده، جریمه و کسورات</p>
         </div>
 
         <div class="bg-white rounded-lg shadow-md p-6">
