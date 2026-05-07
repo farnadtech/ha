@@ -2,7 +2,7 @@
 <html dir="rtl" lang="fa">
 <head>
     <meta charset="utf-8"/>
-    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <meta content="width=device-width, initial-scale=1.0, viewport-fit=cover" name="viewport"/>
     <meta name="csrf-token" content="{{ csrf_token() }}">
     @php
         $siteName = \App\Models\SiteSetting::get('site_name', config('app.name'));
@@ -105,7 +105,7 @@
         /* Safe area for mobile - fix bottom content cutoff */
         @media (max-width: 1023px) {
             #main-content {
-                padding-bottom: max(env(safe-area-inset-bottom, 0px), 24px) !important;
+                padding-bottom: max(env(safe-area-inset-bottom, 0px), 80px) !important;
             }
         }
     </style>
@@ -383,7 +383,7 @@
         </header>
 
         <!-- Page Content -->
-        <div id="main-content" class="flex-1 overflow-y-auto p-4 sm:p-8" style="padding-bottom: max(2rem, env(safe-area-inset-bottom, 2rem));">
+        <div id="main-content" class="flex-1 overflow-y-auto p-4 sm:p-8" style="padding-bottom: max(5rem, env(safe-area-inset-bottom, 5rem));">
 
             <x-verification-banner />
 
