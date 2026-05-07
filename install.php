@@ -4,7 +4,7 @@
  * Upload this file to your server root and open it in browser
  */
 
-define('INSTALLER_VERSION', '1.4.0');
+define('INSTALLER_VERSION', '1.4.27');
 define('MIN_PHP', '8.1.0');
 define('REQUIRED_EXTENSIONS', ['pdo', 'pdo_mysql', 'mbstring', 'openssl', 'tokenizer', 'xml', 'ctype', 'json', 'bcmath', 'fileinfo', 'zip', 'curl']);
 
@@ -72,7 +72,7 @@ function checkRequirements(): array {
     return $errors;
 }
 
-function testDbConnection(string $host, string $port, string $db, string $user, string $pass): bool|string {
+function testDbConnection(string $host, string $port, string $db, string $user, string $pass) {
     try {
         $pdo = new PDO("mysql:host={$host};port={$port};dbname={$db};charset=utf8mb4", $user, $pass, [
             PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,

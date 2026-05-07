@@ -17,7 +17,7 @@ class UserController extends Controller
 
     public function index(Request $request)
     {
-        $query = User::with(['store', 'wallet']);
+        $query = User::with(['store', 'wallet'])->where('is_site_account', false);
 
         // Search
         if ($request->filled('search')) {
@@ -173,7 +173,7 @@ class UserController extends Controller
     public function export(Request $request)
     {
         $roleLabels = ['admin' => 'مدیر', 'seller' => 'فروشنده', 'buyer' => 'خریدار'];
-        $query = User::query();
+        $query = User::query()->where('is_site_account', false);
         if ($request->filled('role')) $query->where('role', $request->role);
         if ($request->filled('search')) {
             $s = $request->search;
