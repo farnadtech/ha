@@ -140,7 +140,7 @@
     </style>
     @stack('styles')
 </head>
-<body class="bg-background-light text-[#0d121b] antialiased min-h-screen flex flex-col">
+<body class="bg-background-light text-[#0d121b] antialiased min-h-[100dvh] flex flex-col">
     @php
         $thBg     = \App\Models\SiteSetting::get('theme_header_bg', '#ffffff');
         $thHeight = \App\Models\SiteSetting::get('theme_header_height', '80');
@@ -957,7 +957,7 @@
         $tfSoc    = is_array($tfSocRaw) ? $tfSocRaw : (json_decode($tfSocRaw, true) ?? []);
     @endphp
     @if($tfShow)
-    <footer class="border-t border-[#e7ebf3] pt-12 pb-8 mt-auto" style="background:{{ $tfBg }};">
+    <footer class="border-t border-[#e7ebf3] pt-12 pb-8 mt-auto" style="background:{{ $tfBg }}; padding-bottom: max(2rem, env(safe-area-inset-bottom, 2rem));">
         <div class="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8">
             <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 mb-8" style="text-align: right;">
                 {{-- Brand column --}}

@@ -160,11 +160,10 @@
             #app-sidebar { transform: translateX(0) !important; }
             #sidebar-overlay { display: none !important; }
         }
-        /* Safe area for mobile bottom nav bar */
+        /* Safe area for mobile - fix bottom content cutoff */
         @media (max-width: 1023px) {
-            form > div:last-child,
-            .form-actions {
-                padding-bottom: max(env(safe-area-inset-bottom, 0px), 80px) !important;
+            #main-content {
+                padding-bottom: max(env(safe-area-inset-bottom, 0px), 24px) !important;
             }
         }
     </style>
@@ -703,7 +702,7 @@
         </header>
 
         <!-- Page Content -->
-        <div class="flex-1 overflow-y-auto p-4 sm:p-8">
+        <div id="main-content" class="flex-1 overflow-y-auto p-4 sm:p-8" style="padding-bottom: max(2rem, env(safe-area-inset-bottom, 2rem));">
             @if(auth()->user()?->is_demo)
                 <div class="bg-amber-50 border border-amber-300 text-amber-800 px-4 py-3 rounded-xl mb-6 flex items-center gap-3">
                     <span class="material-symbols-outlined text-amber-500">visibility</span>
