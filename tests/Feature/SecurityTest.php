@@ -108,6 +108,19 @@ test('csrf token is present in forms', function () {
     $response->assertSee('_token', false);
 });
 
+test('login POST is rate limited after repeated failures', function () {
+    $payload = ['login' => 'not-a-user@example.com', 'password' => 'wrong-password'];
+
+    for ($i = 0; $i < 5; $i++) {
+        $this->from(route('login'))->post(route('login'), $payload)->assertRedirect();
+    }
+
+    $this->from(route('login'))
+        ->post(route('login'), $payload)
+        ->assertRedirect(route('login'))
+        ->assertSessionHasErrors('login');
+});
+
 // Property 39: Bid Rate Limiting
 test('rate limiting prevents excessive bid attempts', function () {
     $seller = User::factory()->create();

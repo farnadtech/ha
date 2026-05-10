@@ -68,9 +68,108 @@ class RouteServiceProvider extends ServiceProvider
                 });
         });
 
-        // Rate limit for login attempts - 5 per minute
+        // Rate limit for login / password attempts (A07:2021 — Identification and Authentication Failures)
         RateLimiter::for('login', function (Request $request) {
-            return Limit::perMinute(5)->by($request->ip());
+            $tooMany = function () use ($request) {
+                $message = 'تعداد تلاش‌های ورود بیش از حد مجاز است. لطفاً یک دقیقه صبر کنید و دوباره تلاش کنید.';
+                if ($request->expectsJson()) {
+                    return response()->json(['message' => $message], 429);
+                }
+
+                return redirect()->route('login')
+                    ->withErrors(['login' => $message])
+                    ->withInput($request->only('login'));
+            };
+
+            $loginKey = sha1(strtolower((string) $request->input('login', '')));
+
+            return [
+                Limit::perMinute(5)->by($request->ip())->response($tooMany),
+                Limit::perMinute(10)->by($loginKey . '|' . $request->ip())->response($tooMany),
+            ];
+        });
+
+        // فرم‌های حساس دیگر (تغییر رمز بدون اشتراک سهمیه با ورود عادی)
+        RateLimiter::for('auth-forms', function (Request $request) {
+            $tooMany = function () use ($request) {
+                $message = 'تعداد درخواست‌ها بیش از حد مجاز است. لطفاً یک دقیقه صبر کنید.';
+                if ($request->expectsJson()) {
+                    return response()->json(['message' => $message], 429);
+                }
+
+                return redirect()->route('password.request')->withErrors(['phone' => $message])->withInput();
+            };
+
+            return Limit::perMinute(10)->by($request->ip())->response($tooMany);
+        });
+
+        // ارسال OTP / SMS — محدودیت per-IP برای جلوگیری از سوءاستفاده و بار روی سرور
+        RateLimiter::for('otp-send', function (Request $request) {
+            $tooMany = function () use ($request) {
+                $message = 'تعداد درخواست ارسال کد بیش از حد مجاز است. لطفاً چند دقیقه صبر کنید.';
+                if ($request->expectsJson()) {
+                    return response()->json(['success' => false, 'message' => $message], 429);
+                }
+
+                return back()->withErrors(['phone' => $message])->withInput();
+            };
+
+            return [
+                Limit::perMinute(8)->by($request->ip())->response($tooMany),
+            ];
+        });
+
+        // تأیید کد OTP — محدود brute-force شش رقم
+        RateLimiter::for('otp-verify', function (Request $request) {
+            $tooMany = function () use ($request) {
+                $message = 'تعداد تلاش‌های تأیید کد بیش از حد مجاز است. لطفاً کمی صبر کنید.';
+                if ($request->expectsJson()) {
+                    return response()->json(['success' => false, 'message' => $message], 429);
+                }
+
+                return back()->withErrors(['code' => $message])->withInput();
+            };
+
+            return Limit::perMinute(20)->by($request->ip())->response($tooMany);
+        });
+
+        RateLimiter::for('register-submit', function (Request $request) {
+            $tooMany = function () use ($request) {
+                $message = 'تعداد درخواست‌های ثبت‌نام بیش از حد مجاز است. لطفاً بعداً تلاش کنید.';
+                if ($request->expectsJson()) {
+                    return response()->json(['message' => $message], 429);
+                }
+
+                return back()->withErrors(['email' => $message])->withInput();
+            };
+
+            return Limit::perMinute(5)->by($request->ip())->response($tooMany);
+        });
+
+        // ورود/ثبت‌نام API (Sanctum) — جلوگیری از brute-force و اسپم حساب
+        RateLimiter::for('api-auth', function (Request $request) {
+            return Limit::perMinute(10)->by($request->ip())
+                ->response(function () {
+                    return response()->json([
+                        'message' => 'تعداد درخواست‌ها بیش از حد مجاز است. لطفاً یک دقیقه صبر کنید.',
+                    ], 429);
+                });
+        });
+
+        // Rate limit for wallet fund additions - 5 per minute per user
+        RateLimiter::for('wallet-funds', function (Request $request) {
+            return Limit::perMinute(5)->by($request->user()?->id ?: $request->ip())
+                ->response(function () {
+                    return back()->withErrors(['amount' => 'تعداد درخواست‌های شارژ کیف پول بیش از حد مجاز است. لطفاً یک دقیقه صبر کنید.']);
+                });
+        });
+
+        // Rate limit for wallet withdrawals - 3 per minute per user
+        RateLimiter::for('wallet-withdraw', function (Request $request) {
+            return Limit::perMinute(3)->by($request->user()?->id ?: $request->ip())
+                ->response(function () {
+                    return back()->withErrors(['amount' => 'تعداد درخواست‌های برداشت بیش از حد مجاز است. لطفاً یک دقیقه صبر کنید.']);
+                });
         });
     }
 }

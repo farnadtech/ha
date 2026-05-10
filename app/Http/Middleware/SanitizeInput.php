@@ -32,7 +32,11 @@ class SanitizeInput
             if (is_array($value)) {
                 $data[$key] = $this->sanitizeArray($value);
             } elseif (is_string($value)) {
-                // Remove potentially dangerous characters
+                // Remove null bytes (prevent null byte injection)
+                $value = str_replace("\0", '', $value);
+                // Remove control characters except newline/tab
+                $value = preg_replace('/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/', '', $value);
+                // strip_tags to remove HTML/PHP tags
                 $data[$key] = strip_tags($value);
             }
         }

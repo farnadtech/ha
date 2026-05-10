@@ -20,6 +20,7 @@ class UploadImageRequest extends FormRequest
                 'image',
                 'mimes:jpeg,png,jpg,webp',
                 'max:5120', // 5MB
+                'dimensions:max_width=8192,max_height=8192',
             ],
         ];
     }
@@ -34,6 +35,7 @@ class UploadImageRequest extends FormRequest
             'images.*.image' => 'فایل باید تصویر باشد.',
             'images.*.mimes' => 'فرمت تصویر باید JPG، PNG یا WebP باشد.',
             'images.*.max' => 'حجم هر تصویر نباید بیشتر از 5 مگابایت باشد.',
+            'images.*.dimensions' => 'ابعاد تصویر بیش از حد مجاز است (حداکثر ۸۱۹۲ پیکسل).',
         ];
     }
 }

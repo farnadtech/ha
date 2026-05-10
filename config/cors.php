@@ -1,5 +1,13 @@
 <?php
 
+$corsOrigins = env('CORS_ALLOWED_ORIGINS', '*');
+$allowedOrigins = ($corsOrigins === null || $corsOrigins === '' || $corsOrigins === '*')
+    ? ['*']
+    : array_values(array_filter(array_map('trim', explode(',', (string) $corsOrigins))));
+if ($allowedOrigins === []) {
+    $allowedOrigins = ['*'];
+}
+
 return [
 
     /*
@@ -19,7 +27,7 @@ return [
 
     'allowed_methods' => ['*'],
 
-    'allowed_origins' => ['*'],
+    'allowed_origins' => $allowedOrigins,
 
     'allowed_origins_patterns' => [],
 

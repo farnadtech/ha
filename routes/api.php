@@ -25,8 +25,8 @@ use Illuminate\Support\Facades\Route;
 */
 
 // Public routes
-Route::post('/register', [AuthController::class, 'register']);
-Route::post('/login', [AuthController::class, 'login']);
+Route::post('/register', [AuthController::class, 'register'])->middleware('throttle:api-auth');
+Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:api-auth');
 
 // Public category routes
 Route::get('/categories/structure', [CategoryController::class, 'getStructure']);

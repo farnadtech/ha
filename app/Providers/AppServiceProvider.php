@@ -46,6 +46,10 @@ class AppServiceProvider extends ServiceProvider
         if (str_starts_with($appUrl, 'https://')) {
             \Illuminate\Support\Facades\URL::forceScheme('https');
         }
+
+        if ($this->app->environment('production') && config('app.force_https', false)) {
+            \Illuminate\Support\Facades\URL::forceScheme('https');
+        }
         // Register Jalali date Blade directive
         \Illuminate\Support\Facades\Blade::directive('jalali', function ($expression) {
             return "<?php echo app(\App\Services\JalaliDateService::class)->toJalali($expression); ?>";

@@ -850,6 +850,8 @@ class UpdateController extends Controller
             throw new \Exception('باز کردن zip ناموفق بود.');
         }
 
+        $basePath = realpath(base_path()) . DIRECTORY_SEPARATOR;
+
         for ($i = 0; $i < $zip->numFiles; $i++) {
             $name = $zip->getNameIndex($i);
 
@@ -861,6 +863,7 @@ class UpdateController extends Controller
                 || str_ends_with($name, '/')
                 || $name === 'manifest.json'
                 || str_contains($name, '..')
+                || str_starts_with($name, '/')
             ) continue;
 
             // basename باید یه فایل واقعی باشه
@@ -869,6 +872,20 @@ class UpdateController extends Controller
 
             $target    = base_path($name);
             $targetDir = dirname($target);
+
+            // Path traversal check: ensure target is within base_path
+            $realTarget = realpath($targetDir);
+            if ($realTarget === false) {
+                // Directory doesn't exist yet, check the normalized path
+                $normalizedTarget = realpath(dirname($targetDir)) . DIRECTORY_SEPARATOR . basename($targetDir);
+                if (strpos($normalizedTarget . DIRECTORY_SEPARATOR, $basePath) !== 0) {
+                    Log::warning("Blocked path traversal attempt in zip: {$name}");
+                    continue;
+                }
+            } elseif (strpos($realTarget . DIRECTORY_SEPARATOR, $basePath) !== 0) {
+                Log::warning("Blocked path traversal attempt in zip: {$name}");
+                continue;
+            }
 
             if (!is_dir($targetDir)) {
                 mkdir($targetDir, 0755, true);

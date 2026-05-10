@@ -24,22 +24,6 @@ use App\Http\Controllers\Admin\{
 Route::get('/', [ListingController::class, 'index'])->name('home');
 Route::get('/categories', [\App\Http\Controllers\CategoryPageController::class, 'index'])->name('categories.index');
 
-// Debug route - موقت برای بررسی مشکل دسته‌بندی روی سرور
-Route::get('/debug-category/{id}', function($id) {
-    $listing = \App\Models\Listing::find($id);
-    if (!$listing) return response()->json(['error' => 'listing not found']);
-    
-    $cat = \App\Models\Category::find($listing->category_id);
-    
-    return response()->json([
-        'listing_id' => $listing->id,
-        'listing_category_id' => $listing->category_id,
-        'category_found' => $cat ? true : false,
-        'category' => $cat ? ['id' => $cat->id, 'name' => $cat->name, 'parent_id' => $cat->parent_id, 'is_active' => $cat->is_active] : null,
-        'total_categories' => \App\Models\Category::count(),
-        'active_categories' => \App\Models\Category::where('is_active', true)->count(),
-    ]);
-})->middleware('auth');
 
 // Authentication Routes - فقط برای کاربران لاگین نشده
 Route::middleware('guest')->group(function () {
@@ -58,16 +42,21 @@ Route::middleware('guest')->group(function () {
         }
 
         return back()->withErrors(['login' => 'اطلاعات ورود نادرست است.'])->withInput($request->only('login'));
-    });
+    })->middleware('throttle:login');
 
     // ثبت‌نام با تایید OTP
-    Route::post('/register', [\App\Http\Controllers\Auth\OtpController::class, 'completeRegister']);
+    Route::post('/register', [\App\Http\Controllers\Auth\OtpController::class, 'completeRegister'])
+        ->middleware('throttle:register-submit');
 
     // ─── OTP Routes ───────────────────────────────────────────────────
     Route::get('/login/otp', [\App\Http\Controllers\Auth\OtpController::class, 'loginForm'])->name('otp.login');
-    Route::post('/login/otp/send', [\App\Http\Controllers\Auth\OtpController::class, 'sendLoginOtp'])->name('otp.login.send');
+    Route::post('/login/otp/send', [\App\Http\Controllers\Auth\OtpController::class, 'sendLoginOtp'])
+        ->middleware('throttle:otp-send')
+        ->name('otp.login.send');
     Route::get('/login/otp/verify', [\App\Http\Controllers\Auth\OtpController::class, 'verifyLoginForm'])->name('otp.login.verify.form');
-    Route::post('/login/otp/verify', [\App\Http\Controllers\Auth\OtpController::class, 'verifyLogin'])->name('otp.login.verify');
+    Route::post('/login/otp/verify', [\App\Http\Controllers\Auth\OtpController::class, 'verifyLogin'])
+        ->middleware('throttle:otp-verify')
+        ->name('otp.login.verify');
 
     // فراموشی رمز عبور
     Route::get('/forgot-password', [\App\Http\Controllers\Auth\ForgotPasswordController::class, 'showForm'])->name('password.forgot.form');
@@ -75,22 +64,34 @@ Route::middleware('guest')->group(function () {
 });
 
 // ارسال OTP در ثبت‌نام (AJAX) - بدون middleware guest چون ممکنه AJAX باشه
-Route::post('/register/otp/send', [\App\Http\Controllers\Auth\OtpController::class, 'sendRegisterOtp'])->name('otp.register.send');
-Route::post('/otp/resend', [\App\Http\Controllers\Auth\OtpController::class, 'resend'])->name('otp.resend');
+Route::post('/register/otp/send', [\App\Http\Controllers\Auth\OtpController::class, 'sendRegisterOtp'])
+    ->middleware('throttle:otp-send')
+    ->name('otp.register.send');
+Route::post('/otp/resend', [\App\Http\Controllers\Auth\OtpController::class, 'resend'])
+    ->middleware('throttle:otp-send')
+    ->name('otp.resend');
 // ─────────────────────────────────────────────────────────────────
 
 Route::post('/logout', function () { auth()->logout(); return redirect('/'); })->name('logout');
 
 // Password Reset Routes
 Route::get('/password/request', [\App\Http\Controllers\Auth\PasswordResetOtpController::class, 'showForm'])->name('password.request');
-Route::post('/password/otp/send', [\App\Http\Controllers\Auth\PasswordResetOtpController::class, 'sendOtp'])->name('password.otp.send');
+Route::post('/password/otp/send', [\App\Http\Controllers\Auth\PasswordResetOtpController::class, 'sendOtp'])
+    ->middleware('throttle:otp-send')
+    ->name('password.otp.send');
 Route::get('/password/otp/verify', [\App\Http\Controllers\Auth\PasswordResetOtpController::class, 'showVerifyForm'])->name('password.otp.verify.form');
-Route::post('/password/otp/verify', [\App\Http\Controllers\Auth\PasswordResetOtpController::class, 'verifyOtp'])->name('password.otp.verify');
-Route::post('/password/otp/reset', [\App\Http\Controllers\Auth\PasswordResetOtpController::class, 'resetPassword'])->name('password.otp.reset');
+Route::post('/password/otp/verify', [\App\Http\Controllers\Auth\PasswordResetOtpController::class, 'verifyOtp'])
+    ->middleware('throttle:otp-verify')
+    ->name('password.otp.verify');
+Route::post('/password/otp/reset', [\App\Http\Controllers\Auth\PasswordResetOtpController::class, 'resetPassword'])
+    ->middleware('throttle:auth-forms')
+    ->name('password.otp.reset');
 
 // Legacy email reset (نگه می‌داریم برای سازگاری)
 Route::get('/password/reset/{token}', [\App\Http\Controllers\Auth\ResetPasswordController::class, 'showResetForm'])->name('password.reset');
-Route::post('/password/reset', [\App\Http\Controllers\Auth\ResetPasswordController::class, 'reset'])->name('password.update');
+Route::post('/password/reset', [\App\Http\Controllers\Auth\ResetPasswordController::class, 'reset'])
+    ->middleware('throttle:auth-forms')
+    ->name('password.update');
 
 // API Routes
 Route::get('/api/listings/search', [\App\Http\Controllers\Api\ListingController::class, 'search']);
@@ -146,12 +147,11 @@ Route::middleware('auth')->group(function () {
     
     // Wallet
     Route::get('/wallet', [WalletController::class, 'show'])->name('wallet.show');
-    Route::post('/wallet/add-funds', [WalletController::class, 'addFunds'])->name('wallet.add-funds');
-    Route::post('/wallet/withdraw', [WalletController::class, 'withdraw'])->name('wallet.withdraw');
-    Route::get('/wallet/export', [WalletController::class, 'export'])->name('wallet.export');
+    Route::post('/wallet/add-funds', [WalletController::class, 'addFunds'])->middleware('throttle:wallet-funds')->name('wallet.add-funds');
+    Route::post('/wallet/withdraw', [WalletController::class, 'withdraw'])->middleware('throttle:wallet-withdraw')->name('wallet.withdraw');
+    Route::get('/wallet/export', [WalletController::class, 'export'])->middleware('throttle:60,1')->name('wallet.export');
     Route::any('/wallet/payment/callback', [WalletController::class, 'paymentCallback'])->name('wallet.payment.callback');
 
-    
     // Store
     Route::get('/store/{username}', [StoreController::class, 'show'])->name('stores.show');
     Route::get('/stores/edit', [StoreController::class, 'edit'])->name('stores.edit');
@@ -204,16 +204,7 @@ Route::middleware('auth')->group(function () {
     // Admin Routes
     Route::prefix('admin')->middleware('admin')->group(function () {
         Route::get('/dashboard', [AdminController::class, 'dashboard'])->name('admin.dashboard');
-        
-        // Temporary route to create site wallet - remove after use
-        Route::get('/create-site-wallet', [AdminController::class, 'createSiteWallet'])->name('admin.create-site-wallet');
-        Route::get('/fix-commission/{order_number}', [AdminController::class, 'fixMissingCommission'])->name('admin.fix-commission');
-        Route::get('/fix-deposits/{listing_id}', [AdminController::class, 'fixUnreleasedDeposits'])->name('admin.fix-deposits');
-        Route::get('/fix-penalty-revenue', [AdminController::class, 'fixPenaltyRevenue'])->name('admin.fix-penalty-revenue');
-        Route::get('/fix-penalty-split/{order_number}/{seller_pct?}', [AdminController::class, 'fixPenaltySplit'])->name('admin.fix-penalty-split');
-        Route::get('/check-settings', [AdminController::class, 'checkSettings'])->name('admin.check-settings');
-        Route::get('/debug-listing/{listing_id}', [AdminController::class, 'debugListing'])->name('admin.debug-listing');
-        Route::get('/release-all-deposits', [AdminController::class, 'releaseAllPendingDeposits'])->name('admin.release-all-deposits');
+        Route::post('/release-all-deposits', [AdminController::class, 'releaseAllPendingDeposits'])->name('admin.release-all-deposits');
         
         // Settings
         Route::get('/settings', [SettingsController::class, 'index'])->name('admin.settings.index');

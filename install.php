@@ -475,7 +475,7 @@ h3{font-size:15px;font-weight:700;color:#111827;margin-bottom:16px}
 <body>
 <div class="card">
 <div class="header">
-    <h1>🔨 نصب حراجینو</h1>
+    <h1> نصب اسکریپت حراجینو</h1>
     <p>نسخه <?= INSTALLER_VERSION ?> — راه‌اندازی آسان روی هاست لینوکس</p>
 </div>
 <div class="steps">
@@ -541,7 +541,7 @@ if ($step === 1) {
     <div class="footer">
         <span class="hint">مرحله ۱ از ۶</span>
         <?php if (!$errors): ?>
-        <a href="?step=2"><button class="btn">ادامه ←</button></a>
+        <a href="?step=2"><button class="btn">ادامه</button></a>
         <?php endif; ?>
     </div>
     <?php
@@ -611,8 +611,8 @@ if ($step === 2) {
             <input type="text" name="lc_order" value="<?= htmlspecialchars($_POST['lc_order'] ?? '') ?>" placeholder="شماره سفارش از راست‌چین" required autocomplete="off">
         </div>
         <div class="footer">
-            <a href="?step=1"><button type="button" class="btn btn-outline">← برگشت</button></a>
-            <button type="submit" class="btn">تایید و ادامه ←</button>
+            <a href="?step=1"><button type="button" class="btn btn-outline">برگشت</button></a>
+            <button type="submit" class="btn">تایید و ادامه</button>
         </div>
     </form>
     <?php
@@ -686,8 +686,8 @@ if ($step === 3) {
             <input type="password" name="db_pass" value="<?= htmlspecialchars($_POST['db_pass'] ?? '') ?>">
         </div>
         <div class="footer">
-            <a href="?step=2"><button type="button" class="btn btn-outline">← برگشت</button></a>
-            <button type="submit" class="btn">تست و ادامه ←</button>
+            <a href="?step=2"><button type="button" class="btn btn-outline">برگشت</button></a>
+            <button type="submit" class="btn">تست و ادامه</button>
         </div>
     </form>
     <?php
@@ -804,8 +804,8 @@ if ($step === 4) {
             </div>
         </div>
         <div class="footer">
-            <a href="?step=3"><button type="button" class="btn btn-outline">← برگشت</button></a>
-            <button type="submit" class="btn">شروع نصب ←</button>
+            <a href="?step=3"><button type="button" class="btn btn-outline">برگشت</button></a>
+            <button type="submit" class="btn">شروع نصب</button>
         </div>
     </form>
     <?php
@@ -998,9 +998,9 @@ if ($step === 6) {
     pageHeader('نصب کامل شد', 6);
     ?>
     <div style="text-align:center;padding:16px 0">
-        <div style="font-size:56px;margin-bottom:12px">🎉</div>
+ 
         <h3 style="font-size:20px;margin-bottom:8px">حراجینو با موفقیت نصب شد!</h3>
-        <p style="color:#6b7280;font-size:14px;margin-bottom:24px">سایت شما آماده استفاده است.</p>
+        <p style="color:#6b7280;font-size:14px;margin-bottom:24px">سایت شما آماده است.</p>
     </div>
 
     <div class="alert alert-success">
@@ -1023,7 +1023,7 @@ if ($step === 6) {
             <button class="btn btn-outline">مشاهده سایت</button>
         </a>
         <a href="<?= htmlspecialchars($adminUrl) ?>" target="_blank">
-            <button class="btn btn-success">ورود به پنل ادمین ←</button>
+            <button class="btn btn-success">ورود به پنل ادمین</button>
         </a>
     </div>
     <?php

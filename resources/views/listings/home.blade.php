@@ -13,12 +13,14 @@
     <!-- Hero Section -->
     <section class="grid grid-cols-1 lg:grid-cols-12 gap-6 h-auto lg:h-[480px]">
         <!-- Main Slider -->
-        <div class="lg:col-span-8 relative rounded-2xl overflow-hidden group">
+        <div class="lg:col-span-8 relative rounded-2xl overflow-hidden group min-h-[280px] lg:min-h-0 lg:h-full">
             <div class="absolute inset-0 bg-gradient-to-l from-black/70 to-transparent z-10"></div>
             @if($featuredListing && $featuredListing->images->isNotEmpty())
                 <img alt="{{ $featuredListing->title }}" class="w-full h-full object-cover transform group-hover:scale-105 transition-transform duration-700" src="{{ url('storage/' . $featuredListing->images->first()->file_path) }}"/>
             @else
-                <img alt="Hero Banner" class="w-full h-full object-cover transform group-hover:scale-105 transition-transform duration-700" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDAGbpvjygdH1kviPkLE3nFqQpfKLQHSiB47VVhTAFFWhZMV2CG0UslDc1P5gj_RtA6I3Flvk1vmorLJ7fvmVW0hTMqjqbadzBRdhON74ePElldkk2tsg-M0IrJ8MROpObSfqocakvM3y__X320rrSl-M8FxSiIfZW0UmlwRI2Wp3VSgZYIswkyt-peOeNVZR2lkeOg3hk0d2ZOoRgrx-ibXIetxRostQZtk7LrZiO5pYwY_idrXgaEuP6n_JGah7weF5UIAL8qarb0"/>
+                <div class="w-full h-full min-h-[280px] lg:min-h-0 bg-gradient-to-br from-slate-900 via-slate-800 to-primary/80 flex items-center justify-center" aria-hidden="true">
+                    <span class="material-symbols-outlined text-white/[0.12] text-[min(36vw,12rem)] select-none">gavel</span>
+                </div>
             @endif
             <div class="absolute bottom-0 right-0 p-8 z-20 max-w-xl text-white">
                 <span class="inline-block px-3 py-1 bg-secondary text-white text-xs font-bold rounded-full mb-4">ویژه</span>
@@ -51,7 +53,7 @@
                         مشاهده جزئیات <span class="material-symbols-outlined text-sm rtl:rotate-180">chevron_right</span>
                     </a>
                 </div>
-                <img alt="iPhone" class="absolute -left-12 bottom-0 w-48 h-auto object-contain z-0 opacity-80" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCags2xX6-Sxa_RQwonxzWuQdz0-ywNB7SJ45FjDrmvzAj-3468rjlChy9ftWbPM9W2QBdKNw4KD67D6g8e7wOhZH2Fez63rGwQw9Q6oj-bnurFafZLcuH9vLehiFxacZTYL6uISeaTBlOJq0AuZJwRgSFYuEjpTIn9WCGiHnwTKO9SUAP9i73R6sfGdEHy3gXOPliWsYevd27_L7z-Y2NuxKRpvk6vRge-e16RjDDXeqXKmEVsTSwmuwEkVa-DjondeIvj0On3cyOB"/>
+                <span class="material-symbols-outlined absolute -left-3 bottom-2 text-[7rem] text-primary/[0.12] pointer-events-none select-none z-0 leading-none" aria-hidden="true">smartphone</span>
             </div>
             <div class="flex-1 relative rounded-2xl overflow-hidden bg-[#fff7ed] flex flex-col justify-center p-6 items-start">
                 <div class="z-10">
@@ -62,7 +64,7 @@
                         مشاهده کاتالوگ <span class="material-symbols-outlined text-sm rtl:rotate-180">chevron_right</span>
                     </a>
                 </div>
-                <img alt="Watch" class="absolute -left-4 bottom-[-20px] w-40 h-auto object-contain z-0 mix-blend-multiply opacity-80" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDnhjDliz3Y_HeiA2FIdV_WhmSSqa_oOwOl4UdSTdpDRQ_LFrQSXJqwtyRKq1FjUztrx3uzd3itZt3fL3MrywwyB22hEBo6I4qqiP-DVF96Y4zoBSv5N0YbtuY7f2t6vIbAysuMSdyy_0Fe_-g3FzM0GjRF1tC7Z91_SHa6Nr8PUy9Krdynjf7MSkLRifd1CY1sMdl6Zw4w0gs4RIY-UsHIyZIfL9a0QpQzlaAuM5MbtgzSPJRk2ULW4NAOV9iAoJZGiPDakwJ83HE8"/>
+                <span class="material-symbols-outlined absolute -left-2 bottom-0 text-[6.5rem] text-amber-700/[0.1] pointer-events-none select-none z-0 leading-none" aria-hidden="true">watch</span>
             </div>
         </div>
     </section>
@@ -203,7 +205,10 @@
                     @if($auction->images->isNotEmpty())
                         <img alt="{{ $auction->title }}" class="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-500" src="{{ url('storage/' . $auction->images->first()->file_path) }}"/>
                     @else
-                        <img alt="Product" class="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-500" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAmIr5ej3rLupZupENZHj3j-T-3FYinv-aE7s7fj2Hpy1FCMpfoQIUcZJ5sFK8G96pN0juy3KKU-p7O3VJy2m1LiMKyRttj3ZNuoqQhFp5ndZVr2SJJaDRbEEnTCsY_djwglUVEJDI0SVUkoNx-mfqjn7ypv9efnl5_D1lJzl8ah4c_mYlEl_oYXVj58KSEPuWY-7awRFvPXp9SN4tu9BPyFnrP8V7cEeNsTmVK9egRlmadNvfJU0zTZXEt0kp4qaWkLDRDoPqvqUi0"/>
+                        <div class="w-full h-full flex flex-col items-center justify-center bg-gradient-to-br from-gray-100 to-gray-50 text-gray-300 group-hover:text-gray-200 transition-colors">
+                            <span class="material-symbols-outlined text-[4.5rem] opacity-90">inventory_2</span>
+                            <span class="text-xs font-semibold text-gray-400 mt-1">بدون تصویر</span>
+                        </div>
                     @endif
                 </a>
                 <div class="p-4 flex flex-col flex-1">

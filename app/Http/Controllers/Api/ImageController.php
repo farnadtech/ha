@@ -31,8 +31,14 @@ class ImageController extends Controller
                 'images' => $images,
             ], 201);
         } catch (\Exception $e) {
+            report($e);
+
+            $message = config('app.debug')
+                ? $e->getMessage()
+                : 'خطا در پردازش تصویر. لطفاً فایل دیگری امتحان کنید.';
+
             return response()->json([
-                'message' => $e->getMessage(),
+                'message' => $message,
             ], 400);
         }
     }

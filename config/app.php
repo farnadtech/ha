@@ -60,6 +60,26 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Security (OWASP-oriented)
+    |--------------------------------------------------------------------------
+    |
+    | trusted_proxies: خالی = فقط IP مستقیم؛ * = پشت لودبالانسر/کلودفلر (با احتیاط)
+    | force_https: در production همه URLها را https می‌کند (سرور باید پشت TLS یا پروکسی معتبر باشد)
+    | security_hsts: فقط وقتی سایت واقعاً همیشه با HTTPS است؛ غیرفعال تا زمان اطمینان
+    | security_csp: اختیاری؛ مثال: "default-src 'self'; script-src 'self' 'unsafe-inline'"
+    |
+    */
+
+    'trusted_proxies' => env('TRUSTED_PROXIES'),
+
+    'force_https' => filter_var(env('FORCE_HTTPS', false), FILTER_VALIDATE_BOOLEAN),
+
+    'security_hsts' => filter_var(env('SECURITY_ENABLE_HSTS', false), FILTER_VALIDATE_BOOLEAN),
+
+    'security_csp' => env('SECURITY_CSP'),
+
+    /*
+    |--------------------------------------------------------------------------
     | Application Timezone
     |--------------------------------------------------------------------------
     |

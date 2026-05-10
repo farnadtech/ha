@@ -26,9 +26,31 @@ class ImageService
      */
     public function upload(Listing $listing, UploadedFile $file, int $displayOrder = 0): ListingImage
     {
-        // Validate format
+        // Validate format by extension
         $extension = strtolower($file->getClientOriginalExtension());
         if (!in_array($extension, self::ALLOWED_FORMATS)) {
+            throw new InvalidImageFormatException($extension);
+        }
+
+        // Validate actual MIME type (not client-provided)
+        $mimeType = $file->getMimeType();
+        $allowedMimes = ['image/jpeg', 'image/png', 'image/webp', 'image/gif'];
+        if (!in_array($mimeType, $allowedMimes)) {
+            throw new InvalidImageFormatException($extension);
+        }
+
+        // Validate magic bytes (first bytes of file)
+        $handle = fopen($file->getRealPath(), 'rb');
+        $bytes = fread($handle, 12);
+        fclose($handle);
+        $isValidImage = (
+            substr($bytes, 0, 3) === "\xFF\xD8\xFF" ||  // JPEG
+            substr($bytes, 0, 8) === "\x89PNG\r\n\x1a\n" || // PNG
+            substr($bytes, 0, 4) === "RIFF" ||           // WebP (RIFF....WEBP)
+            substr($bytes, 0, 6) === "GIF87a" ||
+            substr($bytes, 0, 6) === "GIF89a"
+        );
+        if (!$isValidImage) {
             throw new InvalidImageFormatException($extension);
         }
 
@@ -37,8 +59,8 @@ class ImageService
             throw new ImageSizeTooLargeException($file->getSize(), self::MAX_FILE_SIZE);
         }
 
-        // Generate unique filename
-        $filename = $this->generateUniqueFilename($extension);
+        // Generate unique filename with random prefix (no user-controlled input)
+        $filename = bin2hex(random_bytes(16)) . '_' . time() . '.' . $extension;
 
         // Store original image
         $path = $file->storeAs('listings/' . $listing->id, $filename, 'public');
