@@ -57,7 +57,7 @@
     }
 @endphp
 
-<div class="group relative bg-white" 
+<div class="group relative bg-white flex flex-col h-full" 
      style="border-radius: 14px; overflow: hidden; transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);"
      onmouseover="this.style.transform='translateY(-6px)';"
      onmouseout="this.style.transform='translateY(0)';">
@@ -121,7 +121,7 @@
     </a>
     
     {{-- Content area --}}
-    <div style="padding: 16px 18px 18px; position: relative; z-index: 2;">
+    <div style="padding: 16px 18px 18px; position: relative; z-index: 2; flex: 1; display: flex; flex-direction: column;">
         {{-- Category tag --}}
         <div style="margin-bottom: 10px;">
             <span style="display: inline-block; padding: 3px 10px; background: linear-gradient(135deg, #f1f5f9 0%, #e2e8f0 100%); color: #64748b; font-size: 11px; font-weight: 600; border-radius: 6px; letter-spacing: 0.2px;">
@@ -162,7 +162,7 @@
         
         {{-- Action button with dynamic primary color --}}
         <a href="{{ route('listings.show', $listing) }}" 
-           style="display: flex; align-items: center; justify-content: center; gap: 6px; width: 100%; padding: 10px 0; background: {{ $primaryColor }}; color: white; font-size: 13px; font-weight: 700; border-radius: 10px; text-decoration: none; transition: all 0.25s ease; box-shadow: 0 2px 8px {{ $primaryColor }}40;"
+           style="display: flex; align-items: center; justify-content: center; gap: 6px; width: 100%; padding: 10px 0; margin-top: auto; background: {{ $primaryColor }}; color: white; font-size: 13px; font-weight: 700; border-radius: 10px; text-decoration: none; transition: all 0.25s ease; box-shadow: 0 2px 8px {{ $primaryColor }}40;"
            onmouseover="this.style.filter='brightness(1.1)'; this.style.boxShadow='0 4px 16px {{ $primaryColor }}60'; this.style.transform='translateY(-1px)';"
            onmouseout="this.style.filter='brightness(1)'; this.style.boxShadow='0 2px 8px {{ $primaryColor }}40'; this.style.transform='translateY(0)';"
            class="group/btn">

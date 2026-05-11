@@ -4,7 +4,7 @@
  * Upload this file to your server root and open it in browser
  */
 
-define('INSTALLER_VERSION', '1.4.27');
+define('INSTALLER_VERSION', '1.4.32');
 define('MIN_PHP', '8.1.0');
 define('REQUIRED_EXTENSIONS', ['pdo', 'pdo_mysql', 'mbstring', 'openssl', 'tokenizer', 'xml', 'ctype', 'json', 'bcmath', 'fileinfo', 'zip', 'curl']);
 
@@ -476,7 +476,7 @@ h3{font-size:15px;font-weight:700;color:#111827;margin-bottom:16px}
 <div class="card">
 <div class="header">
     <h1> نصب اسکریپت حراجینو</h1>
-    <p>نسخه <?= INSTALLER_VERSION ?> — راه‌اندازی آسان روی هاست لینوکس</p>
+    <p>نسخه <?= INSTALLER_VERSION ?> — بسته نصبی</p>
 </div>
 <div class="steps">
 <?php

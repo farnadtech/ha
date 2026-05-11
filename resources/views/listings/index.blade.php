@@ -131,15 +131,15 @@
             @if($heroListings->count() > 1)
             <button onclick="slideHero('{{ $sliderId }}', -1)"
                     class="hero-nav-btn hero-nav-prev"
-                    style="position:absolute; top:50%; right:1rem; transform:translateY(-50%); z-index:30; background:rgba(255,255,255,.2); backdrop-filter:blur(4px); border:none; color:white; width:44px; height:44px; border-radius:50%; cursor:pointer; display:flex; align-items:center; justify-content:center; transition:background .2s;"
+                    style="position:absolute; top:1rem; left:1rem; z-index:30; background:rgba(255,255,255,.2); backdrop-filter:blur(4px); border:none; color:white; width:44px; height:44px; border-radius:50%; cursor:pointer; display:flex; align-items:center; justify-content:center; transition:background .2s;"
                     onmouseover="this.style.background='rgba(255,255,255,.4)'" onmouseout="this.style.background='rgba(255,255,255,.2)'">
-                <span class="material-symbols-outlined" style="font-size:22px;">chevron_right</span>
+                <span class="material-symbols-outlined hero-arrow-icon" style="font-size:22px;">chevron_left</span>
             </button>
             <button onclick="slideHero('{{ $sliderId }}', 1)"
                     class="hero-nav-btn hero-nav-next"
-                    style="position:absolute; top:50%; left:1rem; transform:translateY(-50%); z-index:30; background:rgba(255,255,255,.2); backdrop-filter:blur(4px); border:none; color:white; width:44px; height:44px; border-radius:50%; cursor:pointer; display:flex; align-items:center; justify-content:center; transition:background .2s;"
+                    style="position:absolute; top:1rem; left:4rem; z-index:30; background:rgba(255,255,255,.2); backdrop-filter:blur(4px); border:none; color:white; width:44px; height:44px; border-radius:50%; cursor:pointer; display:flex; align-items:center; justify-content:center; transition:background .2s;"
                     onmouseover="this.style.background='rgba(255,255,255,.4)'" onmouseout="this.style.background='rgba(255,255,255,.2)'">
-                <span class="material-symbols-outlined" style="font-size:22px;">chevron_left</span>
+                <span class="material-symbols-outlined hero-arrow-icon" style="font-size:22px;">chevron_right</span>
             </button>
 
             {{-- نقاط ناوبری --}}
@@ -324,15 +324,15 @@
             @if($heroBannerCount > 1 && $showArrows)
                 <button type="button" onclick="heroImageSlideMove('{{ $heroImageSliderId }}', -1)"
                         class="hero-image-nav hero-image-prev"
-                        style="position:absolute; top:50%; right:1rem; transform:translateY(-50%); z-index:30; background:rgba(255,255,255,.2); backdrop-filter:blur(6px); border:none; color:white; width:44px; height:44px; border-radius:50%; cursor:pointer; display:flex; align-items:center; justify-content:center; transition:background .2s;"
+                        style="position:absolute; top:1rem; left:1rem; z-index:30; background:rgba(255,255,255,.2); backdrop-filter:blur(6px); border:none; color:white; width:44px; height:44px; border-radius:50%; cursor:pointer; display:flex; align-items:center; justify-content:center; transition:background .2s;"
                         onmouseover="this.style.background='rgba(255,255,255,.4)'" onmouseout="this.style.background='rgba(255,255,255,.2)'">
-                    <span class="material-symbols-outlined" style="font-size:22px;">chevron_right</span>
+                    <span class="material-symbols-outlined hero-arrow-icon" style="font-size:22px;">chevron_left</span>
                 </button>
                 <button type="button" onclick="heroImageSlideMove('{{ $heroImageSliderId }}', 1)"
                         class="hero-image-nav hero-image-next"
-                        style="position:absolute; top:50%; left:1rem; transform:translateY(-50%); z-index:30; background:rgba(255,255,255,.2); backdrop-filter:blur(6px); border:none; color:white; width:44px; height:44px; border-radius:50%; cursor:pointer; display:flex; align-items:center; justify-content:center; transition:background .2s;"
+                        style="position:absolute; top:1rem; left:4rem; z-index:30; background:rgba(255,255,255,.2); backdrop-filter:blur(6px); border:none; color:white; width:44px; height:44px; border-radius:50%; cursor:pointer; display:flex; align-items:center; justify-content:center; transition:background .2s;"
                         onmouseover="this.style.background='rgba(255,255,255,.4)'" onmouseout="this.style.background='rgba(255,255,255,.2)'">
-                    <span class="material-symbols-outlined" style="font-size:22px;">chevron_left</span>
+                    <span class="material-symbols-outlined hero-arrow-icon" style="font-size:22px;">chevron_right</span>
                 </button>
             @endif
 
@@ -1123,6 +1123,12 @@ function subscribeNewsletter(e, blockId) {
 }
 @media (max-width: 480px) {
     .banner-grid { grid-template-columns: 1fr !important; }
+}
+
+@media (max-width: 768px) {
+    .hero-arrow-icon {
+        transform: scaleX(-1) !important;
+    }
 }
 </style>
 @endpush
