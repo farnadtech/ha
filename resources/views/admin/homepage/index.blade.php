@@ -295,11 +295,15 @@ function submitBlockForm(id) {
     // banner images
     const bannerFileInputs = Array.from(form.querySelectorAll('input[type=file][name^=banner_image_]'))
                                   .filter(el => el.files.length > 0);
+    // hero slider images
+    const heroBannerFileInputs = Array.from(form.querySelectorAll('input[type=file][name^=hero_banner_image_]'))
+                                      .filter(el => el.files.length > 0);
 
     const hasFile = (fileInput && fileInput.files.length > 0)
                  || (sb1Input && sb1Input.files.length > 0)
                  || (sb2Input && sb2Input.files.length > 0)
-                 || bannerFileInputs.length > 0;
+                 || bannerFileInputs.length > 0
+                 || heroBannerFileInputs.length > 0;
 
     // ساخت config از فرم
     const config = buildConfigFromForm(form, id);
@@ -332,6 +336,8 @@ function submitBlockForm(id) {
             if (sb2 && sb2.files.length > 0) uploadData.append('side_banner2_image', sb2.files[0]);
             // banner images
             bannerFileInputs.forEach(el => uploadData.append(el.name, el.files[0]));
+            // hero slider images
+            heroBannerFileInputs.forEach(el => uploadData.append(el.name, el.files[0]));
 
             fetch(UPLOAD_URL(id), {
                 method: 'POST',
@@ -346,7 +352,7 @@ function submitBlockForm(id) {
             });
         } else {
             const item = document.querySelector(`.block-item[data-id="${id}"] .block-subtitle`);
-            if (item) item.textContent = config.title || config.content || 'بدون عنوان';
+            if (item) item.textContent = config?.image_banners?.[0]?.title || config.title || config.content || 'بدون عنوان';
             closeModal();
             showToast('تنظیمات ذخیره شد');
         }
@@ -529,69 +535,173 @@ function buildEditForm(id, type, config) {
                 </div>
             </div>
 
-            {{-- بخش تصویری --}}
+            {{-- بخش تصویری (اسلایدر چندبنره + تنظیمات) --}}
             <div id="hero-image-section" style="display:${mode==='image'?'flex':'none'}; flex-direction:column; gap:12px;">
-                <div>
-                    <label class="label">عنوان</label>
-                    <input type="text" name="config[title]" value="${esc(config.title||'')}" class="input">
-                </div>
-                <div>
-                    <label class="label">زیرعنوان</label>
-                    <input type="text" name="config[subtitle]" value="${esc(config.subtitle||'')}" class="input">
-                </div>
-                <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
-                    <div>
-                        <label class="label">متن دکمه</label>
-                        <input type="text" name="config[button_text]" value="${esc(config.button_text||'مشاهده مزایده‌ها')}" class="input">
-                    </div>
-                    <div>
-                        <label class="label">لینک دکمه</label>
-                        <input type="text" name="config[button_url]" value="${esc(config.button_url||'')}" class="input" placeholder="{{ route('listings.index') }}">
-                    </div>
-                </div>
-                <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
-                    <div>
-                        <label class="label">رنگ پس‌زمینه</label>
-                        <input type="color" name="config[bg_color]" value="${config.bg_color||'#1e40af'}" style="width:48px; height:36px; border-radius:6px; border:1px solid #d1d5db; cursor:pointer; padding:2px;">
-                    </div>
-                    <div>
-                        <label class="label">رنگ متن روی بنر</label>
-                        <input type="color" name="config[text_color]" value="${config.text_color||'#ffffff'}" style="width:48px; height:36px; border-radius:6px; border:1px solid #d1d5db; cursor:pointer; padding:2px;">
-                    </div>
-                    <div>
-                        <label class="label">رنگ دکمه</label>
-                        <input type="color" name="config[btn_bg]" value="${config.btn_bg||'#3b82f6'}" style="width:48px; height:36px; border-radius:6px; border:1px solid #d1d5db; cursor:pointer; padding:2px;">
-                    </div>
-                    <div>
-                        <label class="label">رنگ متن دکمه</label>
-                        <input type="color" name="config[btn_text_color]" value="${config.btn_text_color||'#ffffff'}" style="width:48px; height:36px; border-radius:6px; border:1px solid #d1d5db; cursor:pointer; padding:2px;">
-                    </div>
-                </div>
-                <div>
-                    <label class="label">موقعیت متن روی بنر</label>
-                    <select name="config[text_position]" class="input">
-                        <option value="right"  ${(config.text_position||'right')==='right'?'selected':''}>راست</option>
-                        <option value="center" ${config.text_position==='center'?'selected':''}>وسط</option>
-                        <option value="left"   ${config.text_position==='left'?'selected':''}>چپ</option>
-                    </select>
-                </div>
-
-                <div>
-                    <label class="label">تصویر بنر</label>
-                    ${config.custom_image
-                        ? `<div style="position:relative; margin-bottom:8px;">
-                               <img src="${storageBase}/${config.custom_image}" style="width:100%; height:120px; object-fit:cover; border-radius:8px; border:1px solid #e5e7eb;">
-                               <span style="position:absolute; top:6px; right:6px; background:rgba(0,0,0,.5); color:white; font-size:11px; padding:2px 8px; border-radius:4px;">تصویر فعلی</span>
-                           </div>`
-                        : '<p style="font-size:12px; color:#9ca3af; margin:0 0 6px;">تصویری انتخاب نشده - از رنگ پس‌زمینه استفاده می‌شود</p>'
+                ${(() => {
+                    // backward compat: اگر ساختار قدیمی بود، یک بنر از فیلدهای قدیمی بساز
+                    const heroBanners = Array.isArray(config.image_banners) ? config.image_banners : [];
+                    if (heroBanners.length === 0 && (config.title || config.subtitle || config.button_text || config.custom_image)) {
+                        heroBanners.push({
+                            title: config.title||'',
+                            subtitle: config.subtitle||'',
+                            button_text: config.button_text||'',
+                            button_url: config.button_url||'',
+                            bg_color: config.bg_color||'#1e40af',
+                            text_color: config.text_color||'#ffffff',
+                            btn_bg: config.btn_bg||'#3b82f6',
+                            btn_text_color: config.btn_text_color||'#ffffff',
+                            text_position: config.text_position||'right',
+                            custom_image: config.custom_image||null,
+                        });
                     }
-                    <input type="file" name="hero_image" accept="image/*" class="file-input">
-                    <p style="font-size:11px; color:#9ca3af; margin:4px 0 0;">هر فرمتی (jpg, png, webp, gif) - حداکثر ۱۰ مگابایت</p>
-                    ${config.custom_image ? `<label style="display:flex; align-items:center; gap:6px; margin-top:6px; cursor:pointer;">
-                        <input type="checkbox" name="config[remove_image]" value="1" style="accent-color:#ef4444; width:14px; height:14px;">
-                        <span style="font-size:12px; color:#ef4444;">حذف تصویر فعلی</span>
-                    </label>` : ''}
-                </div>
+                    // اگر خالیه، حداقل یک ردیف بده
+                    if (heroBanners.length === 0) {
+                        heroBanners.push({
+                            title:'', subtitle:'', button_text:'', button_url:'',
+                            bg_color:'#1e40af', text_color:'#ffffff',
+                            btn_bg:'#3b82f6', btn_text_color:'#ffffff',
+                            text_position:'right', custom_image:null
+                        });
+                    }
+
+                    const slider = config.image_slider || {};
+                    const sAutoplay = slider.autoplay !== undefined ? !!slider.autoplay : true;
+                    const sPauseHover = slider.pause_on_hover !== undefined ? !!slider.pause_on_hover : true;
+                    const sShowArrows = slider.show_arrows !== undefined ? !!slider.show_arrows : true;
+                    const sShowDots   = slider.show_dots !== undefined ? !!slider.show_dots : true;
+                    const sIntervalMs = parseInt(slider.interval_ms ?? 5000, 10) || 5000;
+                    const sTransMs    = parseInt(slider.transition_ms ?? 650, 10) || 650;
+                    const sHm         = parseInt(slider.height_mobile ?? 320, 10) || 320;
+                    const sHd         = parseInt(slider.height_desktop ?? 480, 10) || 480;
+
+                    const renderHeroBannerRows = (items) => items.map((b,i) => `
+                        <div class="hero-banner-row p-3 bg-gray-50 rounded-lg border border-gray-100 mb-3" data-index="${i}">
+                            <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:8px;">
+                                <div style="font-size:12px; font-weight:700; color:#374151; display:flex; align-items:center; gap:6px;">
+                                    <span class="material-symbols-outlined" style="font-size:16px; color:#3b82f6;">image</span>
+                                    اسلاید ${i+1}
+                                </div>
+                                <button type="button" onclick="removeDynamicRow(this,'hero-image-banners-container')"
+                                        style="padding:6px 10px;border:1px solid #fecaca;border-radius:8px;background:#fff5f5;cursor:pointer;color:#ef4444;font-size:12px;display:flex;align-items:center;gap:6px;">
+                                    <span class="material-symbols-outlined" style="font-size:16px;">delete</span>
+                                    حذف
+                                </button>
+                            </div>
+
+                            <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:8px;">
+                                <div><label class="label">عنوان</label>
+                                    <input type="text" name="config[image_banners][${i}][title]" value="${esc(b.title||'')}" class="input text-xs"></div>
+                                <div><label class="label">زیرعنوان</label>
+                                    <input type="text" name="config[image_banners][${i}][subtitle]" value="${esc(b.subtitle||'')}" class="input text-xs"></div>
+                            </div>
+                            <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:8px;">
+                                <div><label class="label">متن دکمه</label>
+                                    <input type="text" name="config[image_banners][${i}][button_text]" value="${esc(b.button_text||'')}" class="input text-xs"></div>
+                                <div><label class="label">لینک دکمه</label>
+                                    <input type="text" name="config[image_banners][${i}][button_url]" value="${esc(b.button_url||'')}" class="input text-xs" placeholder="{{ route('listings.index') }}"></div>
+                            </div>
+                            <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:8px;">
+                                <div><label class="label">رنگ پس‌زمینه</label>
+                                    <input type="color" name="config[image_banners][${i}][bg_color]" value="${b.bg_color||'#1e40af'}" style="width:48px; height:32px; border-radius:8px; border:1px solid #d1d5db; cursor:pointer;"></div>
+                                <div><label class="label">موقعیت متن</label>
+                                    <select name="config[image_banners][${i}][text_position]" class="input text-xs">
+                                        <option value="right"  ${(b.text_position||'right')==='right'?'selected':''}>راست</option>
+                                        <option value="center" ${b.text_position==='center'?'selected':''}>وسط</option>
+                                        <option value="left"   ${b.text_position==='left'?'selected':''}>چپ</option>
+                                    </select>
+                                </div>
+                                <div><label class="label">رنگ متن</label>
+                                    <input type="color" name="config[image_banners][${i}][text_color]" value="${b.text_color||'#ffffff'}" style="width:48px; height:32px; border-radius:8px; border:1px solid #d1d5db; cursor:pointer;"></div>
+                                <div><label class="label">رنگ دکمه</label>
+                                    <input type="color" name="config[image_banners][${i}][btn_bg]" value="${b.btn_bg||'#3b82f6'}" style="width:48px; height:32px; border-radius:8px; border:1px solid #d1d5db; cursor:pointer;"></div>
+                                <div><label class="label">رنگ متن دکمه</label>
+                                    <input type="color" name="config[image_banners][${i}][btn_text_color]" value="${b.btn_text_color||'#ffffff'}" style="width:48px; height:32px; border-radius:8px; border:1px solid #d1d5db; cursor:pointer;"></div>
+                            </div>
+
+                            <div>
+                                <label class="label">تصویر اسلاید</label>
+                                ${b.custom_image ? `<div style="position:relative; margin-bottom:8px;">
+                                        <img src="${storageBase}/${b.custom_image}" style="width:100%; height:110px; object-fit:cover; border-radius:10px; border:1px solid #e5e7eb;">
+                                        <span style="position:absolute; top:6px; right:6px; background:rgba(0,0,0,.55); color:white; font-size:11px; padding:2px 8px; border-radius:6px;">تصویر فعلی</span>
+                                    </div>` : `<p style="font-size:12px; color:#9ca3af; margin:0 0 6px;">می‌توانید بدون تصویر هم بسازید (فقط رنگ پس‌زمینه نمایش داده می‌شود).</p>`
+                                }
+                                <input type="hidden" name="config[image_banners][${i}][custom_image]" value="${esc(b.custom_image||'')}">
+                                <input type="file" name="hero_banner_image_${i}" accept="image/*" class="file-input">
+                                <p style="font-size:11px; color:#9ca3af; margin:4px 0 0;">حداکثر ۱۰MB</p>
+                            </div>
+                        </div>
+                    `).join('');
+
+                    return `
+                        <div style="background:#ecfeff; border:1px solid #a5f3fc; border-radius:12px; padding:14px;">
+                            <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:10px;">
+                                <div style="display:flex; align-items:center; gap:8px;">
+                                    <span class="material-symbols-outlined" style="font-size:18px; color:#0891b2;">slideshow</span>
+                                    <div>
+                                        <div style="font-size:13px; font-weight:800; color:#0f172a;">اسلایدر بنر اصلی (تصویری)</div>
+                                        <div style="font-size:11px; color:#64748b;">هر تعداد اسلاید که خواستید اضافه کنید و تنظیمات را تغییر دهید</div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+                                <label style="display:flex; align-items:center; gap:8px; cursor:pointer; font-size:13px; color:#0f172a;">
+                                    <input type="checkbox" name="config[image_slider][autoplay]" value="1" ${sAutoplay ? 'checked' : ''} style="width:16px; height:16px; accent-color:#0891b2;">
+                                    پخش خودکار
+                                </label>
+                                <label style="display:flex; align-items:center; gap:8px; cursor:pointer; font-size:13px; color:#0f172a;">
+                                    <input type="checkbox" name="config[image_slider][pause_on_hover]" value="1" ${sPauseHover ? 'checked' : ''} style="width:16px; height:16px; accent-color:#0891b2;">
+                                    توقف روی هاور
+                                </label>
+                                <label style="display:flex; align-items:center; gap:8px; cursor:pointer; font-size:13px; color:#0f172a;">
+                                    <input type="checkbox" name="config[image_slider][show_arrows]" value="1" ${sShowArrows ? 'checked' : ''} style="width:16px; height:16px; accent-color:#0891b2;">
+                                    نمایش فلش‌ها
+                                </label>
+                                <label style="display:flex; align-items:center; gap:8px; cursor:pointer; font-size:13px; color:#0f172a;">
+                                    <input type="checkbox" name="config[image_slider][show_dots]" value="1" ${sShowDots ? 'checked' : ''} style="width:16px; height:16px; accent-color:#0891b2;">
+                                    نمایش نقاط
+                                </label>
+                            </div>
+
+                            <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:10px;">
+                                <div>
+                                    <label class="label">زمان هر اسلاید (ms)</label>
+                                    <input type="number" name="config[image_slider][interval_ms]" value="${sIntervalMs}" min="1500" step="250" class="input">
+                                </div>
+                                <div>
+                                    <label class="label">زمان ترنزیشن (ms)</label>
+                                    <input type="number" name="config[image_slider][transition_ms]" value="${sTransMs}" min="200" step="50" class="input">
+                                </div>
+                                <div>
+                                    <label class="label">ارتفاع موبایل (px)</label>
+                                    <input type="number" name="config[image_slider][height_mobile]" value="${sHm}" min="220" max="520" step="10" class="input">
+                                </div>
+                                <div>
+                                    <label class="label">ارتفاع دسکتاپ (px)</label>
+                                    <input type="number" name="config[image_slider][height_desktop]" value="${sHd}" min="320" max="720" step="10" class="input">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:12px; padding:14px;">
+                            <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:10px;">
+                                <div style="font-size:13px; font-weight:800; color:#0f172a; display:flex; align-items:center; gap:8px;">
+                                    <span class="material-symbols-outlined" style="font-size:18px; color:#3b82f6;">collections</span>
+                                    اسلایدهای بنر
+                                </div>
+                                <button type="button" onclick="addDynamicRow('hero-image-banners-container','hero_banner')"
+                                        style="padding:8px 12px;border:1px dashed #3b82f6;border-radius:10px;background:#eff6ff;color:#3b82f6;font-size:12px;font-weight:700;cursor:pointer;display:flex;align-items:center;gap:6px;">
+                                    <span class="material-symbols-outlined" style="font-size:16px;">add</span>
+                                    افزودن اسلاید
+                                </button>
+                            </div>
+                            <div id="hero-image-banners-container">
+                                ${renderHeroBannerRows(heroBanners)}
+                            </div>
+                            <p style="font-size:11px; color:#94a3b8; margin:8px 0 0;">نکته: اگر عنوان/دکمه را خالی بگذارید، فقط تصویر نمایش داده می‌شود.</p>
+                        </div>
+                    `;
+                })()}
             </div>
 
             {{-- بخش لیست محصولات --}}
@@ -1048,11 +1158,20 @@ function reindexRows(containerId) {
     const rows = container.querySelectorAll('[data-index]');
     const isBadge = containerId === 'badges-container';
     const isBanner = containerId === 'banners-container';
-    const key = isBadge ? 'badges' : (isBanner ? 'banners' : 'items');
+    const isHeroImageBanners = containerId === 'hero-image-banners-container';
+    const key = isBadge ? 'badges' : (isBanner ? 'banners' : (isHeroImageBanners ? 'image_banners' : 'items'));
     rows.forEach((row, i) => {
         row.setAttribute('data-index', i);
         row.querySelectorAll('input, select, textarea').forEach(inp => {
             if (inp.name) inp.name = inp.name.replace(/\[\d+\]/, `[${i}]`);
+            // file input name for hero banners: hero_banner_image_0, hero_banner_image_1, ...
+            if (isHeroImageBanners && inp.type === 'file' && inp.name && inp.name.startsWith('hero_banner_image_')) {
+                inp.name = `hero_banner_image_${i}`;
+            }
+            // file input name for banner block: banner_image_0, banner_image_1, ...
+            if (isBanner && inp.type === 'file' && inp.name && inp.name.startsWith('banner_image_')) {
+                inp.name = `banner_image_${i}`;
+            }
         });
     });
 }
@@ -1063,9 +1182,64 @@ function addDynamicRow(containerId, rowType) {
     const i = container.querySelectorAll('[data-index]').length;
     const isBadge = rowType === 'badge';
     const isBanner = rowType === 'banner';
+    const isHeroBanner = rowType === 'hero_banner';
 
     const div = document.createElement('div');
     div.setAttribute('data-index', i);
+
+    if (isHeroBanner) {
+        div.className = 'hero-banner-row';
+        div.style.cssText = 'padding:12px;background:#f9fafb;border-radius:10px;border:1px solid #e5e7eb;margin-bottom:12px;';
+        div.innerHTML = `
+            <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:8px;">
+                <div style="font-size:12px; font-weight:700; color:#374151; display:flex; align-items:center; gap:6px;">
+                    <span class="material-symbols-outlined" style="font-size:16px; color:#3b82f6;">image</span>
+                    اسلاید ${i+1}
+                </div>
+                <button type="button" onclick="removeDynamicRow(this,'hero-image-banners-container')"
+                        style="padding:6px 10px;border:1px solid #fecaca;border-radius:8px;background:#fff5f5;cursor:pointer;color:#ef4444;font-size:12px;display:flex;align-items:center;gap:6px;">
+                    <span class="material-symbols-outlined" style="font-size:16px;">delete</span>
+                    حذف
+                </button>
+            </div>
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:8px;">
+                <div><label class="label">عنوان</label>
+                    <input type="text" name="config[image_banners][${i}][title]" value="" class="input text-xs"></div>
+                <div><label class="label">زیرعنوان</label>
+                    <input type="text" name="config[image_banners][${i}][subtitle]" value="" class="input text-xs"></div>
+            </div>
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:8px;">
+                <div><label class="label">متن دکمه</label>
+                    <input type="text" name="config[image_banners][${i}][button_text]" value="" class="input text-xs"></div>
+                <div><label class="label">لینک دکمه</label>
+                    <input type="text" name="config[image_banners][${i}][button_url]" value="" class="input text-xs" placeholder="{{ route('listings.index') }}"></div>
+            </div>
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:8px;">
+                <div><label class="label">رنگ پس‌زمینه</label>
+                    <input type="color" name="config[image_banners][${i}][bg_color]" value="#1e40af" style="width:48px; height:32px; border-radius:8px; border:1px solid #d1d5db; cursor:pointer;"></div>
+                <div><label class="label">موقعیت متن</label>
+                    <select name="config[image_banners][${i}][text_position]" class="input text-xs">
+                        <option value="right" selected>راست</option>
+                        <option value="center">وسط</option>
+                        <option value="left">چپ</option>
+                    </select>
+                </div>
+                <div><label class="label">رنگ متن</label>
+                    <input type="color" name="config[image_banners][${i}][text_color]" value="#ffffff" style="width:48px; height:32px; border-radius:8px; border:1px solid #d1d5db; cursor:pointer;"></div>
+                <div><label class="label">رنگ دکمه</label>
+                    <input type="color" name="config[image_banners][${i}][btn_bg]" value="#3b82f6" style="width:48px; height:32px; border-radius:8px; border:1px solid #d1d5db; cursor:pointer;"></div>
+                <div><label class="label">رنگ متن دکمه</label>
+                    <input type="color" name="config[image_banners][${i}][btn_text_color]" value="#ffffff" style="width:48px; height:32px; border-radius:8px; border:1px solid #d1d5db; cursor:pointer;"></div>
+            </div>
+            <div>
+                <label class="label">تصویر اسلاید</label>
+                <input type="hidden" name="config[image_banners][${i}][custom_image]" value="">
+                <input type="file" name="hero_banner_image_${i}" accept="image/*" class="file-input">
+            </div>
+        `;
+        container.appendChild(div);
+        return;
+    }
 
     if (isBanner) {
         div.className = 'banner-row';

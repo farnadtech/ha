@@ -112,6 +112,20 @@ class HomepageController extends Controller
                     $config['custom_image'] = $block['config']['custom_image'] ?? null;
                 }
 
+                // آپلود تصاویر اسلایدر بنر اصلی (hero_banner_image_0, hero_banner_image_1, ...)
+                if (isset($config['image_banners']) && is_array($config['image_banners'])) {
+                    foreach ($config['image_banners'] as $idx => &$heroBanner) {
+                        $fileKey = 'hero_banner_image_' . $idx;
+                        if ($request->hasFile($fileKey)) {
+                            $path = $request->file($fileKey)->store('homepage', 'public');
+                            $heroBanner['custom_image'] = $path;
+                        } elseif (!isset($heroBanner['custom_image'])) {
+                            $heroBanner['custom_image'] = $block['config']['image_banners'][$idx]['custom_image'] ?? null;
+                        }
+                    }
+                    unset($heroBanner);
+                }
+
                 // حفظ عکس‌های بنر کناری اگر فایل جدید آپلود نشده
                 if (!isset($config['side_banner1_image'])) {
                     $config['side_banner1_image'] = $block['config']['side_banner1_image'] ?? null;
@@ -173,6 +187,17 @@ class HomepageController extends Controller
                     $request->validate(['hero_image' => 'image|max:10240']);
                     $block['config']['custom_image'] = $request->file('hero_image')->store('homepage', 'public');
                 }
+                // hero slider images (hero_banner_image_0, hero_banner_image_1, ...)
+                if (isset($block['config']['image_banners']) && is_array($block['config']['image_banners'])) {
+                    foreach ($block['config']['image_banners'] as $idx => &$heroBanner) {
+                        $fileKey = 'hero_banner_image_' . $idx;
+                        if ($request->hasFile($fileKey)) {
+                            $request->validate([$fileKey => 'image|max:10240']);
+                            $heroBanner['custom_image'] = $request->file($fileKey)->store('homepage', 'public');
+                        }
+                    }
+                    unset($heroBanner);
+                }
                 // بنر کناری ۱
                 if ($request->hasFile('side_banner1_image')) {
                     $request->validate(['side_banner1_image' => 'image|max:5120']);
@@ -220,8 +245,38 @@ class HomepageController extends Controller
                 'subtitle'          => 'هزاران کالای منحصربه‌فرد در انتظار شماست',
                 'button_text'       => 'مشاهده مزایده‌ها',
                 'bg_color'          => '#1e40af',
+                'button_url'        => '',
+                'text_color'        => '#ffffff',
+                'btn_bg'            => '#3b82f6',
+                'btn_text_color'    => '#ffffff',
+                'text_position'     => 'right',
                 'show_side_banners' => true,
                 'custom_image'      => null,
+                // اسلایدر بنرهای تصویری (برای mode=image)
+                'image_slider'      => [
+                    'autoplay'        => true,
+                    'interval_ms'     => 5000,
+                    'transition_ms'   => 650,
+                    'pause_on_hover'  => true,
+                    'show_arrows'     => true,
+                    'show_dots'       => true,
+                    'height_mobile'   => 320,
+                    'height_desktop'  => 480,
+                ],
+                'image_banners'     => [
+                    [
+                        'title'          => 'بهترین مزایده‌های آنلاین',
+                        'subtitle'       => 'هزاران کالای منحصربه‌فرد در انتظار شماست',
+                        'button_text'    => 'مشاهده مزایده‌ها',
+                        'button_url'     => '',
+                        'bg_color'       => '#1e40af',
+                        'text_color'     => '#ffffff',
+                        'btn_bg'         => '#3b82f6',
+                        'btn_text_color' => '#ffffff',
+                        'text_position'  => 'right',
+                        'custom_image'   => null,
+                    ],
+                ],
                 // حالت لیست محصولات
                 'listings_title'    => 'محصولات ویژه',
                 'listings_filter'   => 'ending_soon',

@@ -210,65 +210,149 @@
 @else
 {{-- حالت تصویری --}}
 @php
-    $bgColor         = $cfg['bg_color'] ?? '#1e40af';
-    $customImage     = $cfg['custom_image'] ?? null;
     $showSideBanners = isset($cfg['show_side_banners']) ? (bool)$cfg['show_side_banners'] : true;
-    $textPos         = $cfg['text_position'] ?? 'right';
-    $textColor       = $cfg['text_color'] ?? '#ffffff';
-    $btnBg           = $cfg['btn_bg'] ?? '#3b82f6';
-    $btnTextColor    = $cfg['btn_text_color'] ?? '#ffffff';
+    $heroBanners = $cfg['image_banners'] ?? [];
+    // backward compat: ساخت یک اسلاید از config قدیمی
+    if (empty($heroBanners) && (!empty($cfg['title']) || !empty($cfg['subtitle']) || !empty($cfg['button_text']) || !empty($cfg['custom_image']))) {
+        $heroBanners = [[
+            'title'          => $cfg['title'] ?? '',
+            'subtitle'       => $cfg['subtitle'] ?? '',
+            'button_text'    => $cfg['button_text'] ?? '',
+            'button_url'     => $cfg['button_url'] ?? '',
+            'bg_color'       => $cfg['bg_color'] ?? '#1e40af',
+            'text_color'     => $cfg['text_color'] ?? '#ffffff',
+            'btn_bg'         => $cfg['btn_bg'] ?? '#3b82f6',
+            'btn_text_color' => $cfg['btn_text_color'] ?? '#ffffff',
+            'text_position'  => $cfg['text_position'] ?? 'right',
+            'custom_image'   => $cfg['custom_image'] ?? null,
+        ]];
+    }
+    $heroBanners = array_values(array_filter((array)$heroBanners, fn($b) => is_array($b)));
+    $heroBannerCount = count($heroBanners);
 
-    // موقعیت container متن
-    $textContainerStyle = match($textPos) {
-        'center' => 'position:absolute; bottom:0; left:0; right:0; padding:2rem; z-index:20; display:flex; flex-direction:column; align-items:center; text-align:center;',
-        'left'   => 'position:absolute; bottom:0; left:0; padding:2rem; z-index:20; max-width:36rem; display:flex; flex-direction:column; align-items:flex-start; text-align:left;',
-        default  => 'position:absolute; bottom:0; right:0; padding:2rem; z-index:20; max-width:36rem; display:flex; flex-direction:column; align-items:flex-start; text-align:right;',
-    };
-@endphp
-@php
-    $heroHasText = !empty($cfg['title']) || !empty($cfg['subtitle']) || !empty($cfg['button_text']);
-    $heroLink = $cfg['button_url'] ?? '';
+    $sliderCfg = $cfg['image_slider'] ?? [];
+    $autoplay = isset($sliderCfg['autoplay']) ? (bool)$sliderCfg['autoplay'] : true;
+    $pauseOnHover = isset($sliderCfg['pause_on_hover']) ? (bool)$sliderCfg['pause_on_hover'] : true;
+    $showArrows = isset($sliderCfg['show_arrows']) ? (bool)$sliderCfg['show_arrows'] : true;
+    $showDots = isset($sliderCfg['show_dots']) ? (bool)$sliderCfg['show_dots'] : true;
+    $intervalMs = (int)($sliderCfg['interval_ms'] ?? 5000);
+    $transitionMs = (int)($sliderCfg['transition_ms'] ?? 650);
+    $heightMobile = (int)($sliderCfg['height_mobile'] ?? 320);
+    $heightDesktop = (int)($sliderCfg['height_desktop'] ?? 480);
+
+    $heroImageSliderId = 'hero-image-slider-' . $block['id'];
 @endphp
 <section class="grid grid-cols-1 {{ $showSideBanners ? 'lg:grid-cols-12' : '' }} gap-6 h-auto lg:h-[480px]">
-    @if(!$heroHasText && $heroLink)
-    <a href="{{ $heroLink }}" class="{{ $showSideBanners ? 'lg:col-span-8' : 'col-span-full' }} relative rounded-2xl overflow-hidden group block" style="background-color: {{ $bgColor }}">
-    @else
-    <div class="{{ $showSideBanners ? 'lg:col-span-8' : 'col-span-full' }} relative rounded-2xl overflow-hidden group" style="background-color: {{ $bgColor }}">
-    @endif
-        @if($heroHasText)
-        <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent z-10"></div>
-        @endif
-        @if($customImage)
-            <img alt="hero" class="w-full h-full object-cover transform group-hover:scale-105 transition-transform duration-700 min-h-[300px]"
-                 src="{{ url('storage/' . $customImage) }}"/>
-        @else
-            <div class="w-full min-h-[300px]" style="background-color: {{ $bgColor }}"></div>
-        @endif
-        @if($heroHasText)
-        <div style="{{ $textContainerStyle }}">
-            @if(!empty($cfg['title']))
-            <h2 style="font-size:clamp(1.5rem,4vw,3rem); font-weight:900; margin:0 0 1rem; line-height:1.2; color:{{ $textColor }};">
-                {{ $cfg['title'] }}
-            </h2>
+    <div class="{{ $showSideBanners ? 'lg:col-span-8' : 'col-span-full' }} relative rounded-2xl overflow-hidden"
+         style="background-color:#0f172a;">
+
+        @if($heroBannerCount > 0)
+        <div id="{{ $heroImageSliderId }}"
+             class="hero-image-slider"
+             data-autoplay="{{ $autoplay ? '1' : '0' }}"
+             data-interval="{{ max(1500, $intervalMs) }}"
+             data-transition="{{ max(200, $transitionMs) }}"
+             data-pause-hover="{{ $pauseOnHover ? '1' : '0' }}"
+             data-height-mobile="{{ max(220, $heightMobile) }}"
+             data-height-desktop="{{ max(320, $heightDesktop) }}"
+             style="position:relative; width:100%; min-height:{{ max(220, $heightMobile) }}px;">
+
+            @foreach($heroBanners as $i => $bn)
+                @php
+                    $bnTitle = $bn['title'] ?? '';
+                    $bnSub = $bn['subtitle'] ?? '';
+                    $bnBtnTxt = $bn['button_text'] ?? '';
+                    $bnBtnUrl = $bn['button_url'] ?? '';
+                    $bnBg = $bn['bg_color'] ?? ($cfg['bg_color'] ?? '#1e40af');
+                    $bnTextColor = $bn['text_color'] ?? ($cfg['text_color'] ?? '#ffffff');
+                    $bnBtnBg = $bn['btn_bg'] ?? ($cfg['btn_bg'] ?? '#3b82f6');
+                    $bnBtnTextColor = $bn['btn_text_color'] ?? ($cfg['btn_text_color'] ?? '#ffffff');
+                    $bnTextPos = $bn['text_position'] ?? ($cfg['text_position'] ?? 'right');
+                    $bnImg = $bn['custom_image'] ?? null;
+                    $hasText = !empty($bnTitle) || !empty($bnSub) || !empty($bnBtnTxt);
+                    $slideContentStyle = match($bnTextPos) {
+                        'center' => 'position:absolute; bottom:0; left:0; right:0; padding:2rem; z-index:20; display:flex; flex-direction:column; align-items:center; text-align:center;',
+                        'left'   => 'position:absolute; bottom:0; left:0; padding:2rem; z-index:20; max-width:42rem; display:flex; flex-direction:column; align-items:flex-start; text-align:left;',
+                        default  => 'position:absolute; bottom:0; right:0; padding:2rem; z-index:20; max-width:42rem; display:flex; flex-direction:column; align-items:flex-start; text-align:right;',
+                    };
+                @endphp
+
+                <div class="hero-image-slide" data-slider="{{ $heroImageSliderId }}"
+                     style="position:absolute; inset:0; opacity:{{ $i === 0 ? '1' : '0' }}; transition:opacity {{ max(200, $transitionMs) }}ms ease; pointer-events:{{ $i === 0 ? 'auto' : 'none' }};">
+                    {{-- پس زمینه --}}
+                    @if($bnImg)
+                        <img src="{{ url('storage/' . $bnImg) }}" alt="{{ $bnTitle ?: 'hero' }}"
+                             style="position:absolute; inset:0; width:100%; height:100%; object-fit:cover;">
+                    @else
+                        <div style="position:absolute; inset:0; background-color:{{ $bnBg }};"></div>
+                    @endif
+
+                    {{-- overlay --}}
+                    @if($hasText)
+                        <div style="position:absolute; inset:0; background:linear-gradient(to top, rgba(0,0,0,.85) 0%, rgba(0,0,0,.35) 55%, rgba(0,0,0,.05) 100%);"></div>
+                    @endif
+
+                    {{-- clickable layer when no text --}}
+                    @if(!$hasText && !empty($bnBtnUrl))
+                        <a href="{{ $bnBtnUrl }}" style="position:absolute; inset:0; z-index:15;" aria-label="hero link"></a>
+                    @endif
+
+                    {{-- محتوا --}}
+                    @if($hasText)
+                        <div style="{{ $slideContentStyle }}">
+                            @if(!empty($bnTitle))
+                                <h2 style="font-size:clamp(1.4rem,4vw,3rem); font-weight:900; margin:0 0 1rem; line-height:1.2; color:{{ $bnTextColor }};">
+                                    {{ $bnTitle }}
+                                </h2>
+                            @endif
+                            @if(!empty($bnSub))
+                                <p style="font-size:1.05rem; margin:0 0 1.5rem; opacity:.88; color:{{ $bnTextColor }};">{{ $bnSub }}</p>
+                            @endif
+                            @if(!empty($bnBtnTxt))
+                                <a href="{{ !empty($bnBtnUrl) ? $bnBtnUrl : route('listings.index') }}"
+                                   style="display:inline-flex; align-items:center; gap:8px; padding:.75rem 2rem; border-radius:.85rem; font-weight:800; font-size:1.05rem; text-decoration:none; transition:transform .2s, opacity .2s; background-color:{{ $bnBtnBg }}; color:{{ $bnBtnTextColor }};"
+                                   onmouseover="this.style.opacity='.9';this.style.transform='scale(1.02)'" onmouseout="this.style.opacity='1';this.style.transform='scale(1)'">
+                                    <span>{{ $bnBtnTxt }}</span>
+                                    <span class="material-symbols-outlined" style="font-size:20px; transform:scaleX(-1);">arrow_right_alt</span>
+                                </a>
+                            @endif
+                        </div>
+                    @endif
+                </div>
+            @endforeach
+
+            @if($heroBannerCount > 1 && $showArrows)
+                <button type="button" onclick="heroImageSlideMove('{{ $heroImageSliderId }}', -1)"
+                        class="hero-image-nav hero-image-prev"
+                        style="position:absolute; top:50%; right:1rem; transform:translateY(-50%); z-index:30; background:rgba(255,255,255,.2); backdrop-filter:blur(6px); border:none; color:white; width:44px; height:44px; border-radius:50%; cursor:pointer; display:flex; align-items:center; justify-content:center; transition:background .2s;"
+                        onmouseover="this.style.background='rgba(255,255,255,.4)'" onmouseout="this.style.background='rgba(255,255,255,.2)'">
+                    <span class="material-symbols-outlined" style="font-size:22px;">chevron_right</span>
+                </button>
+                <button type="button" onclick="heroImageSlideMove('{{ $heroImageSliderId }}', 1)"
+                        class="hero-image-nav hero-image-next"
+                        style="position:absolute; top:50%; left:1rem; transform:translateY(-50%); z-index:30; background:rgba(255,255,255,.2); backdrop-filter:blur(6px); border:none; color:white; width:44px; height:44px; border-radius:50%; cursor:pointer; display:flex; align-items:center; justify-content:center; transition:background .2s;"
+                        onmouseover="this.style.background='rgba(255,255,255,.4)'" onmouseout="this.style.background='rgba(255,255,255,.2)'">
+                    <span class="material-symbols-outlined" style="font-size:22px;">chevron_left</span>
+                </button>
             @endif
-            @if(!empty($cfg['subtitle']))
-                <p style="font-size:1.1rem; margin:0 0 1.5rem; opacity:.85; color:{{ $textColor }};">{{ $cfg['subtitle'] }}</p>
-            @endif
-            @if(!empty($cfg['button_text']))
-            <a href="{{ !empty($cfg['button_url']) ? $cfg['button_url'] : route('listings.index') }}"
-               style="display:inline-flex; align-items:center; gap:8px; padding:.75rem 2rem; border-radius:.75rem; font-weight:700; font-size:1.1rem; text-decoration:none; transition:opacity .2s; background-color:{{ $btnBg }}; color:{{ $btnTextColor }};"
-               onmouseover="this.style.opacity='.85'" onmouseout="this.style.opacity='1'">
-                <span>{{ $cfg['button_text'] }}</span>
-                <span class="material-symbols-outlined" style="font-size:20px; transform:scaleX(-1);">arrow_right_alt</span>
-            </a>
+
+            @if($heroBannerCount > 1 && $showDots)
+                <div style="position:absolute; bottom:1rem; left:50%; transform:translateX(-50%); display:flex; gap:.4rem; z-index:30;">
+                    @for($i=0; $i<$heroBannerCount; $i++)
+                        <button type="button" onclick="heroImageGoTo('{{ $heroImageSliderId }}', {{ $i }})"
+                                class="hero-image-dot" data-slider="{{ $heroImageSliderId }}" data-index="{{ $i }}"
+                                style="width:{{ $i === 0 ? '24px' : '8px' }}; height:8px; border-radius:999px; border:none; cursor:pointer; transition:all .3s; background:{{ $i === 0 ? 'white' : 'rgba(255,255,255,.4)' }};"></button>
+                    @endfor
+                </div>
             @endif
         </div>
+        @else
+            <div style="display:flex; align-items:center; justify-content:center; min-height:300px; color:rgba(255,255,255,.6);">
+                <p>بنری برای نمایش تنظیم نشده است</p>
+            </div>
         @endif
-    @if(!$heroHasText && $heroLink)
-    </a>
-    @else
     </div>
-    @endif
+
     @if($showSideBanners)
     <div class="lg:col-span-4 flex flex-col gap-6">
         @php
@@ -818,6 +902,20 @@
     .hero-nav-next {
         left: 0.6rem !important;
     }
+
+    .hero-image-nav {
+        top: 0.65rem !important;
+        transform: none !important;
+        width: 32px !important;
+        height: 32px !important;
+    }
+    .hero-image-prev {
+        right: auto !important;
+        left: 3.2rem !important;
+    }
+    .hero-image-next {
+        left: 0.6rem !important;
+    }
 }
 </style>
 <script>
@@ -871,6 +969,89 @@ document.querySelectorAll('[id^="hero-slider-"]').forEach(el => {
         setInterval(() => slideHero(id, 1), 5000);
     }
 });
+
+// ===== Hero Image Slider (admin-configurable) =====
+const _heroImageState = {};
+
+function heroImageSetHeight(el) {
+    const hm = parseInt(el.dataset.heightMobile || '320', 10) || 320;
+    const hd = parseInt(el.dataset.heightDesktop || '480', 10) || 480;
+    const isDesktop = window.matchMedia('(min-width: 1024px)').matches;
+    el.style.height = (isDesktop ? hd : hm) + 'px';
+}
+
+function heroImageApply(id, nextIdx) {
+    const slides = document.querySelectorAll(`.hero-image-slide[data-slider="${id}"]`);
+    const dots   = document.querySelectorAll(`.hero-image-dot[data-slider="${id}"]`);
+    if (!slides.length) return;
+    const cur = _heroImageState[id] ?? 0;
+
+    slides[cur].style.opacity = '0';
+    slides[cur].style.pointerEvents = 'none';
+    if (dots[cur]) { dots[cur].style.width = '8px'; dots[cur].style.background = 'rgba(255,255,255,.4)'; }
+
+    _heroImageState[id] = nextIdx;
+    slides[nextIdx].style.opacity = '1';
+    slides[nextIdx].style.pointerEvents = 'auto';
+    if (dots[nextIdx]) { dots[nextIdx].style.width = '24px'; dots[nextIdx].style.background = 'white'; }
+}
+
+function heroImageSlideMove(id, dir) {
+    const slides = document.querySelectorAll(`.hero-image-slide[data-slider="${id}"]`);
+    if (!slides.length) return;
+    const cur = _heroImageState[id] ?? 0;
+    const next = (cur + dir + slides.length) % slides.length;
+    heroImageApply(id, next);
+}
+
+function heroImageGoTo(id, index) {
+    const slides = document.querySelectorAll(`.hero-image-slide[data-slider="${id}"]`);
+    if (!slides.length) return;
+    heroImageApply(id, index);
+}
+
+function initHeroImageSlider(el) {
+    if (!el || el.dataset.inited === '1') return;
+    el.dataset.inited = '1';
+    heroImageSetHeight(el);
+    window.addEventListener('resize', () => heroImageSetHeight(el));
+
+    const id = el.id;
+    const slides = el.querySelectorAll('.hero-image-slide');
+    if (slides.length <= 1) return;
+
+    let timer = null;
+    const autoplay = el.dataset.autoplay === '1';
+    const interval = Math.max(1500, parseInt(el.dataset.interval || '5000', 10) || 5000);
+    const pauseHover = el.dataset.pauseHover === '1';
+
+    const start = () => {
+        if (!autoplay) return;
+        stop();
+        timer = setInterval(() => heroImageSlideMove(id, 1), interval);
+    };
+    const stop = () => { if (timer) { clearInterval(timer); timer = null; } };
+
+    if (pauseHover) {
+        el.addEventListener('mouseenter', stop);
+        el.addEventListener('mouseleave', start);
+    }
+
+    // swipe (touch)
+    let sx = null;
+    el.addEventListener('touchstart', (e) => { sx = e.touches?.[0]?.clientX ?? null; }, {passive:true});
+    el.addEventListener('touchend', (e) => {
+        if (sx === null) return;
+        const ex = e.changedTouches?.[0]?.clientX ?? sx;
+        const dx = ex - sx;
+        if (Math.abs(dx) > 40) heroImageSlideMove(id, dx > 0 ? -1 : 1);
+        sx = null;
+    }, {passive:true});
+
+    start();
+}
+
+document.querySelectorAll('.hero-image-slider').forEach(initHeroImageSlider);
 </script>
 
 <script>
