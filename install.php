@@ -4,7 +4,7 @@
  * Upload this file to your server root and open it in browser
  */
 
-define('INSTALLER_VERSION', '1.4.32');
+define('INSTALLER_VERSION', '1.4.33');
 define('MIN_PHP', '8.1.0');
 define('REQUIRED_EXTENSIONS', ['pdo', 'pdo_mysql', 'mbstring', 'openssl', 'tokenizer', 'xml', 'ctype', 'json', 'bcmath', 'fileinfo', 'zip', 'curl']);
 

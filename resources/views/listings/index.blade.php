@@ -423,9 +423,24 @@
 {{-- ===== CATEGORIES ===== --}}
 @if($block['type'] === 'categories')
 @php
-    $dbCats = \App\Models\Category::whereNull('parent_id')->take((int)($cfg['count'] ?? 8))->get();
     $catStyle = $cfg['style'] ?? 'circle';
     $catViewMoreColor = $cfg['view_more_color'] ?? '#2563eb';
+    $catCount = (int)($cfg['count'] ?? 8);
+    
+    // اگر دسته‌بندی‌های خاصی انتخاب شده باشند، از آنها استفاده کن
+    if (!empty($cfg['category_ids']) && is_array($cfg['category_ids'])) {
+        $selectedCatIds = array_map('intval', $cfg['category_ids']);
+        $dbCats = \App\Models\Category::whereIn('id', $selectedCatIds)
+            ->orderByRaw('FIELD(id, ' . implode(',', $selectedCatIds) . ')')
+            ->take($catCount)
+            ->get();
+    } else {
+        // در غیر این صورت، همه دسته‌های سطح یک را نمایش بده
+        $dbCats = \App\Models\Category::whereNull('parent_id')
+            ->orderBy('name')
+            ->take($catCount)
+            ->get();
+    }
 @endphp
 <section>
     <div class="flex items-center justify-between mb-6">

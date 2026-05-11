@@ -804,6 +804,29 @@ function buildEditForm(id, type, config) {
 
         </div>`;
     } else if (type === 'categories') {
+        const allCats = @json(\App\Models\Category::whereNull('parent_id')->orderBy('name')->with(['children' => fn($q) => $q->orderBy('name')->with(['children' => fn($q2) => $q2->orderBy('name')])])->get(['id','name','parent_id']));
+        const selectedCats = (config.category_ids || []).map(String);
+
+        function buildCatTree(cats, level = 0) {
+            return cats.map(c => {
+                const checked = selectedCats.includes(String(c.id));
+                const indent = level * 16;
+                const prefix = level === 0 ? '' : (level === 1 ? '└ ' : '  └ ');
+                let html = `<label style="display:flex; align-items:center; gap:6px; padding:4px 0; cursor:pointer; font-size:${13 - level}px; padding-right:${indent}px;">
+                    <input type="checkbox" name="config[category_ids][]" value="${c.id}"
+                           ${checked ? 'checked' : ''}
+                           style="accent-color:#3b82f6; width:14px; height:14px; flex-shrink:0;">
+                    <span style="font-weight:${level === 0 ? '600' : '400'}; color:${level === 0 ? '#1f2937' : '#6b7280'};">${prefix}${c.name}</span>
+                </label>`;
+                if (c.children && c.children.length > 0) {
+                    html += buildCatTree(c.children, level + 1);
+                }
+                return html;
+            }).join('');
+        }
+
+        const catCheckboxes = buildCatTree(allCats);
+        
         fields = `
         <div class="space-y-4">
             <div><label class="label">عنوان</label>
@@ -817,6 +840,13 @@ function buildEditForm(id, type, config) {
                     <option value="pill"   ${config.style==='pill'?'selected':''}>قرص‌شکل</option>
                     <option value="image"   ${config.style==='image'?'selected':''}>تصویری</option>
                 </select>
+            </div>
+            <div>
+                <label class="label">انتخاب دسته‌بندی‌ها (خالی = همه دسته‌های سطح یک)</label>
+                <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; padding:10px; max-height:200px; overflow-y:auto;">
+                    ${catCheckboxes || '<p style="font-size:12px;color:#9ca3af;">دسته‌بندی یافت نشد</p>'}
+                </div>
+                <p style="font-size:11px; color:#6b7280; margin-top:4px;">توجه: اگر هیچ دسته‌بندی‌ای انتخاب نشود، همه دسته‌های سطح یک نمایش داده می‌شوند.</p>
             </div>
             <div><label class="label">رنگ لینک «مشاهده همه»</label>
                 <input type="color" name="config[view_more_color]" value="${config.view_more_color||'#2563eb'}" style="width:48px; height:36px; border-radius:6px; border:1px solid #d1d5db; cursor:pointer; padding:2px;"></div>
