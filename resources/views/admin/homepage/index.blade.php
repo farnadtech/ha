@@ -705,6 +705,7 @@ function buildEditForm(id, type, config) {
                     <option value="circle" ${config.style==='circle'?'selected':''}>دایره‌ای</option>
                     <option value="card"   ${config.style==='card'?'selected':''}>کارتی</option>
                     <option value="pill"   ${config.style==='pill'?'selected':''}>قرص‌شکل</option>
+                    <option value="image"   ${config.style==='image'?'selected':''}>تصویری</option>
                 </select>
             </div>
             <div><label class="label">رنگ لینک «مشاهده همه»</label>
@@ -1029,7 +1030,7 @@ function esc(str) {
 
 function showToast(msg, type='success') {
     const t = document.createElement('div');
-    t.className = 'fixed top-5 left-1/2 -translate-x-1/2 bg-gray-900 text-white px-5 py-2.5 rounded-xl shadow-xl z-[200] text-sm flex items-center gap-2';
+    t.className = 'fixed top-8 left-1/2 -translate-x-1/2 bg-gray-900 text-white px-8 py-3 rounded-xl shadow-xl z-[200] text-sm flex items-center gap-2';
     t.innerHTML = `<span class="material-symbols-outlined text-green-400 text-sm">check_circle</span>${msg}`;
     document.body.appendChild(t);
     setTimeout(() => t.remove(), 2500);

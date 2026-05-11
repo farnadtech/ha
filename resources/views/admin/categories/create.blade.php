@@ -9,7 +9,7 @@
     </div>
 
     <div class="bg-white rounded-2xl border border-gray-200 shadow-sm p-6">
-        <form action="{{ route('admin.categories.store') }}" method="POST">
+        <form action="{{ route('admin.categories.store') }}" method="POST" enctype="multipart/form-data">
             @csrf
             
             <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -96,6 +96,39 @@
                         <p class="text-red-500 text-xs mt-1">{{ $message }}</p>
                     @enderror
                 </div>
+
+                <!-- تصویر دسته‌بندی -->
+                <div>
+                    <label class="block text-sm font-bold text-gray-700 mb-2">تصویر دسته‌بندی</label>
+                    <div class="space-y-3">
+                        <div class="flex items-center gap-3">
+                            <input type="file" 
+                                   name="image" 
+                                   id="categoryImage"
+                                   accept="image/jpeg,image/jpg,image/png,image/gif,image/webp"
+                                   class="hidden"
+                                   onchange="previewCategoryImage(this)">
+                            <label for="categoryImage" 
+                                   class="cursor-pointer px-4 py-2 bg-gray-100 hover:bg-gray-200 border border-gray-300 rounded-lg text-sm font-medium text-gray-700 transition-colors flex items-center gap-2">
+                                <span class="material-symbols-outlined text-lg">upload</span>
+                                انتخاب تصویر
+                            </label>
+                            <span class="text-xs text-gray-500">حداکثر 2MB - فرمت‌های: JPG, PNG, GIF, WebP</span>
+                        </div>
+                        <div id="imagePreviewContainer" class="hidden">
+                            <div class="relative inline-block">
+                                <img id="imagePreview" src="" alt="پیش‌نمایش تصویر" class="w-24 h-24 object-cover rounded-lg border border-gray-200">
+                                <button type="button" onclick="removeCategoryImage()" 
+                                        class="absolute -top-2 -right-2 w-6 h-6 bg-red-500 text-white rounded-full flex items-center justify-center text-xs hover:bg-red-600 transition-colors">
+                                    <span class="material-symbols-outlined text-sm">close</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    @error('image')
+                        <p class="text-red-500 text-xs mt-1">{{ $message }}</p>
+                    @enderror
+                </div>
             </div>
 
             <!-- توضیحات -->
@@ -147,6 +180,21 @@ function selectIcon(icon) {
 }
 function updateIconPreview(val) {
     document.getElementById('iconPreviewCat').textContent = val || 'category';
+}
+function previewCategoryImage(input) {
+    if (input.files && input.files[0]) {
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            document.getElementById('imagePreview').src = e.target.result;
+            document.getElementById('imagePreviewContainer').classList.remove('hidden');
+        };
+        reader.readAsDataURL(input.files[0]);
+    }
+}
+function removeCategoryImage() {
+    document.getElementById('categoryImage').value = '';
+    document.getElementById('imagePreview').src = '';
+    document.getElementById('imagePreviewContainer').classList.add('hidden');
 }
 </script>
 @endpush

@@ -1,7 +1,7 @@
 @extends('layouts.admin')
 
 @section('title', 'مدیریت پرسش‌های محصولات')
-@section('header-title', 'مدیریت پرسش‌های محصولات')
+@section('page-title', 'مدیریت پرسش‌های محصولات')
 @section('header-subtitle', 'تایید، رد یا حذف پرسش‌های کاربران درباره محصولات')
 
 @section('content')

@@ -371,6 +371,19 @@
                         <span class="text-xs font-semibold text-white leading-tight block transition-colors duration-300">{{ $cat->name }}</span>
                     </div>
                 </div>
+            @elseif($catStyle === 'image')
+                <div class="flex flex-col items-center gap-3">
+                    <div class="w-24 h-24 rounded-lg overflow-hidden transition-all duration-300 shadow-md group-hover:shadow-lg group-hover:scale-105">
+                        @if($cat->image)
+                            <img src="{{ asset('storage/' . $cat->image) }}" alt="{{ $cat->name }}" class="w-full h-full object-cover">
+                        @else
+                            <div class="w-full h-full bg-gradient-to-br from-primary/20 to-primary/40 flex items-center justify-center">
+                                <span class="material-symbols-outlined text-3xl text-white">{{ $cat->icon ?? 'category' }}</span>
+                            </div>
+                        @endif
+                    </div>
+                    <span class="text-sm font-medium text-gray-700 group-hover:text-primary transition-colors text-center leading-tight max-w-[100px]">{{ $cat->name }}</span>
+                </div>
             @else
                 <div class="px-4 py-2 rounded-full text-white transition-all duration-300 text-sm font-medium whitespace-nowrap cat-icon-wrap">
                     {{ $cat->name }}

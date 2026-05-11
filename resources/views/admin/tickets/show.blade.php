@@ -1,8 +1,7 @@
 @extends('layouts.admin')
 
 @section('title', 'تیکت ' . $ticket->ticket_number)
-@section('page-title', 'مشاهده تیکت')
-@section('header-title', 'تیکت ' . $ticket->ticket_number)
+@section('page-title', 'تیکت ' . $ticket->ticket_number)
 @section('header-subtitle', $ticket->subject)
 
 @section('content')

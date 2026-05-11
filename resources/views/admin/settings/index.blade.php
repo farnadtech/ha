@@ -2,7 +2,6 @@
 
 @section('title', 'تنظیمات سایت')
 @section('page-title', 'تنظیمات سایت')
-@section('header-title', 'تنظیمات سایت')
 @section('header-subtitle', 'مدیریت تمام تنظیمات سیستم')
 
 @section('content')

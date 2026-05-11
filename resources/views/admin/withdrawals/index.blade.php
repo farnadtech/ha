@@ -1,6 +1,6 @@
 @extends('layouts.admin')
 @section('title', 'درخواست‌های برداشت')
-@section('header-title', 'درخواست‌های برداشت')
+@section('page-title', 'درخواست‌های برداشت')
 
 @section('content')
 <div class="space-y-6">
@@ -13,7 +13,6 @@
     @endif
 
     <div class="flex items-center justify-between">
-        <h2 class="text-2xl font-black text-gray-900">درخواست‌های برداشت</h2>
         <a href="{{ route('admin.withdrawals.export', request()->query()) }}" class="px-4 py-2 bg-white border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 flex items-center gap-2 text-sm font-medium">
             <span class="material-symbols-outlined text-[18px]">download</span>
             خروجی Excel

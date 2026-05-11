@@ -1,7 +1,7 @@
 @extends('layouts.admin')
 
 @section('title', 'مدیریت نظرات فروشندگان')
-@section('header-title', 'مدیریت نظرات فروشندگان')
+@section('page-title', 'مدیریت نظرات فروشندگان')
 @section('header-subtitle', 'تایید، رد یا حذف نظرات خریداران درباره فروشندگان')
 
 @section('content')

@@ -1,7 +1,7 @@
 @extends('layouts.admin')
 
 @section('title', 'اعلان‌ها')
-@section('header-title', 'مدیریت اعلان‌ها')
+@section('page-title', 'مدیریت اعلان‌ها')
 @section('header-subtitle', 'مشاهده و مدیریت تمام اعلان‌های سیستم')
 
 @section('content')

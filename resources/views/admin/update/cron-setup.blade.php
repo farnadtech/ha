@@ -2,7 +2,6 @@
 
 @section('title', 'راه‌اندازی Cron Job')
 @section('page-title', 'راه‌اندازی Cron Job')
-@section('header-title', 'راه‌اندازی Cron Job')
 @section('header-subtitle', 'تنظیم زمان‌بندی خودکار برای عملکرد صحیح سیستم')
 
 @section('content')

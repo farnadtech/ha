@@ -1,8 +1,7 @@
 @extends('layouts.admin')
 
 @section('title', 'داشبورد مدیریت')
-@section('page-title', 'داشبورد')
-@section('header-title', 'خوش آمدید، ادمین عزیز')
+@section('page-title', 'خوش آمدید، ادمین عزیز')
 @section('header-subtitle', 'گزارش کلی وضعیت بازار امروز')
 
 @section('content')

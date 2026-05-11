@@ -1,8 +1,7 @@
 @extends('layouts.admin')
 
 @section('title', 'مدیریت تیکت‌ها')
-@section('page-title', 'تیکت‌ها')
-@section('header-title', 'مدیریت تیکت‌های پشتیبانی')
+@section('page-title', 'مدیریت تیکت‌های پشتیبانی')
 @section('header-subtitle', 'نظارت و پاسخ به تمام تیکت‌ها')
 
 @section('content')

@@ -98,6 +98,7 @@ CREATE TABLE `categories` (
   `slug` varchar(255) NOT NULL,
   `description` text DEFAULT NULL,
   `icon` varchar(255) DEFAULT NULL,
+  `image` varchar(500) DEFAULT NULL COMMENT 'Category image path',
   `parent_id` bigint(20) unsigned DEFAULT NULL,
   `order` int(11) NOT NULL DEFAULT 0,
   `is_active` tinyint(1) NOT NULL DEFAULT 1,

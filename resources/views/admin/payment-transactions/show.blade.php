@@ -1,7 +1,7 @@
 @extends('layouts.admin')
 
 @section('title', 'جزئیات تراکنش #' . $transaction->id)
-@section('header-title', 'جزئیات تراکنش')
+@section('page-title', 'جزئیات تراکنش')
 @section('header-subtitle', 'اطلاعات کامل تراکنش پرداخت')
 
 @push('styles')

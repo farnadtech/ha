@@ -1,8 +1,7 @@
 @extends('layouts.admin')
 
 @section('title', 'ایجاد تیکت جدید')
-@section('page-title', 'تیکت جدید')
-@section('header-title', 'ایجاد تیکت توسط ادمین')
+@section('page-title', 'ایجاد تیکت توسط ادمین')
 @section('header-subtitle', 'ارسال پیام مستقیم به هر کاربر')
 
 @section('content')
@@ -11,7 +10,6 @@
         <a href="{{ route('admin.tickets.index') }}" class="p-2 text-gray-500 hover:bg-gray-100 rounded-lg transition-colors">
             <span class="material-symbols-outlined">arrow_forward</span>
         </a>
-        <h1 class="text-xl font-bold text-gray-900">تیکت جدید</h1>
     </div>
 
     @if($errors->any())

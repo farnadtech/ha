@@ -1,7 +1,7 @@
 @extends('layouts.admin')
 
 @section('title', 'تراکنش‌های پرداخت')
-@section('header-title', 'تراکنش‌های پرداخت')
+@section('page-title', 'تراکنش‌های پرداخت')
 @section('header-subtitle', 'مدیریت و پیگیری تمام تراکنش‌های واریز کیف پول')
 
 @push('styles')

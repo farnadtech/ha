@@ -481,11 +481,10 @@
                     <span class="material-symbols-outlined">menu</span>
                 </button>
                 <div class="lg:hidden">
-                    <h1 class="text-base font-bold text-gray-900">@yield('page-title', 'داشبورد')</h1>
+                    <h1 class="text-base font-bold text-gray-900">داشبورد</h1>
                 </div>
                 <div class="hidden lg:block">
-                <h2 class="text-xl font-bold text-gray-800">@yield('header-title', 'خوش آمدید، ادمین عزیز 👋')</h2>
-                <p class="text-sm text-gray-500">@yield('header-subtitle', 'گزارش کلی وضعیت بازار امروز')</p>
+                <h2 class="text-xl font-bold text-gray-800">داشبورد</h2>
             </div>
             </div>
             

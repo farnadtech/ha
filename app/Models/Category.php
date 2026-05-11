@@ -13,6 +13,7 @@ class Category extends Model
         'slug',
         'description',
         'icon',
+        'image',
         'parent_id',
         'order',
         'is_active',

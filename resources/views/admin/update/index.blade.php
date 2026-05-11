@@ -2,7 +2,6 @@
 
 @section('title', 'آپدیت سیستم')
 @section('page-title', 'آپدیت سیستم')
-@section('header-title', 'آپدیت سیستم')
 @section('header-subtitle', 'مدیریت نسخه، آپدیت و بازگردانی')
 
 @section('content')
