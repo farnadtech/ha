@@ -430,8 +430,11 @@
 <section>
     <div class="flex items-center justify-between mb-6">
         <h2 class="text-2xl font-bold text-gray-900">{{ $cfg['title'] ?? 'دسته‌بندی‌ها' }}</h2>
-        <a class="text-sm font-bold flex items-center gap-1 hover:gap-2 transition-all" style="color: {{ $catViewMoreColor }}; text-decoration: none;" href="{{ route('categories.index') }}">
-            مشاهده همه <span class="material-symbols-outlined text-lg rtl:rotate-180">arrow_right_alt</span>
+        <a class="px-4 py-2 text-sm font-bold transition-all rounded-lg" style="color: {{ $catViewMoreColor }}; background-color: {{ $catViewMoreColor }}10; text-decoration: none;" 
+           href="{{ route('categories.index') }}"
+           onmouseover="this.style.backgroundColor='{{ $catViewMoreColor }}20';"
+           onmouseout="this.style.backgroundColor='{{ $catViewMoreColor }}10';">
+            مشاهده همه
         </a>
     </div>
     <div class="flex gap-6 overflow-x-auto no-scrollbar pb-4 snap-x justify-center flex-wrap">
@@ -497,6 +500,7 @@
     $fBg       = $cfg['bg_color'] ?? '#1e40af';
     $fTextDark = ($cfg['text_color'] ?? 'white') === 'dark';
     $fTitle    = $cfg['title'] ?? 'آگهی‌های ویژه';
+    $fCardStyle = $cfg['card_style'] ?? 'classic';
     $fCatIds   = array_filter((array)($cfg['category_ids'] ?? []));
     // همه به integer تبدیل کن
     $fCatIds = array_values(array_map('intval', $fCatIds));
@@ -578,13 +582,15 @@
                 <p class="{{ $fTextDark ? 'text-gray-600' : 'text-white/70' }} text-sm mt-1">{{ $cfg['subtitle'] }}</p>
             @endif
         </div>
-        <a href="{{ $viewMoreUrl }}" class="mr-auto text-sm font-bold flex items-center gap-1" style="color: {{ $fViewMoreColor }}; text-decoration: none;">
-            مشاهده همه <span class="material-symbols-outlined text-sm rtl:rotate-180">arrow_right_alt</span>
+        <a href="{{ $viewMoreUrl }}" class="px-4 py-2 text-sm font-bold transition-all rounded-lg mr-auto" style="color: {{ $fViewMoreColor }}; background-color: {{ $fViewMoreColor }}10; text-decoration: none;"
+           onmouseover="this.style.backgroundColor='{{ $fViewMoreColor }}20';"
+           onmouseout="this.style.backgroundColor='{{ $fViewMoreColor }}10';">
+            مشاهده همه
         </a>
     </div>
     <div class="grid {{ $fColsMap[$fCols] ?? 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-3' }} gap-4">
         @foreach($fListings as $listing)
-            <x-listing-card :listing="$listing" />
+            <x-listing-card :listing="$listing" :card-style="$fCardStyle" />
         @endforeach
     </div>
 </section>
@@ -617,8 +623,10 @@
                     onmouseover="this.style.background='rgba(255,255,255,.45)'" onmouseout="this.style.background='rgba(255,255,255,.25)'">
                 <span class="material-symbols-outlined" style="font-size:20px;">chevron_left</span>
             </button>
-            <a href="{{ $viewMoreUrl }}" class="text-sm font-bold flex items-center gap-1" style="color: {{ $fViewMoreColor }}; text-decoration: none;">
-                مشاهده همه <span class="material-symbols-outlined text-sm rtl:rotate-180">arrow_right_alt</span>
+            <a href="{{ $viewMoreUrl }}" class="px-4 py-2 text-sm font-bold transition-all rounded-lg" style="color: {{ $fViewMoreColor }}; background-color: {{ $fViewMoreColor }}10; text-decoration: none;"
+               onmouseover="this.style.backgroundColor='{{ $fViewMoreColor }}20';"
+               onmouseout="this.style.backgroundColor='{{ $fViewMoreColor }}10';">
+                مشاهده همه
             </a>
         </div>
     </div>
@@ -627,7 +635,7 @@
          onmouseenter="hscrollPause('{{ $scrollId }}')" onmouseleave="hscrollResume('{{ $scrollId }}')">
         @foreach($fListings as $listing)
         <div data-hscroll-item style="flex:0 0 {{ $cardWidthStyle }}; scroll-snap-align:start;">
-            <x-listing-card :listing="$listing" />
+            <x-listing-card :listing="$listing" :card-style="$fCardStyle" />
         </div>
         @endforeach
     </div>

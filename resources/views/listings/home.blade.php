@@ -73,8 +73,8 @@
     <section>
         <div class="flex items-center justify-between mb-6">
             <h2 class="text-2xl font-bold text-gray-900">دسته‌بندی‌های محبوب</h2>
-            <a class="text-primary text-sm font-bold flex items-center gap-1 hover:gap-2 transition-all" href="{{ route('listings.index') }}">
-                مشاهده همه <span class="material-symbols-outlined text-lg rtl:rotate-180">arrow_right_alt</span>
+            <a class="px-4 py-2 text-primary text-sm font-bold bg-primary/10 hover:bg-primary/20 rounded-lg transition-all" href="{{ route('listings.index') }}">
+                مشاهده همه
             </a>
         </div>
         <div class="flex gap-6 overflow-x-auto no-scrollbar pb-4 snap-x">

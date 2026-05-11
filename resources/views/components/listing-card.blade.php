@@ -1,6 +1,7 @@
-@props(['listing'])
+@props(['listing', 'cardStyle' => null])
 @php
-    $cardStyle = \App\Models\HomepageSetting::get('card_style', 'classic');
+    // اگر سبک خاصی پاس داده شده باشد از آن استفاده کن، در غیر این صورت از تنظیمات سراسری
+    $cardStyle = $cardStyle ?? \App\Models\HomepageSetting::get('card_style', 'classic');
 @endphp
 
 @switch($cardStyle)

@@ -58,7 +58,7 @@
                 </h3>
                 <form action="{{ route('admin.homepage.card-style') }}" method="POST">
                     @csrf
-                    @foreach(['classic'=>'کلاسیک','modern'=>'مدرن','minimal'=>'مینیمال','horizontal'=>'افقی'] as $val=>$lbl)
+                    @foreach(['classic'=>'کلاسیک','modern'=>'مدرن','horizontal'=>'افقی'] as $val=>$lbl)
                     <label style="display:flex; align-items:center; gap:10px; padding:8px 10px; border-radius:8px; border:1px solid {{ $cardStyle === $val ? '#3b82f6' : '#e5e7eb' }}; background:{{ $cardStyle === $val ? '#eff6ff' : 'white' }}; margin-bottom:6px; cursor:pointer;">
                         <input type="radio" name="card_style" value="{{ $val }}"
                                {{ $cardStyle === $val ? 'checked' : '' }}
@@ -920,6 +920,13 @@ function buildEditForm(id, type, config) {
                         <option value="dark"  ${config.text_color==='dark'?'selected':''}>تیره</option>
                     </select>
                 </div>
+            </div>
+            <div><label class="label">سبک کارت محصول</label>
+                <select name="config[card_style]" class="input">
+                    <option value="classic" ${(config.card_style||'classic')==='classic'?'selected':''}>کلاسیک</option>
+                    <option value="modern" ${config.card_style==='modern'?'selected':''}>مدرن</option>
+                    <option value="horizontal" ${config.card_style==='horizontal'?'selected':''}>افقی</option>
+                </select>
             </div>
             <div><label class="label">رنگ لینک «مشاهده همه»</label>
                 <input type="color" name="config[view_more_color]" value="${config.view_more_color||'#60a5fa'}" style="width:48px; height:36px; border-radius:6px; border:1px solid #d1d5db; cursor:pointer; padding:2px;"></div>
