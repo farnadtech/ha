@@ -355,7 +355,13 @@ function autoFixAfterInstall(string $rootDir, PDO $pdo, string $siteName): array
         $rootDir . '/public/css/material-symbols-local.css' => "@font-face {\n    font-family: 'Material Symbols Outlined';\n    font-style: normal;\n    font-weight: 100 700;\n    font-display: block;\n    src: url('../fonts/MaterialSymbolsOutlined.woff2') format('woff2');\n}\n.material-symbols-outlined {\n    font-family: 'Material Symbols Outlined';\n    font-weight: normal;\n    font-style: normal;\n    font-size: 24px;\n    line-height: 1;\n    letter-spacing: normal;\n    text-transform: none;\n    display: inline-block;\n    white-space: nowrap;\n    word-wrap: normal;\n    direction: ltr;\n    -webkit-font-feature-settings: 'liga';\n    font-feature-settings: 'liga';\n    -webkit-font-smoothing: antialiased;\n}\n",
     ];
     foreach ($cssFiles as $file => $content) {
-        file_put_contents($file, $content);
+        $dir = dirname($file);
+        if (!is_dir($dir)) {
+            @mkdir($dir, 0755, true);
+        }
+        if (is_dir($dir)) {
+            file_put_contents($file, $content);
+        }
     }
     $logs[] = '✓ فایل‌های CSS فونت fix شد';
 
@@ -945,7 +951,7 @@ if ($step === 1) {
     <div class="check-item">
         <div class="check-item-label"><span class="ci-icon">📁</span> قابلیت نوشتن پوشه</div>
         <span class="badge <?= is_writable(__DIR__) ? 'badge-ok' : 'badge-fail' ?>">
-            <?= is_writable(__DIR__) ? '✓ OK' : '✗ chmod 755' ?>
+            <?= is_writable(__DIR__) ? '✓ موجود' : '✗ chmod 755' ?>
         </span>
     </div>
     </div>
@@ -1165,6 +1171,7 @@ if ($step === 4) {
             $_SESSION['admin_name']     = $adminName;
             $_SESSION['admin_email']    = $adminEmail;
             $_SESSION['admin_password'] = $adminPass;
+            $_SESSION['has_demo_sql']   = isset($_POST['is_demo_sql']) && $_POST['is_demo_sql'] === '1';
             header('Location: ?step=5');
             exit;
         }
@@ -1215,6 +1222,14 @@ if ($step === 4) {
                 <input type="file" name="sql_file" accept=".sql" required>
                 <small>فایل <code>schema.sql</code> را از پکیج نصبی آپلود کنید</small>
             <?php endif; ?>
+        </div>
+
+        <div class="form-group" style="background:var(--info-bg);border:1px solid var(--info-border);border-radius:var(--radius);padding:14px 16px">
+            <label style="cursor:pointer;display:flex;align-items:center;gap:10px;margin-bottom:0">
+                <input type="checkbox" name="is_demo_sql" value="1" style="width:18px;height:18px;cursor:pointer;flex-shrink:0">
+                <span style="font-size:13px;font-weight:600;color:var(--info)">این فایل SQL شامل داده‌های دمو است</span>
+            </label>
+            <small style="margin-top:6px;color:var(--info);opacity:.8">اگه SQL دمو (با آگهی‌ها و کاربران) وارد می‌کنید این گزینه را فعال کنید تا داده‌های اولیه override نشوند</small>
         </div>
 
         <div class="divider">حساب مدیر سیستم</div>
@@ -1268,19 +1283,31 @@ if ($step === 5) {
         $logs = [];
         $err = '';
         try {
-            $zipFiles = glob(__DIR__ . '/harajino-v*.zip');
+            // پیدا کردن zip با هر دو نام ممکن
+            $zipFiles = glob(__DIR__ . '/harajio-v*.zip');
+            if (empty($zipFiles)) {
+                $zipFiles = glob(__DIR__ . '/harajino-v*.zip');
+            }
+            if (empty($zipFiles)) {
+                $zipFiles = glob(__DIR__ . '/*.zip');
+            }
+
             if (!empty($zipFiles)) {
+                $zipPath = $zipFiles[0];
+                $logs[] = 'فایل zip یافت شد: ' . basename($zipPath);
                 $zip = new ZipArchive();
-                if ($zip->open($zipFiles[0]) === true) {
+                $openResult = $zip->open($zipPath);
+                if ($openResult === true) {
                     // بررسی اینکه zip یه root folder داره یا نه
                     $firstEntry = $zip->getNameIndex(0);
                     $rootFolder = '';
                     if ($firstEntry && substr_count(rtrim($firstEntry, '/'), '/') === 0 && substr($firstEntry, -1) === '/') {
-                        $rootFolder = $firstEntry; // مثلاً "harajino-v1.0.0/"
+                        $rootFolder = $firstEntry;
                     }
 
+                    $extracted = 0;
+                    $extractErrors = 0;
                     if ($rootFolder) {
-                        // extract با حذف root folder
                         for ($i = 0; $i < $zip->numFiles; $i++) {
                             $name = $zip->getNameIndex($i);
                             if (strpos($name, $rootFolder) !== 0) continue;
@@ -1292,17 +1319,63 @@ if ($step === 5) {
                             } else {
                                 $destDir = dirname($dest);
                                 if (!is_dir($destDir)) @mkdir($destDir, 0755, true);
-                                file_put_contents($dest, $zip->getFromIndex($i));
+                                $content = $zip->getFromIndex($i);
+                                if ($content !== false) {
+                                    if (@file_put_contents($dest, $content) !== false) {
+                                        $extracted++;
+                                    } else {
+                                        $extractErrors++;
+                                    }
+                                }
                             }
                         }
                     } else {
                         $zip->extractTo(__DIR__);
+                        $extracted = $zip->numFiles;
                     }
                     $zip->close();
-                    @unlink($zipFiles[0]);
+                    @unlink($zipPath);
+                    $logs[] = "فایل‌های اسکریپت extract شد ({$extracted} فایل، {$extractErrors} خطا)";
+                } else {
+                    $logs[] = '⚠ خطا در باز کردن zip: کد ' . $openResult;
                 }
-                $logs[] = 'فایل‌های اسکریپت extract شد';
+            } else {
+                $logs[] = '⚠ فایل zip یافت نشد — ادامه با فایل‌های موجود';
             }
+            // ─── Extract demo-storage.zip اگه وجود داشت ─────────────────
+            $demoStorageZip = __DIR__ . '/demo-storage.zip';
+            if (file_exists($demoStorageZip)) {
+                $dzip = new ZipArchive();
+                if ($dzip->open($demoStorageZip) === true) {
+                    $storageTarget = __DIR__ . '/storage/app/public';
+                    if (!is_dir($storageTarget)) @mkdir($storageTarget, 0755, true);
+                    // بررسی root folder
+                    $dfirst = $dzip->getNameIndex(0);
+                    $drootFolder = '';
+                    if ($dfirst && substr_count(rtrim($dfirst, '/'), '/') === 0 && substr($dfirst, -1) === '/') {
+                        $drootFolder = $dfirst;
+                    }
+                    $dcount = 0;
+                    for ($i = 0; $i < $dzip->numFiles; $i++) {
+                        $dname = $dzip->getNameIndex($i);
+                        $drelative = $drootFolder ? substr($dname, strlen($drootFolder)) : $dname;
+                        if (empty($drelative)) continue;
+                        $ddest = $storageTarget . '/' . $drelative;
+                        if (substr($dname, -1) === '/') {
+                            if (!is_dir($ddest)) @mkdir($ddest, 0755, true);
+                        } else {
+                            $ddestDir = dirname($ddest);
+                            if (!is_dir($ddestDir)) @mkdir($ddestDir, 0755, true);
+                            $dcontent = $dzip->getFromIndex($i);
+                            if ($dcontent !== false) { @file_put_contents($ddest, $dcontent); $dcount++; }
+                        }
+                    }
+                    $dzip->close();
+                    @unlink($demoStorageZip);
+                    $logs[] = "✓ عکس‌های دمو extract شد ({$dcount} فایل)";
+                }
+            }
+
             // fix livewire asset_url
             $livewireConfig = __DIR__ . '/config/livewire.php';
             if (file_exists($livewireConfig)) {
@@ -1329,18 +1402,26 @@ if ($step === 5) {
             );
 
             // بارگذاری Laravel bootstrap برای migration
-            $artisanOut = runArtisan('migrate --force --no-interaction');
-            if ($artisanOut === 'shell_disabled' || empty(trim($artisanOut))) {
-                // migrate مستقیم
+            if (!empty($_SESSION['has_demo_sql'])) {
+                // اگر تیک دمو زده شده بود، فایل SQL دمو کامل import شود (هم جداول و هم دیتا)
                 $migLogs = runMigrationsDirect($pdo);
                 $logs = array_merge($logs, $migLogs);
+                $logs[] = 'دیتابیس دمو با جداول و داده‌ها import شد';
             } else {
-                $logs[] = 'جداول دیتابیس ساخته شد';
-            }
+                // اگر تیک دمو زده نشده بود، migrate معمولی و seed اولیه اجرا شود
+                $artisanOut = runArtisan('migrate --force --no-interaction');
+                if ($artisanOut === 'shell_disabled' || empty(trim($artisanOut))) {
+                    // migrate مستقیم
+                    $migLogs = runMigrationsDirect($pdo);
+                    $logs = array_merge($logs, $migLogs);
+                } else {
+                    $logs[] = 'جداول دیتابیس ساخته شد';
+                }
 
-            // seed مستقیم با PDO
-            runInstallSeedDirect($pdo, $_SESSION['site_name'] ?? 'حراجیو');
-            $logs[] = 'داده‌های اولیه بارگذاری شد';
+                // seed اولیه
+                runInstallSeedDirect($pdo, $_SESSION['site_name'] ?? 'حراجیو');
+                $logs[] = 'داده‌های اولیه بارگذاری شد';
+            }
 
             createAdminUser(['admin_name'=>$_SESSION['admin_name'],'admin_email'=>$_SESSION['admin_email'],'admin_password'=>$_SESSION['admin_password']]);
             $logs[] = 'حساب ادمین ساخته شد: '.$_SESSION['admin_email'];
@@ -1432,7 +1513,6 @@ if ($step === 6) {
     pageHeader('نصب کامل شد', 6);
     ?>
     <div class="success-box">
-        <div class="success-icon">🎉</div>
         <h3>حراجیو با موفقیت نصب شد!</h3>
         <p>سایت شما آماده راه‌اندازی است.</p>
     </div>
