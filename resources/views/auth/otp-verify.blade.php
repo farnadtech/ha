@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html dir="rtl" lang="fa">
 <head>
     <meta charset="utf-8"/>
@@ -7,7 +7,7 @@
         $siteFavicon = \App\Models\SiteSetting::get('site_favicon', '');
         $faviconUrl = $siteFavicon ? rtrim(config('app.url'), '/') . '/storage/' . $siteFavicon : '';
     @endphp
-    <title>تایید کد | {{ \App\Models\SiteSetting::get('site_name', 'حراج‌استون') }}</title>
+    <title>تایید کد | {{ \App\Models\SiteSetting::get('site_name', 'حراجیو') }}</title>
     @if($faviconUrl)<link rel="icon" type="image/png" href="{{ $faviconUrl }}"><link rel="shortcut icon" href="{{ $faviconUrl }}">@endif
     <link href="{{ asset('css/app.css') }}" rel="stylesheet"/>
     <link href="{{ asset('css/vazirmatn-local.css') }}" rel="stylesheet"/>

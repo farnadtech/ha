@@ -1,5 +1,5 @@
-@php
-    $siteName    = \App\Models\SiteSetting::get('site_name', 'حراج‌استون');
+﻿@php
+    $siteName    = \App\Models\SiteSetting::get('site_name', 'حراجیو');
     $siteTagline = \App\Models\SiteSetting::get('site_tagline', '');
     $siteDesc    = \App\Models\SiteSetting::get('site_description', '');
     $siteFavicon = \App\Models\SiteSetting::get('site_favicon', '');

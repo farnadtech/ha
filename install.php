@@ -1,10 +1,10 @@
-<?php
+﻿<?php
 /**
  * Harajino Installer
  * Upload this file to your server root and open it in browser
  */
 
-define('INSTALLER_VERSION', '1.4.33');
+define('INSTALLER_VERSION', '1.4.35');
 define('MIN_PHP', '8.1.0');
 define('REQUIRED_EXTENSIONS', ['pdo', 'pdo_mysql', 'mbstring', 'openssl', 'tokenizer', 'xml', 'ctype', 'json', 'bcmath', 'fileinfo', 'zip', 'curl']);
 
@@ -38,7 +38,7 @@ $step = (int)($_GET['step'] ?? 1);
 
 // اگه قبلاً نصب شده، دسترسی ممنوع — مگه step=6 باشه (نمایش صفحه موفقیت)
 if (file_exists(__DIR__ . '/installed.lock') && !isset($_GET['force']) && $step !== 6) {
-    die('<div style="font-family:Tahoma;text-align:center;padding:60px;color:#dc2626"><h2>⚠️ سیستم قبلاً نصب شده است</h2><p>برای امنیت، فایل install.php را از سرور حذف کنید.</p><p style="margin-top:16px"><a href="?force=1" style="color:#135bec">نصب مجدد (حذف نصب قبلی)</a></p></div>');
+    die('<!DOCTYPE html><html dir="rtl" lang="fa"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>نصب شده</title><link rel="stylesheet" href="https://lib.arvancloud.ir/vazir-font/33.003/Vazirmatn-font-face.css"><style>*{box-sizing:border-box;margin:0;padding:0}body{font-family:Vazirmatn,Tahoma,sans-serif;background:linear-gradient(135deg,#e8f0fe,#f1f5f9);min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px}.box{background:#fff;border-radius:16px;box-shadow:0 20px 60px rgba(0,0,0,.1);padding:40px 36px;max-width:440px;width:100%;text-align:center;border:1px solid #e5e7eb}.icon{font-size:48px;margin-bottom:16px}h2{font-size:20px;font-weight:700;color:#111827;margin-bottom:8px}p{font-size:14px;color:#6b7280;line-height:1.7;margin-bottom:6px}.link{display:inline-block;margin-top:20px;padding:10px 22px;background:#2563eb;color:#fff;border-radius:10px;text-decoration:none;font-size:14px;font-weight:600;transition:background .2s}.link:hover{background:#1d4ed8}</style></head><body><div class="box"><div class="icon">🔒</div><h2>سیستم قبلاً نصب شده است</h2><p>برای امنیت، فایل <code>install.php</code> را از سرور حذف کنید.</p><a href="?force=1" class="link">نصب مجدد</a></div></body></html>');
 }
 
 // حذف lock برای نصب مجدد
@@ -90,6 +90,11 @@ function writeEnvFile(array $data): void {
 
     $content = file_exists($envExample) ? file_get_contents($envExample) : '';
 
+    // تشخیص SSL در زمان نصب
+    $isHttps = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') 
+               || $_SERVER['SERVER_PORT'] == 443 
+               || (isset($_SERVER['HTTP_X_FORWARDED_PROTO']) && $_SERVER['HTTP_X_FORWARDED_PROTO'] === 'https');
+    
     $replacements = [
         'APP_NAME'      => '"' . addslashes($data['site_name']) . '"',
         'APP_URL'       => 'auto',  // auto-detect از request در AppServiceProvider
@@ -101,6 +106,9 @@ function writeEnvFile(array $data): void {
         'DB_DATABASE'   => $data['db_name'],
         'DB_USERNAME'   => $data['db_user'],
         'DB_PASSWORD'   => $data['db_pass'],
+        'FORCE_HTTPS'   => $isHttps ? 'true' : 'false',
+        'SECURITY_ENABLE_HSTS' => $isHttps ? 'true' : 'false',
+        'SESSION_SECURE_COOKIE' => $isHttps ? 'true' : 'false',
     ];
 
     foreach ($replacements as $key => $value) {
@@ -215,7 +223,7 @@ function runMigrationsDirect(PDO $pdo): array {
 /**
  * seed داده‌های اولیه مستقیم با PDO
  */
-function runInstallSeedDirect(PDO $pdo, string $siteName = 'حراجینو'): void {
+function runInstallSeedDirect(PDO $pdo, string $siteName = 'حراجیو'): void {
     $settings = [
         ['require_seller_approval','1','boolean'],
         ['require_listing_approval','1','boolean'],
@@ -430,69 +438,481 @@ function autoFixAfterInstall(string $rootDir, PDO $pdo, string $siteName): array
 }
 
 function pageHeader(string $title, int $currentStep): void { ?>
+<!DOCTYPE html>
 <html dir="rtl" lang="fa">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title><?= htmlspecialchars($title) ?> — نصب حراجینو</title>
+<title><?= htmlspecialchars($title) ?> — نصب حراجیو</title>
+<link rel="preconnect" href="https://lib.arvancloud.ir">
+<link rel="stylesheet" href="https://lib.arvancloud.ir/vazir-font/33.003/Vazirmatn-font-face.css">
 <style>
-*{box-sizing:border-box;margin:0;padding:0}
-body{font-family:Tahoma,Arial,sans-serif;background:#f1f3f7;color:#1a1a2e;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px}
-.card{background:#fff;border-radius:16px;box-shadow:0 4px 24px rgba(0,0,0,.08);width:100%;max-width:560px;overflow:hidden}
-.header{background:linear-gradient(135deg,#135bec,#0e4bc7);padding:28px 32px;color:#fff}
-.header h1{font-size:22px;font-weight:700;margin-bottom:4px}
-.header p{font-size:13px;opacity:.8}
-.steps{display:flex;gap:0;border-bottom:1px solid #e5e7eb}
-.step{flex:1;padding:12px 8px;text-align:center;font-size:12px;color:#9ca3af;border-bottom:2px solid transparent}
-.step.active{color:#135bec;border-bottom-color:#135bec;font-weight:700}
-.step.done{color:#10b981;border-bottom-color:#10b981}
-.body{padding:28px 32px}
-.form-group{margin-bottom:18px}
-label{display:block;font-size:13px;font-weight:600;color:#374151;margin-bottom:6px}
-input[type=text],input[type=email],input[type=password],input[type=number]{width:100%;padding:10px 12px;border:1px solid #d1d5db;border-radius:8px;font-size:14px;font-family:inherit;transition:border-color .2s}
-input:focus{outline:none;border-color:#135bec;box-shadow:0 0 0 3px rgba(19,91,236,.1)}
-.btn{display:inline-flex;align-items:center;gap:8px;padding:11px 24px;background:#135bec;color:#fff;border:none;border-radius:8px;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit;transition:background .2s}
-.btn:hover{background:#0e4bc7}
-.btn-outline{background:#fff;color:#374151;border:1px solid #d1d5db}
-.btn-outline:hover{background:#f9fafb}
-.btn-success{background:#10b981}.btn-success:hover{background:#059669}
-.alert{padding:12px 16px;border-radius:8px;font-size:13px;margin-bottom:16px;display:flex;align-items:flex-start;gap:10px}
-.alert-error{background:#fef2f2;border:1px solid #fecaca;color:#dc2626}
-.alert-success{background:#f0fdf4;border:1px solid #bbf7d0;color:#16a34a}
-.alert-info{background:#eff6ff;border:1px solid #bfdbfe;color:#1d4ed8}
-.check-item{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid #f3f4f6;font-size:13px}
-.check-item:last-child{border:none}
-.badge{padding:2px 8px;border-radius:20px;font-size:11px;font-weight:700}
-.badge-ok{background:#dcfce7;color:#16a34a}
-.badge-fail{background:#fee2e2;color:#dc2626}
-.footer{display:flex;justify-content:space-between;align-items:center;margin-top:24px}
-.hint{font-size:12px;color:#9ca3af}
-.log{background:#1e1e2e;color:#a6e3a1;padding:16px;border-radius:8px;font-size:12px;font-family:monospace;max-height:200px;overflow-y:auto;white-space:pre-wrap;margin-bottom:16px}
-.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-h3{font-size:15px;font-weight:700;color:#111827;margin-bottom:16px}
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --primary: #2563eb;
+    --primary-dark: #1d4ed8;
+    --primary-light: #eff6ff;
+    --primary-ring: rgba(37,99,235,.15);
+    --success: #16a34a;
+    --success-bg: #f0fdf4;
+    --success-border: #bbf7d0;
+    --danger: #dc2626;
+    --danger-bg: #fef2f2;
+    --danger-border: #fecaca;
+    --warning: #d97706;
+    --warning-bg: #fffbeb;
+    --warning-border: #fde68a;
+    --info: #0369a1;
+    --info-bg: #f0f9ff;
+    --info-border: #bae6fd;
+    --gray-50: #f9fafb;
+    --gray-100: #f3f4f6;
+    --gray-200: #e5e7eb;
+    --gray-300: #d1d5db;
+    --gray-400: #9ca3af;
+    --gray-500: #6b7280;
+    --gray-600: #4b5563;
+    --gray-700: #374151;
+    --gray-800: #1f2937;
+    --gray-900: #111827;
+    --radius: 10px;
+    --radius-sm: 6px;
+    --radius-lg: 16px;
+    --shadow: 0 1px 3px rgba(0,0,0,.08), 0 8px 32px rgba(0,0,0,.06);
+    --shadow-lg: 0 4px 6px rgba(0,0,0,.05), 0 20px 60px rgba(0,0,0,.1);
+  }
+
+  body {
+    font-family: 'Vazirmatn', Tahoma, Arial, sans-serif;
+    background: linear-gradient(135deg, #e8f0fe 0%, #f1f5f9 50%, #e0f2fe 100%);
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px 16px;
+    color: var(--gray-800);
+    line-height: 1.6;
+  }
+
+  /* ── Card ── */
+  .installer-wrap {
+    width: 100%;
+    max-width: 600px;
+  }
+
+  .card {
+    background: #fff;
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-lg);
+    overflow: hidden;
+    border: 1px solid rgba(255,255,255,.8);
+  }
+
+  /* ── Header ── */
+  .inst-header {
+    background: linear-gradient(135deg, #1e40af 0%, #2563eb 60%, #3b82f6 100%);
+    padding: 28px 32px 24px;
+    color: #fff;
+    position: relative;
+    overflow: hidden;
+  }
+  .inst-header::before {
+    content: '';
+    position: absolute;
+    top: -40px; left: -40px;
+    width: 180px; height: 180px;
+    background: rgba(255,255,255,.06);
+    border-radius: 50%;
+  }
+  .inst-header::after {
+    content: '';
+    position: absolute;
+    bottom: -60px; right: -20px;
+    width: 220px; height: 220px;
+    background: rgba(255,255,255,.04);
+    border-radius: 50%;
+  }
+  .inst-header-inner { position: relative; z-index: 1; display: flex; align-items: center; gap: 16px; }
+  .inst-logo {
+    width: 48px; height: 48px;
+    background: rgba(255,255,255,.15);
+    border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 22px;
+    flex-shrink: 0;
+    backdrop-filter: blur(4px);
+    border: 1px solid rgba(255,255,255,.2);
+  }
+  .inst-header h1 { font-size: 20px; font-weight: 700; margin-bottom: 2px; letter-spacing: -.3px; }
+  .inst-header p { font-size: 13px; opacity: .75; font-weight: 400; }
+
+  /* ── Steps ── */
+  .steps-bar {
+    display: flex;
+    background: var(--gray-50);
+    border-bottom: 1px solid var(--gray-200);
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .steps-bar::-webkit-scrollbar { display: none; }
+  .step-item {
+    flex: 1;
+    min-width: 80px;
+    padding: 12px 6px 10px;
+    text-align: center;
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--gray-400);
+    border-bottom: 2px solid transparent;
+    transition: all .2s;
+    white-space: nowrap;
+    cursor: default;
+  }
+  .step-item .step-num {
+    display: block;
+    width: 22px; height: 22px;
+    border-radius: 50%;
+    background: var(--gray-200);
+    color: var(--gray-500);
+    font-size: 11px;
+    font-weight: 700;
+    margin: 0 auto 4px;
+    line-height: 22px;
+    transition: all .2s;
+  }
+  .step-item.active {
+    color: var(--primary);
+    border-bottom-color: var(--primary);
+    font-weight: 600;
+  }
+  .step-item.active .step-num {
+    background: var(--primary);
+    color: #fff;
+  }
+  .step-item.done { color: var(--success); border-bottom-color: var(--success); }
+  .step-item.done .step-num {
+    background: var(--success);
+    color: #fff;
+  }
+
+  /* ── Body ── */
+  .inst-body {
+    padding: 28px 32px;
+    max-height: 68vh;
+    overflow-y: auto;
+    scrollbar-width: thin;
+    scrollbar-color: var(--gray-200) transparent;
+  }
+  .inst-body::-webkit-scrollbar { width: 4px; }
+  .inst-body::-webkit-scrollbar-track { background: transparent; }
+  .inst-body::-webkit-scrollbar-thumb { background: var(--gray-200); border-radius: 4px; }
+
+  /* ── Section title ── */
+  .section-title {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--gray-900);
+    margin-bottom: 20px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--gray-100);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .section-title .icon {
+    width: 32px; height: 32px;
+    border-radius: 8px;
+    background: var(--primary-light);
+    color: var(--primary);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px;
+    flex-shrink: 0;
+  }
+
+  /* ── Form ── */
+  .form-group { margin-bottom: 20px; }
+  .form-group label {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--gray-700);
+    margin-bottom: 7px;
+  }
+  .form-group label .lbl-icon { font-size: 15px; opacity: .7; }
+  .form-group small {
+    display: block;
+    margin-top: 5px;
+    font-size: 12px;
+    color: var(--gray-400);
+    line-height: 1.5;
+  }
+
+  input[type=text],
+  input[type=email],
+  input[type=password],
+  input[type=number],
+  input[type=file] {
+    width: 100%;
+    padding: 10px 14px;
+    border: 1.5px solid var(--gray-200);
+    border-radius: var(--radius);
+    font-size: 14px;
+    font-family: inherit;
+    color: var(--gray-800);
+    background: var(--gray-50);
+    transition: border-color .2s, box-shadow .2s, background .2s;
+    outline: none;
+  }
+  input[type=text]:hover,
+  input[type=email]:hover,
+  input[type=password]:hover,
+  input[type=number]:hover {
+    border-color: var(--gray-300);
+    background: #fff;
+  }
+  input[type=text]:focus,
+  input[type=email]:focus,
+  input[type=password]:focus,
+  input[type=number]:focus {
+    border-color: var(--primary);
+    background: #fff;
+    box-shadow: 0 0 0 3px var(--primary-ring);
+  }
+  input[type=file] {
+    padding: 8px 12px;
+    cursor: pointer;
+    background: #fff;
+  }
+
+  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+
+  /* ── Buttons ── */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 10px 22px;
+    border-radius: var(--radius);
+    font-size: 14px;
+    font-weight: 600;
+    font-family: inherit;
+    cursor: pointer;
+    border: none;
+    transition: all .2s;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  .btn-primary {
+    background: var(--primary);
+    color: #fff;
+    box-shadow: 0 2px 8px rgba(37,99,235,.3);
+  }
+  .btn-primary:hover {
+    background: var(--primary-dark);
+    box-shadow: 0 4px 12px rgba(37,99,235,.4);
+    transform: translateY(-1px);
+  }
+  .btn-outline {
+    background: #fff;
+    color: var(--gray-600);
+    border: 1.5px solid var(--gray-200);
+  }
+  .btn-outline:hover {
+    background: var(--gray-50);
+    border-color: var(--gray-300);
+    color: var(--gray-700);
+  }
+  .btn-success {
+    background: var(--success);
+    color: #fff;
+    box-shadow: 0 2px 8px rgba(22,163,74,.3);
+  }
+  .btn-success:hover {
+    background: #15803d;
+    box-shadow: 0 4px 12px rgba(22,163,74,.4);
+    transform: translateY(-1px);
+  }
+  .btn svg { width: 16px; height: 16px; flex-shrink: 0; }
+
+  /* ── Alerts ── */
+  .alert {
+    padding: 13px 16px;
+    border-radius: var(--radius);
+    font-size: 13px;
+    margin-bottom: 16px;
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    line-height: 1.6;
+    border: 1px solid;
+  }
+  .alert-icon { font-size: 16px; flex-shrink: 0; margin-top: 1px; }
+  .alert-error   { background: var(--danger-bg);  border-color: var(--danger-border);  color: #991b1b; }
+  .alert-success { background: var(--success-bg); border-color: var(--success-border); color: #14532d; }
+  .alert-info    { background: var(--info-bg);    border-color: var(--info-border);    color: var(--info); }
+  .alert-warning { background: var(--warning-bg); border-color: var(--warning-border); color: #92400e; }
+
+  /* ── Check items ── */
+  .check-list { border: 1px solid var(--gray-200); border-radius: var(--radius); overflow: hidden; margin-bottom: 16px; }
+  .check-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 11px 16px;
+    font-size: 13px;
+    color: var(--gray-700);
+    border-bottom: 1px solid var(--gray-100);
+    transition: background .15s;
+  }
+  .check-item:last-child { border-bottom: none; }
+  .check-item:hover { background: var(--gray-50); }
+  .check-item-label { display: flex; align-items: center; gap: 8px; }
+  .check-item-label .ci-icon { font-size: 15px; opacity: .6; }
+
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 3px 10px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  .badge-ok   { background: var(--success-bg); color: var(--success); border: 1px solid var(--success-border); }
+  .badge-fail { background: var(--danger-bg);  color: var(--danger);  border: 1px solid var(--danger-border); }
+
+  /* ── Footer ── */
+  .inst-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 24px;
+    padding-top: 20px;
+    border-top: 1px solid var(--gray-100);
+  }
+  .step-hint {
+    font-size: 12px;
+    color: var(--gray-400);
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  /* ── Log ── */
+  .log {
+    background: #0f172a;
+    color: #86efac;
+    padding: 16px;
+    border-radius: var(--radius);
+    font-size: 12px;
+    font-family: 'Courier New', monospace;
+    max-height: 220px;
+    overflow-y: auto;
+    white-space: pre-wrap;
+    margin-bottom: 16px;
+    border: 1px solid #1e293b;
+    line-height: 1.7;
+  }
+
+  /* ── Divider ── */
+  .divider {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 24px 0 20px;
+    color: var(--gray-400);
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: .5px;
+  }
+  .divider::before, .divider::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--gray-200);
+  }
+
+  /* ── Success box ── */
+  .success-box {
+    text-align: center;
+    padding: 20px 0 8px;
+  }
+  .success-icon {
+    width: 72px; height: 72px;
+    background: var(--success-bg);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 36px;
+    margin: 0 auto 16px;
+    border: 2px solid var(--success-border);
+  }
+  .success-box h3 { font-size: 20px; font-weight: 700; color: var(--gray-900); margin-bottom: 6px; }
+  .success-box p  { font-size: 14px; color: var(--gray-500); }
+
+  /* ── Info card ── */
+  .info-card {
+    background: var(--gray-50);
+    border: 1px solid var(--gray-200);
+    border-radius: var(--radius);
+    padding: 14px 16px;
+    font-size: 13px;
+    color: var(--gray-700);
+    margin-bottom: 14px;
+    line-height: 1.7;
+  }
+  .info-card strong { color: var(--gray-900); }
+
+  /* ── Responsive ── */
+  @media (max-width: 480px) {
+    .inst-body { padding: 20px 18px; }
+    .inst-header { padding: 20px 18px; }
+    .row { grid-template-columns: 1fr; }
+    .step-item { font-size: 10px; padding: 10px 4px 8px; }
+  }
 </style>
 </head>
 <body>
+<div class="installer-wrap">
 <div class="card">
-<div class="header">
-    <h1> نصب اسکریپت حراجینو</h1>
-    <p>نسخه <?= INSTALLER_VERSION ?> — بسته نصبی</p>
+
+<div class="inst-header">
+  <div class="inst-header-inner">
+    <div class="inst-logo">🔧</div>
+    <div>
+      <h1>نصب حراجیو</h1>
+      <p>نسخه <?= INSTALLER_VERSION ?> — راه‌اندازی سریع</p>
+    </div>
+  </div>
 </div>
-<div class="steps">
+
+<div class="steps-bar">
 <?php
-$steps = ['بررسی سیستم','تایید لایسنس','دیتابیس','تنظیمات','نصب','پایان'];
-foreach ($steps as $i => $s) {
+$stepLabels = ['سیستم','لایسنس','دیتابیس','تنظیمات','نصب','پایان'];
+$stepIcons  = ['🖥','🔑','🗄','⚙️','🚀','✅'];
+foreach ($stepLabels as $i => $s) {
     $n = $i + 1;
     $cls = $n < $currentStep ? 'done' : ($n === $currentStep ? 'active' : '');
-    echo "<div class='step {$cls}'>{$n}. {$s}</div>";
+    echo "<div class='step-item {$cls}'><span class='step-num'>{$n}</span>{$s}</div>";
 }
 ?>
 </div>
-<div class="body">
+
+<div class="inst-body">
 <?php } // end pageHeader
 
 function pageFooter(): void { ?>
-</div></div></body></html>
+</div><!-- inst-body -->
+</div><!-- card -->
+</div><!-- installer-wrap -->
+</body>
+</html>
 <?php } // end pageFooter
 
 // ═══════════════════════════════════════════════════════════════════════════
@@ -502,46 +922,50 @@ if ($step === 1) {
     $errors = checkRequirements();
     pageHeader('بررسی سیستم', 1);
     ?>
-    <h3>بررسی پیش‌نیازها</h3>
+    <div class="section-title">
+      <div class="icon">🖥</div>
+      بررسی پیش‌نیازهای سرور
+    </div>
 
+    <div class="check-list">
     <div class="check-item">
-        <span>نسخه PHP</span>
+        <div class="check-item-label"><span class="ci-icon">🐘</span> نسخه PHP</div>
         <span class="badge <?= version_compare(PHP_VERSION, MIN_PHP, '>=') ? 'badge-ok' : 'badge-fail' ?>">
-            <?= PHP_VERSION ?>
+            <?= version_compare(PHP_VERSION, MIN_PHP, '>=') ? '✓' : '✗' ?> <?= PHP_VERSION ?>
         </span>
     </div>
     <?php foreach (REQUIRED_EXTENSIONS as $ext): ?>
     <div class="check-item">
-        <span>افزونه <?= $ext ?></span>
+        <div class="check-item-label"><span class="ci-icon">🔌</span> افزونه <?= $ext ?></div>
         <span class="badge <?= extension_loaded($ext) ? 'badge-ok' : 'badge-fail' ?>">
             <?= extension_loaded($ext) ? '✓ موجود' : '✗ نصب نشده' ?>
         </span>
     </div>
     <?php endforeach; ?>
     <div class="check-item">
-        <span>قابلیت نوشتن پوشه</span>
+        <div class="check-item-label"><span class="ci-icon">📁</span> قابلیت نوشتن پوشه</div>
         <span class="badge <?= is_writable(__DIR__) ? 'badge-ok' : 'badge-fail' ?>">
             <?= is_writable(__DIR__) ? '✓ OK' : '✗ chmod 755' ?>
         </span>
     </div>
+    </div>
 
     <?php if ($errors): ?>
-    <div class="alert alert-error" style="margin-top:16px">
-        <div>
-            <strong>مشکلاتی یافت شد:</strong><br>
-            <?= implode('<br>', array_map('htmlspecialchars', $errors)) ?>
-        </div>
+    <div class="alert alert-error">
+        <span class="alert-icon">⛔</span>
+        <div><strong>مشکلاتی یافت شد:</strong><br><?= implode('<br>', array_map('htmlspecialchars', $errors)) ?></div>
     </div>
     <?php else: ?>
-    <div class="alert alert-success" style="margin-top:16px">
-        ✓ همه پیش‌نیازها برقرار است. می‌توانید ادامه دهید.
+    <div class="alert alert-success">
+        <span class="alert-icon">✅</span>
+        <div>همه پیش‌نیازها برقرار است. می‌توانید ادامه دهید.</div>
     </div>
     <?php endif; ?>
 
-    <div class="footer">
-        <span class="hint">مرحله ۱ از ۶</span>
+    <div class="inst-footer">
+        <span class="step-hint">📍 مرحله ۱ از ۶</span>
         <?php if (!$errors): ?>
-        <a href="?step=2"><button class="btn">ادامه</button></a>
+        <a href="?step=2"><button class="btn btn-primary">ادامه</button></a>
         <?php endif; ?>
     </div>
     <?php
@@ -593,26 +1017,30 @@ if ($step === 2) {
 
     pageHeader('تایید لایسنس', 2);
     ?>
-    <h3>تایید لایسنس راست‌چین</h3>
+    <div class="section-title">
+      <div class="icon">🔑</div>
+      تایید لایسنس راست‌چین
+    </div>
     <div class="alert alert-info">
-        برای نصب حراجینو، لطفاً اطلاعات خرید خود از سایت راست‌چین را وارد کنید.
+        <span class="alert-icon">ℹ️</span>
+        <div>برای نصب حراجیو، اطلاعات خرید خود از سایت <strong>راست‌چین</strong> را وارد کنید.</div>
     </div>
     <?php if ($error): ?>
-    <div class="alert alert-error"><?= htmlspecialchars($error) ?></div>
+    <div class="alert alert-error"><span class="alert-icon">⛔</span><div><?= htmlspecialchars($error) ?></div></div>
     <?php endif; ?>
 
     <form method="POST">
         <div class="form-group">
-            <label>نام کاربری راست‌چین</label>
+            <label><span class="lbl-icon">👤</span> نام کاربری راست‌چین</label>
             <input type="text" name="lc_username" value="<?= htmlspecialchars($_POST['lc_username'] ?? '') ?>" placeholder="نام کاربری شما در راست‌چین" required autocomplete="off">
         </div>
         <div class="form-group">
-            <label>کد سفارش</label>
+            <label><span class="lbl-icon">🧾</span> کد سفارش</label>
             <input type="text" name="lc_order" value="<?= htmlspecialchars($_POST['lc_order'] ?? '') ?>" placeholder="شماره سفارش از راست‌چین" required autocomplete="off">
         </div>
-        <div class="footer">
+        <div class="inst-footer">
             <a href="?step=1"><button type="button" class="btn btn-outline">برگشت</button></a>
-            <button type="submit" class="btn">تایید و ادامه</button>
+            <button type="submit" class="btn btn-primary">تایید و ادامه</button>
         </div>
     </form>
     <?php
@@ -654,40 +1082,44 @@ if ($step === 3) {
 
     pageHeader('تنظیمات دیتابیس', 3);
     ?>
-    <h3>اطلاعات دیتابیس MySQL</h3>
+    <div class="section-title">
+      <div class="icon">🗄</div>
+      اطلاعات دیتابیس MySQL
+    </div>
     <div class="alert alert-info">
-        ابتدا یک دیتابیس MySQL خالی در هاست خود بسازید، سپس اطلاعات آن را وارد کنید.
+        <span class="alert-icon">💡</span>
+        <div>ابتدا یک دیتابیس MySQL خالی در هاست خود بسازید، سپس اطلاعات آن را وارد کنید.</div>
     </div>
     <?php if ($error): ?>
-    <div class="alert alert-error"><?= htmlspecialchars($error) ?></div>
+    <div class="alert alert-error"><span class="alert-icon">⛔</span><div><?= htmlspecialchars($error) ?></div></div>
     <?php endif; ?>
 
     <form method="POST">
         <div class="row">
             <div class="form-group">
-                <label>هاست دیتابیس</label>
+                <label><span class="lbl-icon">🌐</span> هاست دیتابیس</label>
                 <input type="text" name="db_host" value="<?= htmlspecialchars($_POST['db_host'] ?? 'localhost') ?>" required>
             </div>
             <div class="form-group">
-                <label>پورت</label>
+                <label><span class="lbl-icon">🔢</span> پورت</label>
                 <input type="number" name="db_port" value="<?= htmlspecialchars($_POST['db_port'] ?? '3306') ?>" required>
             </div>
         </div>
         <div class="form-group">
-            <label>نام دیتابیس</label>
+            <label><span class="lbl-icon">🗃</span> نام دیتابیس</label>
             <input type="text" name="db_name" value="<?= htmlspecialchars($_POST['db_name'] ?? '') ?>" placeholder="harajino_db" required>
         </div>
         <div class="form-group">
-            <label>نام کاربری دیتابیس</label>
+            <label><span class="lbl-icon">👤</span> نام کاربری دیتابیس</label>
             <input type="text" name="db_user" value="<?= htmlspecialchars($_POST['db_user'] ?? '') ?>" placeholder="harajino_user" required>
         </div>
         <div class="form-group">
-            <label>رمز عبور دیتابیس</label>
+            <label><span class="lbl-icon">🔒</span> رمز عبور دیتابیس</label>
             <input type="password" name="db_pass" value="<?= htmlspecialchars($_POST['db_pass'] ?? '') ?>">
         </div>
-        <div class="footer">
+        <div class="inst-footer">
             <a href="?step=2"><button type="button" class="btn btn-outline">برگشت</button></a>
-            <button type="submit" class="btn">تست و ادامه</button>
+            <button type="submit" class="btn btn-primary">تست اتصال و ادامه</button>
         </div>
     </form>
     <?php
@@ -708,7 +1140,7 @@ if ($step === 4) {
         $adminPass  = $_POST['admin_password'] ?? '';
         $adminPass2 = $_POST['admin_password2'] ?? '';
         $appUrl     = rtrim(trim($_POST['app_url'] ?? ''), '/');
-        $siteName   = trim($_POST['site_name'] ?? 'حراجینو') ?: 'حراجینو';
+        $siteName   = trim($_POST['site_name'] ?? 'حراجیو') ?: 'حراجیو';
 
         if (!$adminName || !$adminEmail || !$adminPass) {
             $error = 'نام، ایمیل و رمز عبور ادمین الزامی است.';
@@ -751,61 +1183,63 @@ if ($step === 4) {
 
     pageHeader('تنظیمات نصب', 4);
     ?>
-    <h3>آدرس سایت و حساب ادمین</h3>
+    <div class="section-title">
+      <div class="icon">⚙️</div>
+      تنظیمات اولیه سایت
+    </div>
     <?php if ($error): ?>
-    <div class="alert alert-error"><?= htmlspecialchars($error) ?></div>
+    <div class="alert alert-error"><span class="alert-icon">⛔</span><div><?= htmlspecialchars($error) ?></div></div>
     <?php endif; ?>
 
     <form method="POST" enctype="multipart/form-data">
         <div class="form-group">
-            <label>نام سایت</label>
-            <input type="text" name="site_name" value="<?= htmlspecialchars($_POST['site_name'] ?? 'حراجینو') ?>" placeholder="حراجینو" required>
-            <small style="color:#6b7280;font-size:12px">این نام در هدر، فوتر و عنوان صفحات نمایش داده می‌شود</small>
+            <label><span class="lbl-icon">🏷</span> نام سایت</label>
+            <input type="text" name="site_name" value="<?= htmlspecialchars($_POST['site_name'] ?? 'حراجیو') ?>" placeholder="حراجیو" required>
+            <small>این نام در هدر، فوتر و عنوان صفحات نمایش داده می‌شود</small>
         </div>
         <div class="form-group">
-            <label>آدرس سایت (اختیاری)</label>
+            <label><span class="lbl-icon">🌐</span> آدرس سایت <span style="font-weight:400;color:var(--gray-400)">(اختیاری)</span></label>
             <input type="text" name="app_url" value="<?= htmlspecialchars($_POST['app_url'] ?? $guessUrl) ?>">
-            <small style="color:#6b7280;font-size:12px">
-                سیستم آدرس را خودکار از request تشخیص می‌دهد. این فیلد فقط برای ذخیره در تنظیمات استفاده می‌شود.
-            </small>
+            <small>سیستم آدرس را خودکار از request تشخیص می‌دهد.</small>
         </div>
 
         <div class="form-group">
-            <label>فایل SQL دیتابیس (schema.sql)</label>
+            <label><span class="lbl-icon">📄</span> فایل SQL دیتابیس</label>
             <?php if ($hasSql): ?>
-                <div class="alert alert-success" style="margin-bottom:8px">✓ فایل schema.sql از پکیج موجود است</div>
+                <div class="alert alert-success" style="margin-bottom:10px;padding:10px 14px">
+                    <span class="alert-icon">✅</span><div>فایل <code>schema.sql</code> از پکیج موجود است</div>
+                </div>
                 <input type="file" name="sql_file" accept=".sql">
-                <small style="color:#6b7280;font-size:12px">اگر می‌خواهید فایل دیگری آپلود کنید</small>
+                <small>در صورت نیاز به جایگزینی، فایل جدید آپلود کنید</small>
             <?php else: ?>
                 <input type="file" name="sql_file" accept=".sql" required>
-                <small style="color:#6b7280;font-size:12px">فایل schema.sql را از پکیج نصبی آپلود کنید</small>
+                <small>فایل <code>schema.sql</code> را از پکیج نصبی آپلود کنید</small>
             <?php endif; ?>
         </div>
 
-        <hr style="border:none;border-top:1px solid #e5e7eb;margin:16px 0">
-        <h3>حساب مدیر سیستم</h3>
+        <div class="divider">حساب مدیر سیستم</div>
 
         <div class="form-group">
-            <label>نام ادمین</label>
+            <label><span class="lbl-icon">👤</span> نام ادمین</label>
             <input type="text" name="admin_name" value="<?= htmlspecialchars($_POST['admin_name'] ?? '') ?>" placeholder="مدیر سیستم" required>
         </div>
         <div class="form-group">
-            <label>ایمیل ادمین</label>
+            <label><span class="lbl-icon">📧</span> ایمیل ادمین</label>
             <input type="email" name="admin_email" value="<?= htmlspecialchars($_POST['admin_email'] ?? '') ?>" placeholder="admin@example.com" required>
         </div>
         <div class="row">
             <div class="form-group">
-                <label>رمز عبور (حداقل ۸ کاراکتر)</label>
-                <input type="password" name="admin_password" required minlength="8">
+                <label><span class="lbl-icon">🔒</span> رمز عبور</label>
+                <input type="password" name="admin_password" required minlength="8" placeholder="حداقل ۸ کاراکتر">
             </div>
             <div class="form-group">
-                <label>تکرار رمز عبور</label>
-                <input type="password" name="admin_password2" required>
+                <label><span class="lbl-icon">🔒</span> تکرار رمز عبور</label>
+                <input type="password" name="admin_password2" required placeholder="تکرار رمز">
             </div>
         </div>
-        <div class="footer">
+        <div class="inst-footer">
             <a href="?step=3"><button type="button" class="btn btn-outline">برگشت</button></a>
-            <button type="submit" class="btn">شروع نصب</button>
+            <button type="submit" class="btn btn-primary">شروع نصب</button>
         </div>
     </form>
     <?php
@@ -820,8 +1254,8 @@ if ($step === 5) {
 
     if (!isset($_GET['action'])) {
         pageHeader('در حال نصب...', 5);
-        echo '<h3>نصب حراجینو</h3>';
-        echo '<div class="alert alert-info">لطفاً صبر کنید. این فرآیند ممکن است چند دقیقه طول بکشد...</div>';
+        echo '<div class="section-title"><div class="icon">🚀</div>نصب حراجیو</div>';
+        echo '<div class="alert alert-info"><span class="alert-icon">⏳</span><div>لطفاً صبر کنید. این فرآیند ممکن است چند دقیقه طول بکشد...</div></div>';
         echo '<div class="log" id="log">در حال شروع نصب...</div>';
         echo '<form id="f" method="POST" action="?step=5&action=run"><input type="hidden" name="x" value="1"></form>';
         echo '<script>window.onload=function(){document.getElementById("f").submit();}</script>';
@@ -905,7 +1339,7 @@ if ($step === 5) {
             }
 
             // seed مستقیم با PDO
-            runInstallSeedDirect($pdo, $_SESSION['site_name'] ?? 'حراجینو');
+            runInstallSeedDirect($pdo, $_SESSION['site_name'] ?? 'حراجیو');
             $logs[] = 'داده‌های اولیه بارگذاری شد';
 
             createAdminUser(['admin_name'=>$_SESSION['admin_name'],'admin_email'=>$_SESSION['admin_email'],'admin_password'=>$_SESSION['admin_password']]);
@@ -953,7 +1387,7 @@ if ($step === 5) {
                     $_SESSION['db_user'], $_SESSION['db_pass'],
                     [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]
                 );
-                $fixLogs = autoFixAfterInstall(__DIR__, $fixPdo, $_SESSION['site_name'] ?? 'حراجینو');
+                $fixLogs = autoFixAfterInstall(__DIR__, $fixPdo, $_SESSION['site_name'] ?? 'حراجیو');
                 $logs = array_merge($logs, $fixLogs);
             } catch(Exception $ef) {
                 $logs[] = '⚠ auto-fix: ' . $ef->getMessage();
@@ -963,7 +1397,7 @@ if ($step === 5) {
 
             // نوشتن version.json با نسخه صحیح
             file_put_contents(__DIR__.'/version.json', json_encode([
-                'version'     => '1.4.0',
+                'version'     => '1.4.35',
                 'released_at' => date('Y-m-d'),
             ], JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE));
             $_SESSION['install_done'] = true;
@@ -972,10 +1406,10 @@ if ($step === 5) {
             $err = $e->getMessage();
         }
         pageHeader('خطا در نصب', 5);
-        echo '<h3>خطا در نصب</h3>';
+        echo '<div class="section-title"><div class="icon">⛔</div>خطا در فرآیند نصب</div>';
         echo '<div class="log">'.implode("\n", array_map('htmlspecialchars', $logs)).'</div>';
-        echo '<div class="alert alert-error">'.htmlspecialchars($err).'</div>';
-        echo '<div class="footer"><a href="?step=4"><button class="btn btn-outline">برگشت</button></a></div>';
+        echo '<div class="alert alert-error"><span class="alert-icon">⛔</span><div>'.htmlspecialchars($err).'</div></div>';
+        echo '<div class="inst-footer"><a href="?step=4"><button class="btn btn-outline">برگشت</button></a></div>';
         pageFooter();
         exit;
     }
@@ -997,28 +1431,24 @@ if ($step === 6) {
 
     pageHeader('نصب کامل شد', 6);
     ?>
-    <div style="text-align:center;padding:16px 0">
- 
-        <h3 style="font-size:20px;margin-bottom:8px">حراجینو با موفقیت نصب شد!</h3>
-        <p style="color:#6b7280;font-size:14px;margin-bottom:24px">سایت شما آماده است.</p>
+    <div class="success-box">
+        <div class="success-icon">🎉</div>
+        <h3>حراجیو با موفقیت نصب شد!</h3>
+        <p>سایت شما آماده راه‌اندازی است.</p>
     </div>
 
-    <div class="alert alert-success">
-        <div>
-            <strong>اطلاعات ورود ادمین:</strong><br>
-            ایمیل: <?= htmlspecialchars($_SESSION['admin_email'] ?? '') ?><br>
-            آدرس پنل: <a href="<?= htmlspecialchars($adminUrl) ?>" target="_blank"><?= htmlspecialchars($adminUrl) ?></a>
-        </div>
+    <div class="info-card">
+        <strong>اطلاعات ورود ادمین:</strong><br>
+        📧 ایمیل: <?= htmlspecialchars($_SESSION['admin_email'] ?? '') ?><br>
+        🔗 آدرس پنل: <a href="<?= htmlspecialchars($adminUrl) ?>" target="_blank" style="color:var(--primary)"><?= htmlspecialchars($adminUrl) ?></a>
     </div>
 
-    <div class="alert alert-error">
-        <div>
-            <strong>⚠️ مهم — امنیت:</strong><br>
-            فایل <code>install.php</code> را از سرور حذف کنید تا امنیت سایت حفظ شود.
-        </div>
+    <div class="alert alert-warning">
+        <span class="alert-icon">⚠️</span>
+        <div><strong>مهم — امنیت:</strong> فایل <code>install.php</code> را از سرور حذف کنید تا امنیت سایت حفظ شود.</div>
     </div>
 
-    <div class="footer" style="justify-content:center;gap:12px">
+    <div class="inst-footer" style="justify-content:center;gap:12px;border-top:none;padding-top:8px">
         <a href="<?= htmlspecialchars($siteUrl) ?>" target="_blank">
             <button class="btn btn-outline">مشاهده سایت</button>
         </a>

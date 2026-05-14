@@ -1,4 +1,4 @@
-<?php
+﻿<?php
 
 namespace App\Http\Controllers\Admin;
 
@@ -313,7 +313,7 @@ class SettingsController extends Controller
     public function general()
     {
         $settings = [
-            'site_name'           => SiteSetting::get('site_name', 'حراج‌استون'),
+            'site_name'           => SiteSetting::get('site_name', 'حراجیو'),
             'site_tagline'        => SiteSetting::get('site_tagline', ''),
             'site_description'    => SiteSetting::get('site_description', ''),
             'site_logo'           => SiteSetting::get('site_logo', ''),

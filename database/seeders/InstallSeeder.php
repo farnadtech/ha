@@ -15,7 +15,7 @@ class InstallSeeder extends Seeder
     {
         // تنظیمات پیش‌فرض سایت
         $settings = [
-            ['key' => 'site_name',                    'value' => 'حراجینو',    'type' => 'string'],
+            ['key' => 'site_name',                    'value' => 'حراجیو',    'type' => 'string'],
             ['key' => 'require_seller_approval',      'value' => '1',          'type' => 'boolean'],
             ['key' => 'require_listing_approval',     'value' => '1',          'type' => 'boolean'],
             ['key' => 'deposit_type',                 'value' => 'percentage', 'type' => 'string'],

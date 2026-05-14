@@ -1,5 +1,5 @@
-@php
-    $siteName = \App\Models\SiteSetting::get('site_name', 'حراج‌استون');
+﻿@php
+    $siteName = \App\Models\SiteSetting::get('site_name', 'حراجیو');
     $siteLogo = \App\Models\SiteSetting::get('site_logo', '');
     $siteIcon = \App\Models\SiteSetting::get('site_icon', 'gavel');
     $primaryColor = \App\Models\SiteSetting::get('color_primary', '#135bec');

@@ -1,11 +1,11 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html dir="rtl" lang="fa">
 <head>
     <meta charset="utf-8"/>
     <meta content="width=device-width, initial-scale=1.0, viewport-fit=cover" name="viewport"/>
     <meta name="csrf-token" content="{{ csrf_token() }}">
     @php
-        $siteName = \App\Models\SiteSetting::get('site_name', 'حراج‌استون');
+        $siteName = \App\Models\SiteSetting::get('site_name', 'حراجیو');
         $siteTagline = \App\Models\SiteSetting::get('site_tagline', '');
         $siteFavicon = \App\Models\SiteSetting::get('site_favicon', '');
         $faviconUrl = $siteFavicon ? rtrim(config('app.url'), '/') . '/storage/' . $siteFavicon : '';

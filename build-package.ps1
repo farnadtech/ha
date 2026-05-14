@@ -1,5 +1,5 @@
 # build-package.ps1
-# ساخت پکیج نصبی کامل حراجینو
+# ساخت پکیج نصبی کامل حراجیو
 # Usage: .\build-package.ps1 -Version "1.0.0"
 
 param(
@@ -7,7 +7,7 @@ param(
     [string]$Version
 )
 
-$PackageName = "harajino-v$Version"
+$PackageName = "harajio-v$Version"
 $OutputDir   = ".\dist"
 $TempDir     = "$OutputDir\$PackageName"
 
