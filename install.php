@@ -152,12 +152,15 @@ function runArtisan(string $command): string {
 /**
  * اجرای schema مستقیم از فایل SQL — بدون نیاز به Laravel
  */
-function runMigrationsDirect(PDO $pdo): array {
+function runMigrationsDirect(PDO $pdo, string $sqlFile = null): array {
     $logs = [];
 
-    $sqlFile = __DIR__ . '/database/schema.sql';
+    if ($sqlFile === null) {
+        $sqlFile = __DIR__ . '/database/schema.sql';
+    }
+
     if (!file_exists($sqlFile)) {
-        $logs[] = '✗ فایل database/schema.sql یافت نشد';
+        $logs[] = '✗ فایل SQL یافت نشد: ' . $sqlFile;
         return $logs;
     }
 
@@ -540,16 +543,6 @@ function pageHeader(string $title, int $currentStep): void { ?>
     border-radius: 50%;
   }
   .inst-header-inner { position: relative; z-index: 1; display: flex; align-items: center; gap: 16px; }
-  .inst-logo {
-    width: 48px; height: 48px;
-    background: rgba(255,255,255,.15);
-    border-radius: 12px;
-    display: flex; align-items: center; justify-content: center;
-    font-size: 22px;
-    flex-shrink: 0;
-    backdrop-filter: blur(4px);
-    border: 1px solid rgba(255,255,255,.2);
-  }
   .inst-header h1 { font-size: 20px; font-weight: 700; margin-bottom: 2px; letter-spacing: -.3px; }
   .inst-header p { font-size: 13px; opacity: .75; font-weight: 400; }
 
@@ -890,7 +883,6 @@ function pageHeader(string $title, int $currentStep): void { ?>
 
 <div class="inst-header">
   <div class="inst-header-inner">
-    <div class="inst-logo">🔧</div>
     <div>
       <h1>نصب حراجیو</h1>
       <p>نسخه <?= INSTALLER_VERSION ?> — راه‌اندازی سریع</p>
@@ -1160,10 +1152,17 @@ if ($step === 4) {
             $error = 'فایل SQL دیتابیس الزامی است.';
         } else {
             // ذخیره فایل SQL آپلود شده
+            $isDemoSql = isset($_POST['is_demo_sql']) && $_POST['is_demo_sql'] === '1';
             if (!empty($_FILES['sql_file']['tmp_name'])) {
                 $sqlDir = __DIR__ . '/database';
                 if (!is_dir($sqlDir)) mkdir($sqlDir, 0755, true);
-                move_uploaded_file($_FILES['sql_file']['tmp_name'], $sqlDir . '/schema.sql');
+                if ($isDemoSql) {
+                    // اگر دمو است، در فایل جداگانه ذخیره کن
+                    move_uploaded_file($_FILES['sql_file']['tmp_name'], $sqlDir . '/demo.sql');
+                } else {
+                    // اگر خام است، در schema.sql ذخیره کن
+                    move_uploaded_file($_FILES['sql_file']['tmp_name'], $sqlDir . '/schema.sql');
+                }
             }
 
             $_SESSION['site_name']      = $siteName;
@@ -1321,6 +1320,10 @@ if ($step === 5) {
                                 if (!is_dir($destDir)) @mkdir($destDir, 0755, true);
                                 $content = $zip->getFromIndex($i);
                                 if ($content !== false) {
+                                    // حذف BOM از فایل‌های PHP
+                                    if (str_ends_with($dest, '.php')) {
+                                        $content = preg_replace('/^\xEF\xBB\xBF/', '', $content);
+                                    }
                                     if (@file_put_contents($dest, $content) !== false) {
                                         $extracted++;
                                     } else {
@@ -1330,8 +1333,26 @@ if ($step === 5) {
                             }
                         }
                     } else {
-                        $zip->extractTo(__DIR__);
-                        $extracted = $zip->numFiles;
+                        // extract بدون root folder - باید BOM را حذف کنیم
+                        for ($i = 0; $i < $zip->numFiles; $i++) {
+                            $name = $zip->getNameIndex($i);
+                            if (substr($name, -1) === '/') continue;
+                            $dest = __DIR__ . '/' . $name;
+                            $destDir = dirname($dest);
+                            if (!is_dir($destDir)) @mkdir($destDir, 0755, true);
+                            $content = $zip->getFromIndex($i);
+                            if ($content !== false) {
+                                // حذف BOM از فایل‌های PHP
+                                if (str_ends_with($dest, '.php')) {
+                                    $content = preg_replace('/^\xEF\xBB\xBF/', '', $content);
+                                }
+                                if (@file_put_contents($dest, $content) !== false) {
+                                    $extracted++;
+                                } else {
+                                    $extractErrors++;
+                                }
+                            }
+                        }
                     }
                     $zip->close();
                     @unlink($zipPath);
@@ -1403,10 +1424,17 @@ if ($step === 5) {
 
             // بارگذاری Laravel bootstrap برای migration
             if (!empty($_SESSION['has_demo_sql'])) {
-                // اگر تیک دمو زده شده بود، فایل SQL دمو کامل import شود (هم جداول و هم دیتا)
-                $migLogs = runMigrationsDirect($pdo);
-                $logs = array_merge($logs, $migLogs);
-                $logs[] = 'دیتابیس دمو با جداول و داده‌ها import شد';
+                // اگر تیک دمو زده شده بود، فایل demo.sql import شود
+                $demoSqlFile = __DIR__ . '/database/demo.sql';
+                if (file_exists($demoSqlFile)) {
+                    $migLogs = runMigrationsDirect($pdo, $demoSqlFile);
+                    $logs = array_merge($logs, $migLogs);
+                    $logs[] = 'دیتابیس دمو با جداول و داده‌ها import شد';
+                } else {
+                    $logs[] = '⚠ فایل demo.sql یافت نشد، از schema.sql استفاده می‌شود';
+                    $migLogs = runMigrationsDirect($pdo);
+                    $logs = array_merge($logs, $migLogs);
+                }
             } else {
                 // اگر تیک دمو زده نشده بود، migrate معمولی و seed اولیه اجرا شود
                 $artisanOut = runArtisan('migrate --force --no-interaction');
@@ -1460,6 +1488,43 @@ if ($step === 5) {
                 $pdo = new PDO("mysql:host={$_SESSION['db_host']};port={$_SESSION['db_port']};dbname={$_SESSION['db_name']};charset=utf8mb4",$_SESSION['db_user'],$_SESSION['db_pass'],[PDO::ATTR_ERRMODE=>PDO::ERRMODE_EXCEPTION]);
                 $pdo->prepare("INSERT INTO site_settings (`key`,`value`,`type`) VALUES ('site_name',?,'string') ON DUPLICATE KEY UPDATE `value`=VALUES(`value`)")->execute([$_SESSION['site_name']]);
             } catch(Exception $e2) {}
+
+            // ─── حذف BOM از فایل‌های PHP بعد از نصب/اپدیت ─────────────────
+            $bomFixed = 0;
+            $directories = [
+                __DIR__ . '/app',
+                __DIR__ . '/config',
+                __DIR__ . '/database',
+                __DIR__ . '/resources',
+                __DIR__ . '/routes',
+            ];
+
+            foreach ($directories as $dir) {
+                if (!is_dir($dir)) continue;
+
+                $iterator = new RecursiveIteratorIterator(
+                    new RecursiveDirectoryIterator($dir, RecursiveDirectoryIterator::SKIP_DOTS),
+                    RecursiveIteratorIterator::SELF_FIRST
+                );
+
+                foreach ($iterator as $file) {
+                    if ($file->isFile() && $file->getExtension() === 'php') {
+                        $content = file_get_contents($file->getPathname());
+                        $newContent = preg_replace('/^\xEF\xBB\xBF/', '', $content);
+                        $newContent = preg_replace('/^<\?php\s+/', '<?php ', $newContent);
+                        $newContent = preg_replace('/^<\?php\s*\n\s*\n/', "<?php\n", $newContent);
+
+                        if ($newContent !== $content) {
+                            file_put_contents($file->getPathname(), $newContent);
+                            $bomFixed++;
+                        }
+                    }
+                }
+            }
+
+            if ($bomFixed > 0) {
+                $logs[] = "✓ BOM از {$bomFixed} فایل PHP حذف شد";
+            }
 
             // ─── Auto-Fix بعد از نصب ─────────────────────────────────────
             try {
