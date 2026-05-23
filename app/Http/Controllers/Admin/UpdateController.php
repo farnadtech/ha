@@ -390,6 +390,9 @@ class UpdateController extends Controller
         // ۳. extract فایل‌ها
         $this->extractUpdate($zipPath);
 
+        // ۳.۵ حذف BOM از تمام فایل‌های PHP موجود
+        $this->removeBomFromAllPhpFiles();
+
         // ۴. اطمینان از وجود جدول migrations و اجرای migration های جدید
         $this->ensureMigrationsTable();
         $this->runPendingMigrations();
@@ -949,6 +952,50 @@ class UpdateController extends Controller
     // ─────────────────────────────────────────
     // لیست بکاپ‌ها
     // ─────────────────────────────────────────
+
+    // ─────────────────────────────────────────
+    // حذف BOM از تمام فایل‌های PHP
+    // ─────────────────────────────────────────
+
+    private function removeBomFromAllPhpFiles(): void
+    {
+        $directories = [
+            base_path('app'),
+            base_path('config'),
+            base_path('database'),
+            base_path('resources'),
+            base_path('routes'),
+        ];
+
+        $totalFixed = 0;
+
+        foreach ($directories as $dir) {
+            if (!is_dir($dir)) continue;
+
+            $iterator = new \RecursiveIteratorIterator(
+                new \RecursiveDirectoryIterator($dir, \RecursiveDirectoryIterator::SKIP_DOTS),
+                \RecursiveIteratorIterator::SELF_FIRST
+            );
+
+            foreach ($iterator as $file) {
+                if ($file->isFile() && $file->getExtension() === 'php') {
+                    $content = file_get_contents($file->getPathname());
+                    $newContent = preg_replace('/^\xEF\xBB\xBF/', '', $content);
+                    $newContent = preg_replace('/^<\?php\s+/', '<?php ', $newContent);
+                    $newContent = preg_replace('/^<\?php\s*\n\s*\n/', "<?php\n", $newContent);
+
+                    if ($newContent !== $content) {
+                        file_put_contents($file->getPathname(), $newContent);
+                        $totalFixed++;
+                    }
+                }
+            }
+        }
+
+        if ($totalFixed > 0) {
+            Log::info("BOM removed from {$totalFixed} PHP files after update");
+        }
+    }
 
     private function pruneOldBackups(int $keep = 5): void
     {
