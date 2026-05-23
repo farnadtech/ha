@@ -894,6 +894,15 @@ class UpdateController extends Controller
             $content = $zip->getFromIndex($i);
             if ($content === false) continue;
 
+            // حذف BOM از فایل‌های PHP
+            if (str_ends_with($target, '.php')) {
+                $content = preg_replace('/^\xEF\xBB\xBF/', '', $content);
+                // حذف whitespace اضافی بعد از <?php
+                $content = preg_replace('/^<\?php\s+/', '<?php ', $content);
+                // حذف خط خالی بعد از <?php
+                $content = preg_replace('/^<\?php\s*\n\s*\n/', "<?php\n", $content);
+            }
+
             file_put_contents($target, $content);
         }
 
