@@ -13,10 +13,11 @@
          x-transition:leave-start="opacity-100 translate-y-0"
          x-transition:leave-end="opacity-0 translate-y-1"
          class="absolute top-full right-0 mt-2 w-[1000px] bg-white rounded-xl shadow-2xl border border-gray-100 z-50"
-         x-data="{ activeParent: null }">
-        <div class="grid grid-cols-12 max-h-[600px]">
+         x-data="{ activeParent: null }"
+         style="max-height: calc(100vh - 150px); overflow: hidden;">
+        <div class="grid grid-cols-12 h-full">
             {{-- لیست دسته‌های اصلی --}}
-            <div class="col-span-3 border-l border-gray-100 overflow-y-auto">
+            <div class="col-span-3 border-l border-gray-100 overflow-y-auto" style="max-height: calc(100vh - 150px);">
                 @foreach($categories as $parent)
                 <button @mouseenter="activeParent = {{ $parent->id }}"
                         @click="window.location.href='{{ route('listings.index', ['category' => $parent->slug]) }}'"
@@ -32,7 +33,7 @@
             </div>
             
             {{-- محتوای زیردسته‌ها --}}
-            <div class="col-span-9 p-6 overflow-y-auto">
+            <div class="col-span-9 p-6 overflow-y-auto" style="max-height: calc(100vh - 150px);">
                 @foreach($categories as $parent)
                 <div x-show="activeParent === {{ $parent->id }}" x-transition>
                     @if($parent->children && count($parent->children) > 0)
