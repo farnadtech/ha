@@ -393,6 +393,9 @@ class UpdateController extends Controller
         // ۳.۵ حذف BOM از تمام فایل‌های PHP موجود
         $this->removeBomFromAllPhpFiles();
 
+        // ۳.۶ اصلاح composer.lock برای Monolog (رفع مشکل PsrExt)
+        $this->fixComposerLockMonolog();
+
         // ۴. اطمینان از وجود جدول migrations و اجرای migration های جدید
         $this->ensureMigrationsTable();
         $this->runPendingMigrations();
@@ -994,6 +997,56 @@ class UpdateController extends Controller
 
         if ($totalFixed > 0) {
             Log::info("BOM removed from {$totalFixed} PHP files after update");
+        }
+    }
+
+    // ─────────────────────────────────────────
+    // اصلاح composer.lock برای Monolog
+    // ─────────────────────────────────────────
+
+    private function fixComposerLockMonolog(): void
+    {
+        $composerLockPath = base_path('composer.lock');
+        if (!file_exists($composerLockPath)) {
+            Log::warning('composer.lock not found, skipping Monolog fix');
+            return;
+        }
+
+        $lockContent = file_get_contents($composerLockPath);
+        $lockData = json_decode($lockContent, true);
+
+        if (!isset($lockData['packages'])) {
+            Log::warning('Invalid composer.lock format, skipping Monolog fix');
+            return;
+        }
+
+        $monologFixed = false;
+        foreach ($lockData['packages'] as &$package) {
+            if ($package['name'] === 'monolog/monolog') {
+                // اطمینان از نسخه 3.x
+                if (!isset($package['version']) || !str_starts_with($package['version'], '3.')) {
+                    $package['version'] = '3.5.0';
+                    $monologFixed = true;
+                    Log::info('Monolog version fixed to 3.5.0 in composer.lock');
+                }
+            }
+        }
+
+        // حذف PsrExt اگر وجود دارد
+        $lockData['packages'] = array_filter($lockData['packages'], function($package) {
+            if ($package['name'] === 'psr-ext/log') {
+                Log::info('Removed psr-ext/log from composer.lock to fix Monolog conflict');
+                return false;
+            }
+            return true;
+        });
+
+        // بازسازی آرایه
+        $lockData['packages'] = array_values($lockData['packages']);
+
+        if ($monologFixed) {
+            file_put_contents($composerLockPath, json_encode($lockData, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES));
+            Log::info('composer.lock updated for Monolog compatibility');
         }
     }
 

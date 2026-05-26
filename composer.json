@@ -15,6 +15,7 @@
         "livewire/livewire": "3.0",
         "melipayamak/laravel": "1.0.0",
         "melipayamak/php": "^1.0",
+        "monolog/monolog": "^3.0",
         "morilog/jalali": "^3.5",
         "tzsk/sms": "^9.0"
     },
