@@ -416,6 +416,9 @@ Route::middleware('auth')->group(function () {
         // Update System
         Route::get('/update', [\App\Http\Controllers\Admin\UpdateController::class, 'index'])->name('admin.update.index');
         Route::post('/update/run', [\App\Http\Controllers\Admin\UpdateController::class, 'run'])->name('admin.update.run');
+        Route::get('/update/run', function() {
+            return redirect()->route('admin.update.index')->with('error', 'برای اجرای آپدیت باید از فرم استفاده کنید.');
+        })->name('admin.update.run.get');
         Route::post('/update/upload', [\App\Http\Controllers\Admin\UpdateController::class, 'upload'])->name('admin.update.upload');
         Route::post('/update/rollback', [\App\Http\Controllers\Admin\UpdateController::class, 'rollback'])->name('admin.update.rollback');
         Route::post('/update/backup/delete', [\App\Http\Controllers\Admin\UpdateController::class, 'deleteBackup'])->name('admin.update.backup.delete');

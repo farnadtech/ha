@@ -7,6 +7,8 @@ use App\Models\User;
 use App\Services\OtpService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Password;
+use Illuminate\Support\Facades\Log;
 
 class PasswordResetOtpController extends Controller
 {
@@ -43,19 +45,52 @@ class PasswordResetOtpController extends Controller
             ])->withInput();
         }
 
-        // برای ایمیل فعلاً از شماره موبایل کاربر استفاده می‌کنیم
-        // (بعداً ارسال OTP ایمیل پیاده‌سازی می‌شود)
         if ($isEmail) {
-            if (empty($user->phone)) {
+            // بررسی اینکه آیا SMTP ست شده
+            $smtpConfigured = !empty(env('MAIL_HOST')) && !empty(env('MAIL_USERNAME'));
+
+            if (!$smtpConfigured) {
+                // SMTP ست نشده - اگه شماره موبایل داره از OTP استفاده کن
+                if (!empty($user->phone)) {
+                    $phone  = $user->phone;
+                    $result = $this->otpService->send($phone, 'reset_password');
+
+                    if (!$result['success']) {
+                        return back()->withErrors(['identifier' => $result['message']])->withInput();
+                    }
+
+                    return redirect()->route('password.otp.verify.form', [
+                        'identifier' => $identifier,
+                    ])->with('success', "تنظیمات ایمیل ست نشده. کد تایید به شماره موبایل متصل به حساب شما ارسال شد.");
+                }
+
+                // نه SMTP نه موبایل
                 return back()->withErrors([
-                    'identifier' => 'این حساب شماره موبایل ندارد. لطفاً از شماره موبایل استفاده کنید.',
+                    'identifier' => 'تنظیمات ایمیل ست نشده / لطفاً از موبایل متصل به حساب خود برای بازیابی استفاده کنید.',
                 ])->withInput();
             }
-            $phone = $user->phone;
-        } else {
-            $phone = $identifier;
+
+            // SMTP ست شده - ارسال لینک بازیابی از طریق ایمیل
+            try {
+                $status = Password::sendResetLink(['email' => $identifier]);
+
+                if ($status === Password::RESET_LINK_SENT) {
+                    return back()->with('status', 'لینک بازیابی رمز عبور به ایمیل شما ارسال شد.');
+                }
+
+                return back()->withErrors([
+                    'identifier' => 'خطا در ارسال ایمیل. لطفاً دوباره تلاش کنید.',
+                ])->withInput();
+            } catch (\Throwable $e) {
+                Log::error('Password reset email failed: ' . $e->getMessage());
+                return back()->withErrors([
+                    'identifier' => 'خطا در ارسال ایمیل. لطفاً از شماره موبایل متصل به حساب خود استفاده کنید.',
+                ])->withInput();
+            }
         }
 
+        // ورودی شماره موبایل
+        $phone  = $identifier;
         $result = $this->otpService->send($phone, 'reset_password');
 
         if (!$result['success']) {
