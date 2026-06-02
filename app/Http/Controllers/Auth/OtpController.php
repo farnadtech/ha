@@ -182,11 +182,11 @@ class OtpController extends Controller
             'phone_verified_at'  => now(),
         ]);
 
-        Wallet::create([
-            'user_id' => $user->id,
-            'balance' => 0,
-            'frozen'  => 0,
-        ]);
+        // ساخت یا ریست کردن wallet (در صورتی که از user قبلی باقی مانده باشد)
+        $wallet = \App\Models\Wallet::firstOrNew(['user_id' => $user->id]);
+        $wallet->balance = 0;
+        $wallet->frozen  = 0;
+        $wallet->save();
 
         // Send admin notification for new user
         $notificationService = app(\App\Services\NotificationService::class);

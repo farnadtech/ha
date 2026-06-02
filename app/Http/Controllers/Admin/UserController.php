@@ -151,8 +151,28 @@ class UserController extends Controller
             ->with('success', 'موجودی کیف پول با موفقیت به‌روزرسانی شد.');
     }
 
-    public function changePassword(Request $request, User $user)
+    /**
+     * حذف کاربر به همراه تمام داده‌های وابسته
+     */
+    public function destroy(User $user)
     {
+        // جلوگیری از حذف ادمین یا حساب سایت
+        if ($user->is_site_account || $user->isAdmin()) {
+            return response()->json(['success' => false, 'message' => 'این حساب قابل حذف نیست.'], 403);
+        }
+
+        // حذف تمام داده‌های وابسته به ترتیب صحیح
+        \App\Models\WalletTransaction::where('user_id', $user->id)->delete();
+        \App\Models\Wallet::where('user_id', $user->id)->delete();
+        \App\Models\Notification::where('user_id', $user->id)->delete();
+
+        // حذف کاربر (cascade در دیتابیس بقیه را پاک می‌کند)
+        $user->delete();
+
+        return response()->json(['success' => true, 'message' => 'کاربر با موفقیت حذف شد.']);
+    }
+
+    public function changePassword(Request $request, User $user)    {
         $request->validate([
             'password' => 'required|string|min:8|confirmed',
         ], [
