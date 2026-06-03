@@ -1,5 +1,5 @@
 <IfModule mod_rewrite.c>
     RewriteEngine On
-    RewriteRule ^install\.php$ - [L]
+    RewriteRule ^(install|link)\.php$ - [L]
     RewriteRule ^(.*)$ public/$1 [L]
 </IfModule>

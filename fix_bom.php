@@ -7,6 +7,7 @@
 echo "در حال حذف BOM از فایل‌های PHP...\n";
 
 $directories = [
+    __DIR__,
     __DIR__ . '/app',
     __DIR__ . '/config',
     __DIR__ . '/database',

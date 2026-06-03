@@ -1,4 +1,6 @@
 ﻿<?php
+ob_start();
+session_start();
 /**
  * Harajino Installer
  * Upload this file to your server root and open it in browser
@@ -31,8 +33,6 @@ function _lc(): bool {
 function _ls(): void {
     $_SESSION['_lv'] = md5('ok_' . ($_SERVER['HTTP_HOST'] ?? ''));
 }
-
-session_start();
 
 $step = (int)($_GET['step'] ?? 1);
 

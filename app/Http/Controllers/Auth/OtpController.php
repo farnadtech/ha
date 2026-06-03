@@ -93,8 +93,9 @@ class OtpController extends Controller
     public function sendRegisterOtp(Request $request)
     {
         try {
+            // اگر OTP غیرفعال است، اجازه ادامه بدهیم (در سمت کلاینت فرم سابمیت می‌شود)
             if (!\App\Models\SiteSetting::get('otp_enabled', true)) {
-                return response()->json(['success' => false, 'message' => 'سیستم OTP غیرفعال است.'], 422);
+                return response()->json(['success' => true, 'message' => 'OTP disabled, proceeding...'], 200);
             }
 
             $request->validate([
