@@ -883,7 +883,10 @@ class ListingController extends Controller
     public function approvePendingChanges(Request $request, $listingId, $changeId)
     {
         try {
-            $listing = Listing::where('slug', $listingId)->firstOrFail();
+            // پشتیبانی از هر دو حالت: ID عددی و slug
+            $listing = is_numeric($listingId)
+                ? Listing::findOrFail($listingId)
+                : Listing::where('slug', $listingId)->firstOrFail();
             $pendingChange = \App\Models\ListingPendingChange::findOrFail($changeId);
             
             if ($pendingChange->listing_id !== $listing->id) {
@@ -993,7 +996,10 @@ class ListingController extends Controller
     public function rejectPendingChanges(Request $request, $listingId, $changeId)
     {
         try {
-            $listing = Listing::where('slug', $listingId)->firstOrFail();
+            // پشتیبانی از هر دو حالت: ID عددی و slug
+            $listing = is_numeric($listingId)
+                ? Listing::findOrFail($listingId)
+                : Listing::where('slug', $listingId)->firstOrFail();
             $pendingChange = \App\Models\ListingPendingChange::findOrFail($changeId);
             
             if ($pendingChange->listing_id !== $listing->id) {
