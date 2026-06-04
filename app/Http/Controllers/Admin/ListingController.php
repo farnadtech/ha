@@ -900,6 +900,17 @@ class ListingController extends Controller
             // فیلدهایی که نباید مستقیم به listing.update داده شوند
             $nonListingFields = ['attributes', 'shipping_methods', 'shipping_costs', 'images', 'deleted_images', 'main_image_id'];
             $listingFields = array_diff_key($changes, array_flip($nonListingFields));
+
+            // فیلدهایی که در Listing به صورت array cast شده‌اند (مجاز است array باشند)
+            $arrayFields = ['tags'];
+
+            // سایر فیلدهایی که نباید array باشند را به string تبدیل کن
+            foreach ($listingFields as $key => $value) {
+                if (is_array($value) && !in_array($key, $arrayFields)) {
+                    $listingFields[$key] = implode(',', $value);
+                }
+            }
+
             if (!empty($listingFields)) {
                 $listing->update($listingFields);
             }
