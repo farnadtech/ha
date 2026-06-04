@@ -883,11 +883,10 @@ class ListingController extends Controller
     public function approvePendingChanges(Request $request, $listingId, $changeId)
     {
         try {
-            // پشتیبانی از هر دو حالت: ID عددی و slug
-            $listing = is_numeric($listingId)
-                ? Listing::findOrFail($listingId)
-                : Listing::where('slug', $listingId)->firstOrFail();
             $pendingChange = \App\Models\ListingPendingChange::findOrFail($changeId);
+            
+            // listing رو از روی pendingChange پیدا کن (نه از URL)
+            $listing = Listing::findOrFail($pendingChange->listing_id);
             
             if ($pendingChange->listing_id !== $listing->id) {
                 return response()->json(['success' => false, 'message' => 'تغییرات متعلق به این آگهی نیست.'], 400);
@@ -996,11 +995,10 @@ class ListingController extends Controller
     public function rejectPendingChanges(Request $request, $listingId, $changeId)
     {
         try {
-            // پشتیبانی از هر دو حالت: ID عددی و slug
-            $listing = is_numeric($listingId)
-                ? Listing::findOrFail($listingId)
-                : Listing::where('slug', $listingId)->firstOrFail();
             $pendingChange = \App\Models\ListingPendingChange::findOrFail($changeId);
+            
+            // listing رو از روی pendingChange پیدا کن (نه از URL)
+            $listing = Listing::findOrFail($pendingChange->listing_id);
             
             if ($pendingChange->listing_id !== $listing->id) {
                 return response()->json(['success' => false, 'message' => 'تغییرات متعلق به این آگهی نیست.'], 400);
