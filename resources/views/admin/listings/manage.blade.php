@@ -1614,7 +1614,7 @@ function approvePendingChange(changeId) {
         'تایید و اعمال',
         'انصراف',
         () => {
-            fetch(`{{ route('admin.listings.pending-changes.approve', ['listing' => $listing->id, 'change' => '__CHANGE_ID__']) }}`.replace('__CHANGE_ID__', changeId), {
+            fetch(`{{ url('/admin/listings/' . $listing->slug . '/pending-changes') }}/` + changeId + `/approve`, {
                 method: 'POST',
                 headers: {
                     'X-CSRF-TOKEN': '{{ csrf_token() }}',
@@ -1647,7 +1647,7 @@ function rejectPendingChange(changeId) {
                 return;
             }
             
-            fetch(`{{ route('admin.listings.pending-changes.reject', ['listing' => $listing->id, 'change' => '__CHANGE_ID__']) }}`.replace('__CHANGE_ID__', changeId), {
+            fetch(`{{ url('/admin/listings/' . $listing->slug . '/pending-changes') }}/` + changeId + `/reject`, {
                 method: 'POST',
                 headers: {
                     'X-CSRF-TOKEN': '{{ csrf_token() }}',
