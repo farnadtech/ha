@@ -69,6 +69,7 @@ class Kernel extends HttpKernel
         'verified' => \Illuminate\Auth\Middleware\EnsureEmailIsVerified::class,
         'sanitize' => \App\Http\Middleware\SanitizeInput::class,
         'admin' => \App\Http\Middleware\EnsureAdmin::class,
+        'permission' => \App\Http\Middleware\CheckPermission::class,
         'demo' => \App\Http\Middleware\DemoMode::class,
     ];
 }

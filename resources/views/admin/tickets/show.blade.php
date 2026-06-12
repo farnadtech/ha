@@ -71,7 +71,7 @@
     {{-- Messages --}}
     <div class="space-y-4 mb-6">
         @foreach($ticket->messages as $msg)
-            @php $isAdmin = $msg->user->role === 'admin'; @endphp
+            @php $isAdmin = in_array($msg->user->role, ['admin', 'staff']); @endphp
             <div class="flex gap-3 {{ $isAdmin ? 'flex-row-reverse' : '' }}">
                 <div class="w-9 h-9 rounded-full flex items-center justify-center shrink-0 text-sm font-bold
                     {{ $isAdmin ? 'bg-red-100 text-red-600' : 'bg-gray-100 text-gray-600' }}">

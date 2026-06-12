@@ -13,6 +13,50 @@ class User extends Authenticatable
 {
     use HasApiTokens, HasFactory, Notifiable;
 
+    /**
+     * All available permissions grouped by section for staff management
+     */
+    public const AVAILABLE_PERMISSIONS = [
+        'مزایده‌ها' => [
+            'view_listings'      => 'مشاهده آگهی‌ها',
+            'manage_listings'    => 'مدیریت آگهی‌ها',
+            'manage_categories'  => 'مدیریت دسته‌بندی‌ها',
+        ],
+        'کاربران' => [
+            'view_users'          => 'مشاهده کاربران',
+            'manage_users'        => 'مدیریت کاربران',
+            'manage_sellers'      => 'مدیریت فروشندگان',
+            'manage_store_names'  => 'مدیریت نام فروشگاه',
+            'manage_reviews'      => 'مدیریت نظرات',
+        ],
+        'سفارشات و مالی' => [
+            'view_orders'          => 'مشاهده سفارشات',
+            'manage_orders'        => 'مدیریت سفارشات',
+            'view_transactions'    => 'مشاهده تراکنش‌ها',
+            'view_reports'         => 'مشاهده گزارشات مالی',
+            'manage_withdrawals'   => 'مدیریت برداشت‌ها',
+            'manage_shipping'      => 'مدیریت روش‌های ارسال',
+        ],
+        'پشتیبانی' => [
+            'view_tickets'        => 'مشاهده تیکت‌ها',
+            'manage_tickets'      => 'مدیریت تیکت‌ها',
+            'manage_comments'     => 'مدیریت پرسش‌های محصولات',
+            'manage_newsletter'   => 'مدیریت خبرنامه',
+        ],
+        'تنظیمات' => [
+            'view_settings'            => 'مشاهده تنظیمات',
+            'manage_settings'          => 'مدیریت تنظیمات سیستم',
+            'manage_homepage'          => 'مدیریت صفحه اصلی',
+            'manage_theme'             => 'مدیریت هدر و فوتر',
+            'manage_pages'             => 'مدیریت صفحات',
+            'manage_notifications'     => 'مدیریت تنظیمات اعلان',
+            'manage_sms'               => 'مدیریت درگاه پیامک',
+            'manage_payments'          => 'مدیریت درگاه پرداخت',
+            'manage_email'             => 'مدیریت تنظیمات ایمیل',
+            'manage_sitemap'           => 'مدیریت نقشه سایت',
+        ],
+    ];
+
     protected $fillable = [
         'name',
         'avatar',
@@ -22,6 +66,7 @@ class User extends Authenticatable
         'phone',
         'password',
         'role',
+        'permissions',
         'is_site_account',
         'is_demo',
         'seller_status',
@@ -49,6 +94,7 @@ class User extends Authenticatable
         'seller_requested_at' => 'datetime',
         'seller_approved_at' => 'datetime',
         'seller_request_data' => 'array',
+        'permissions' => 'array',
     ];
 
     // Relationships
@@ -158,6 +204,60 @@ class User extends Authenticatable
         return $this->role === 'admin';
     }
 
+    public function isStaff(): bool
+    {
+        return $this->role === 'staff';
+    }
+
+    public function isStaffOrAdmin(): bool
+    {
+        return in_array($this->role, ['admin', 'staff']);
+    }
+
+    /**
+     * Check if user has a specific permission.
+     * Admins always have all permissions.
+     */
+    public function hasPermission(string $permission): bool
+    {
+        if ($this->isAdmin()) {
+            return true;
+        }
+
+        $perms = $this->permissions ?? [];
+        return in_array($permission, $perms);
+    }
+
+    /**
+     * Check if user has any of the given permissions.
+     * Admins always pass.
+     */
+    public function hasAnyPermission(array $permissions): bool
+    {
+        if ($this->isAdmin()) {
+            return true;
+        }
+
+        $perms = $this->permissions ?? [];
+        return !empty(array_intersect($permissions, $perms));
+    }
+
+    /**
+     * Get all assigned permissions as flat array.
+     * For admins returns all available permission keys.
+     */
+    public function getAllPermissions(): array
+    {
+        if ($this->isAdmin()) {
+            return collect(self::AVAILABLE_PERMISSIONS)
+                ->values()
+                ->flatMap(fn($group) => array_keys($group))
+                ->toArray();
+        }
+
+        return $this->permissions ?? [];
+    }
+
     /**
      * Get the site account user (used for commission deposits)
      */
@@ -225,6 +325,11 @@ class User extends Authenticatable
     public function scopeAdmins($query)
     {
         return $query->where('role', 'admin');
+    }
+
+    public function scopeStaff($query)
+    {
+        return $query->where('role', 'staff');
     }
 
     // Seller status methods

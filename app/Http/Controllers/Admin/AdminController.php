@@ -91,9 +91,9 @@ class AdminController extends Controller
             ? round((($activeAuctionsLastWeek - $activeAuctionsPrevWeek) / $activeAuctionsPrevWeek) * 100)
             : ($activeAuctionsLastWeek > 0 ? 100 : 0);
 
-        $totalUsers = User::where('role', '!=', 'admin')->count();
-        $usersThisMonth = User::where('role', '!=', 'admin')->where('created_at', '>=', $monthAgo)->count();
-        $usersPrevMonth = User::where('role', '!=', 'admin')->whereBetween('created_at', [$twoMonthsAgo, $monthAgo])->count();
+        $totalUsers = User::whereNotIn('role', ['admin', 'staff'])->count();
+        $usersThisMonth = User::whereNotIn('role', ['admin', 'staff'])->where('created_at', '>=', $monthAgo)->count();
+        $usersPrevMonth = User::whereNotIn('role', ['admin', 'staff'])->whereBetween('created_at', [$twoMonthsAgo, $monthAgo])->count();
         $usersGrowth = $usersPrevMonth > 0
             ? round((($usersThisMonth - $usersPrevMonth) / $usersPrevMonth) * 100)
             : ($usersThisMonth > 0 ? 100 : 0);

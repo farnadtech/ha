@@ -12,7 +12,9 @@ use App\Http\Controllers\Admin\{
     AdminController,
     SettingsController,
     FinancialReportController,
-    CategoryController
+    CategoryController,
+    StaffController,
+    SitemapController
 };
 
 /*
@@ -38,7 +40,8 @@ Route::middleware('guest')->group(function () {
 
         if (auth()->attempt($credentials, $request->filled('remember'))) {
             $request->session()->regenerate();
-            return redirect()->intended('/dashboard');
+            $redirect = in_array(auth()->user()->role, ['admin', 'staff']) ? '/admin/dashboard' : '/dashboard';
+            return redirect()->intended($redirect);
         }
 
         return back()->withErrors(['login' => 'اطلاعات ورود نادرست است.'])->withInput($request->only('login'));
@@ -427,6 +430,13 @@ Route::middleware('auth')->group(function () {
         // Cron Job Setup Guide
         Route::get('/cron-setup', [\App\Http\Controllers\Admin\UpdateController::class, 'cronSetup'])->name('admin.cron-setup');
 
+        // Staff Management (admin-only, not permission-gated)
+        Route::resource('staff', StaffController::class, ['as' => 'admin', 'parameters' => ['staff' => 'staff']]);
+
+        // Sitemap Management
+        Route::get('/sitemap', [SitemapController::class, 'index'])->name('admin.sitemap.index');
+        Route::post('/sitemap/generate', [SitemapController::class, 'generate'])->name('admin.sitemap.generate');
+
         // Update server status check
         Route::get('/update/server-status', [\App\Http\Controllers\Admin\UpdateController::class, 'serverStatus'])->name('admin.update.server-status');
 
@@ -434,6 +444,9 @@ Route::middleware('auth')->group(function () {
         Route::get('/update/backup-contents/{backup}', [\App\Http\Controllers\Admin\UpdateController::class, 'backupContents'])->name('admin.update.backup-contents');
     });
 });
+
+// Public Sitemap
+Route::get('/sitemap.xml', [SitemapController::class, 'serveXml'])->name('sitemap.xml');
 
 // Public pages
 Route::get('/page/{slug}', [\App\Http\Controllers\PageController::class, 'show'])->name('pages.show');

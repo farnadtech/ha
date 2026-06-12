@@ -84,7 +84,8 @@ class OtpController extends Controller
         Auth::login($user, true);
         $request->session()->regenerate();
 
-        return redirect()->intended('/dashboard');
+        $redirect = in_array($user->role, ['admin', 'staff']) ? '/admin/dashboard' : '/dashboard';
+        return redirect()->intended($redirect);
     }
 
     // ─── Register با OTP ─────────────────────────────────────────
@@ -196,7 +197,8 @@ class OtpController extends Controller
         Auth::login($user);
         $request->session()->regenerate();
 
-        return redirect('/dashboard');
+        $redirect = in_array($user->role, ['admin', 'staff']) ? '/admin/dashboard' : '/dashboard';
+        return redirect($redirect);
     }
 
     /** ارسال مجدد کد (resend) */

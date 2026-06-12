@@ -28,6 +28,8 @@
                     <h3 class="text-2xl font-bold text-gray-900">{{ $user->name }}</h3>
                     @if($user->role === 'admin')
                         <span class="px-3 py-1 text-sm font-medium rounded-full bg-red-100 text-red-800">ادمین</span>
+                    @elseif($user->role === 'staff')
+                        <span class="px-3 py-1 text-sm font-medium rounded-full bg-purple-100 text-purple-800">کارمند</span>
                     @elseif($user->role === 'seller')
                         <span class="px-3 py-1 text-sm font-medium rounded-full bg-green-100 text-green-800">فروشنده</span>
                     @else

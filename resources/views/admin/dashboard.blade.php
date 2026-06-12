@@ -1,8 +1,16 @@
 @extends('layouts.admin')
 
 @section('title', 'داشبورد مدیریت')
-@section('page-title', 'خوش آمدید، ادمین عزیز')
+@section('page-title', 'خوش آمدید، ' . auth()->user()->name)
 @section('header-subtitle', 'گزارش کلی وضعیت بازار امروز')
+
+@php
+    $_isAdm = auth()->user()->isAdmin();
+    $_can = fn(...$p) => $_isAdm || auth()->user()->hasAnyPermission($p);
+    $_canListings = $_can('view_listings', 'manage_listings');
+    $_canManageListings = $_can('manage_listings');
+    $_canSellers = $_can('manage_sellers');
+@endphp
 
 @section('content')
 <div class="space-y-8">
@@ -69,9 +77,9 @@
     </div>
 
     <!-- Chart and Pending Sellers -->
-    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+    <div class="grid grid-cols-1 {{ $_canSellers ? 'lg:grid-cols-3' : '' }} gap-8">
         <!-- Activity Chart -->
-        <div class="lg:col-span-2 bg-white p-6 rounded-2xl border border-gray-200 shadow-sm">
+        <div class="{{ $_canSellers ? 'lg:col-span-2' : '' }} bg-white p-6 rounded-2xl border border-gray-200 shadow-sm">
             <div class="flex items-center justify-between mb-6">
                 <div>
                     <h3 class="text-lg font-bold text-gray-900">مزایده‌های فعال</h3>
@@ -88,6 +96,7 @@
         </div>
 
         <!-- Pending Sellers Approval -->
+        @if($_canSellers)
         <div class="bg-white p-6 rounded-2xl border border-gray-200 shadow-sm flex flex-col">
             <div class="flex items-center justify-between mb-4">
                 <h3 class="text-lg font-bold text-gray-900">تایید فروشندگان</h3>
@@ -123,9 +132,9 @@
                 @endforelse
             </div>
         </div>
+        @endif
     </div>
-
-    <!-- Recent Listings Table -->
+    @if($_canListings)
     <div class="bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden">
         <div class="p-6 border-b border-gray-100 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
@@ -204,6 +213,7 @@
                                     <a href="{{ route('admin.listings.show', $listing) }}" class="p-1.5 text-gray-500 hover:text-primary hover:bg-blue-50 rounded-lg transition-colors">
                                         <span class="material-symbols-outlined text-lg">visibility</span>
                                     </a>
+                                    @if($_canManageListings)
                                     <a href="{{ route('admin.listings.edit', $listing) }}" class="p-1.5 text-gray-500 hover:text-primary hover:bg-blue-50 rounded-lg transition-colors">
                                         <span class="material-symbols-outlined text-lg">edit</span>
                                     </a>
@@ -214,6 +224,7 @@
                                             <span class="material-symbols-outlined text-lg">delete</span>
                                         </button>
                                     </form>
+                                    @endif
                                 </div>
                             </td>
                         </tr>
@@ -264,8 +275,10 @@
             </div>
         @endif
     </div>
+    @endif
 </div>
 
+@if($_canSellers)
 <!-- Reject Seller Modal -->
 <div id="rejectModal" class="hidden fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-md w-full p-6">
@@ -289,9 +302,11 @@
         </form>
     </div>
 </div>
+@endif
 
 <script src="{{ asset('js/chart.umd.min.js') }}"></script>
 <script>
+@if($_canSellers)
 function showRejectModal(sellerId, sellerName) {
     const modal = document.getElementById('rejectModal');
     const form = document.getElementById('rejectForm');
@@ -313,6 +328,7 @@ document.getElementById('rejectModal')?.addEventListener('click', function(e) {
         closeRejectModal();
     }
 });
+@endif
 
 // Auction Chart
 (function() {

@@ -199,10 +199,33 @@
         
         @php
             $isAuctionGroup   = request()->routeIs('admin.listings.*') || request()->routeIs('admin.categories.*') || request()->routeIs('admin.category-attributes.*') || request()->routeIs('admin.bids.*');
-            $isUsersGroup     = request()->routeIs('admin.users.*') || request()->routeIs('admin.sellers.*') || request()->routeIs('admin.store-name-requests.*') || request()->routeIs('admin.seller-reviews.*');
+            $isUsersGroup     = request()->routeIs('admin.users.*') || request()->routeIs('admin.sellers.*') || request()->routeIs('admin.store-name-requests.*') || request()->routeIs('admin.seller-reviews.*') || request()->routeIs('admin.staff.*');
             $isOrdersGroup    = request()->routeIs('admin.orders.*') || request()->routeIs('admin.financial-reports.*') || request()->routeIs('admin.withdrawals.*') || request()->routeIs('admin.shipping-methods.*') || request()->routeIs('admin.payment-transactions.*');
             $isSupportGroup   = request()->routeIs('admin.tickets.*') || request()->routeIs('admin.comments.*') || request()->routeIs('admin.newsletter.*') || request()->routeIs('admin.notifications.*');
-            $isSettingsGroup  = request()->routeIs('admin.settings.*') || request()->routeIs('admin.homepage.*') || request()->routeIs('admin.theme.*') || request()->routeIs('admin.pages.*') || request()->routeIs('admin.notification-settings.*') || request()->routeIs('admin.sms-gateways.*') || request()->routeIs('admin.payment-gateways.*');
+            $isSettingsGroup  = request()->routeIs('admin.settings.*') || request()->routeIs('admin.homepage.*') || request()->routeIs('admin.theme.*') || request()->routeIs('admin.pages.*') || request()->routeIs('admin.notification-settings.*') || request()->routeIs('admin.sms-gateways.*') || request()->routeIs('admin.payment-gateways.*') || request()->routeIs('admin.sitemap.*');
+            // Permission helpers for staff menu visibility
+            $_isAdmin = auth()->user()->isAdmin();
+            $_has = fn(...$perms) => $_isAdmin || auth()->user()->hasAnyPermission($perms);
+            $_canListings    = $_has('view_listings', 'manage_listings');
+            $_canCategories  = $_has('manage_categories');
+            $_canUsers       = $_has('view_users', 'manage_users');
+            $_canSellers     = $_has('manage_sellers');
+            $_canReviews     = $_has('manage_sellers'); // reviews under seller management
+            $_canStaff       = $_isAdmin; // only admin
+            $_canOrders      = $_has('view_orders', 'manage_orders');
+            $_canReports     = $_has('view_financial_reports');
+            $_canWithdrawals = $_has('manage_withdrawals');
+            $_canShipping    = $_has('manage_orders'); // shipping under orders
+            $_canTickets     = $_has('view_tickets', 'manage_tickets');
+            $_canComments    = $_has('manage_comments');
+            $_canNewsletter  = $_has('manage_comments'); // newsletter under support
+            $_canSettings    = $_has('manage_settings');
+            $_canHomepage    = $_has('manage_homepage');
+            $_canPages       = $_has('manage_pages');
+            $_canNotifSet    = $_has('manage_notification_settings');
+            $_canSms         = $_has('manage_sms_gateways');
+            $_canPayments    = $_has('manage_payment_gateways');
+            $_canSitemap     = $_has('manage_sitemap');
         @endphp
 
         <nav class="flex-1 overflow-y-auto py-4 px-3 space-y-0.5">
@@ -216,6 +239,7 @@
             </a>
 
             {{-- ── مزایده‌ها ── --}}
+            @if($_canListings || $_canCategories)
             <div x-data="{ open: {{ $isAuctionGroup ? 'true' : 'false' }} }">
                 <button @click="open = !open"
                         class="w-full flex items-center gap-3 px-3 py-2 mt-3 text-xs font-bold text-gray-400 uppercase tracking-wider hover:text-gray-600 transition-colors">
@@ -224,6 +248,7 @@
                     <span class="material-symbols-outlined text-[16px] mr-auto transition-transform" :class="open ? 'rotate-180' : ''">expand_more</span>
                 </button>
                 <div x-show="open" class="space-y-0.5 pr-3">
+                    @if($_canListings)
                     <a href="{{ route('admin.listings.index') }}"
                        class="nav-item flex items-center gap-3 px-3 py-2.5 rounded-xl transition-colors text-sm
                               {{ request()->routeIs('admin.listings.*') ? 'bg-primary/10 text-primary font-bold' : 'text-gray-600 hover:bg-gray-100 hover:text-gray-900 font-medium' }}">
@@ -234,16 +259,21 @@
                             <span class="bg-orange-500 text-white text-[10px] px-1.5 py-0.5 rounded-full mr-auto">@persian($pendingChangesCount)</span>
                         @endif
                     </a>
+                    @endif
+                    @if($_canCategories)
                     <a href="{{ route('admin.categories.index') }}"
                        class="nav-item flex items-center gap-3 px-3 py-2.5 rounded-xl transition-colors text-sm
                               {{ request()->routeIs('admin.categories.*') || request()->routeIs('admin.category-attributes.*') ? 'bg-primary/10 text-primary font-bold' : 'text-gray-600 hover:bg-gray-100 hover:text-gray-900 font-medium' }}">
                         <span class="material-symbols-outlined text-[18px]">category</span>
                         <span>دسته‌بندی‌ها</span>
                     </a>
+                    @endif
                 </div>
             </div>
+            @endif
 
             {{-- ── کاربران ── --}}
+            @if($_canUsers || $_canSellers || $_canReviews || $_canStaff)
             <div x-data="{ open: {{ $isUsersGroup ? 'true' : 'false' }} }">
                 <button @click="open = !open"
                         class="w-full flex items-center gap-3 px-3 py-2 mt-3 text-xs font-bold text-gray-400 uppercase tracking-wider hover:text-gray-600 transition-colors">
@@ -252,12 +282,15 @@
                     <span class="material-symbols-outlined text-[16px] mr-auto transition-transform" :class="open ? 'rotate-180' : ''">expand_more</span>
                 </button>
                 <div x-show="open" class="space-y-0.5 pr-3">
+                    @if($_canUsers)
                     <a href="{{ route('admin.users.index') }}"
                        class="nav-item flex items-center gap-3 px-3 py-2.5 rounded-xl transition-colors text-sm
                               {{ request()->routeIs('admin.users.*') ? 'bg-primary/10 text-primary font-bold' : 'text-gray-600 hover:bg-gray-100 hover:text-gray-900 font-medium' }}">
                         <span class="material-symbols-outlined text-[18px]">manage_accounts</span>
                         <span>مدیریت کاربران</span>
                     </a>
+                    @endif
+                    @if($_canSellers)
                     <a href="{{ route('admin.sellers.index') }}"
                        class="nav-item flex items-center gap-3 px-3 py-2.5 rounded-xl transition-colors text-sm
                               {{ request()->routeIs('admin.sellers.*') ? 'bg-primary/10 text-primary font-bold' : 'text-gray-600 hover:bg-gray-100 hover:text-gray-900 font-medium' }}">
@@ -278,6 +311,8 @@
                             <span class="bg-red-500 text-white text-[10px] px-1.5 py-0.5 rounded-full mr-auto">@persian($pendingStoreNameCount)</span>
                         @endif
                     </a>
+                    @endif
+                    @if($_canReviews)
                     <a href="{{ route('admin.seller-reviews.index') }}"
                        class="nav-item flex items-center gap-3 px-3 py-2.5 rounded-xl transition-colors text-sm
                               {{ request()->routeIs('admin.seller-reviews.*') ? 'bg-primary/10 text-primary font-bold' : 'text-gray-600 hover:bg-gray-100 hover:text-gray-900 font-medium' }}">
@@ -288,10 +323,21 @@
                             <span class="bg-red-500 text-white text-[10px] px-1.5 py-0.5 rounded-full mr-auto">@persian($pendingReviewsCount)</span>
                         @endif
                     </a>
+                    @endif
+                    @if($_canStaff)
+                    <a href="{{ route('admin.staff.index') }}"
+                       class="nav-item flex items-center gap-3 px-3 py-2.5 rounded-xl transition-colors text-sm
+                              {{ request()->routeIs('admin.staff.*') ? 'bg-primary/10 text-primary font-bold' : 'text-gray-600 hover:bg-gray-100 hover:text-gray-900 font-medium' }}">
+                        <span class="material-symbols-outlined text-[18px]">badge</span>
+                        <span>مدیریت کارمندان</span>
+                    </a>
+                    @endif
                 </div>
             </div>
+            @endif
 
             {{-- ── سفارشات و مالی ── --}}
+            @if($_canOrders || $_canReports || $_canWithdrawals || $_canShipping)
             <div x-data="{ open: {{ $isOrdersGroup ? 'true' : 'false' }} }">
                 <button @click="open = !open"
                         class="w-full flex items-center gap-3 px-3 py-2 mt-3 text-xs font-bold text-gray-400 uppercase tracking-wider hover:text-gray-600 transition-colors">
@@ -300,6 +346,7 @@
                     <span class="material-symbols-outlined text-[16px] mr-auto transition-transform" :class="open ? 'rotate-180' : ''">expand_more</span>
                 </button>
                 <div x-show="open" class="space-y-0.5 pr-3">
+                    @if($_canOrders)
                     <a href="{{ route('admin.orders.index') }}"
                        class="nav-item flex items-center gap-3 px-3 py-2.5 rounded-xl transition-colors text-sm
                               {{ request()->routeIs('admin.orders.*') ? 'bg-primary/10 text-primary font-bold' : 'text-gray-600 hover:bg-gray-100 hover:text-gray-900 font-medium' }}">
@@ -316,12 +363,16 @@
                             <span class="bg-yellow-500 text-white text-[10px] px-1.5 py-0.5 rounded-full mr-auto">@persian($pendingTransactionsCount)</span>
                         @endif
                     </a>
+                    @endif
+                    @if($_canReports)
                     <a href="{{ route('admin.financial-reports.index') }}"
                        class="nav-item flex items-center gap-3 px-3 py-2.5 rounded-xl transition-colors text-sm
                               {{ request()->routeIs('admin.financial-reports.*') ? 'bg-primary/10 text-primary font-bold' : 'text-gray-600 hover:bg-gray-100 hover:text-gray-900 font-medium' }}">
                         <span class="material-symbols-outlined text-[18px]">bar_chart</span>
                         <span>گزارشات مالی</span>
                     </a>
+                    @endif
+                    @if($_canWithdrawals)
                     <a href="{{ route('admin.withdrawals.index') }}"
                        class="nav-item flex items-center gap-3 px-3 py-2.5 rounded-xl transition-colors text-sm
                               {{ request()->routeIs('admin.withdrawals.*') ? 'bg-primary/10 text-primary font-bold' : 'text-gray-600 hover:bg-gray-100 hover:text-gray-900 font-medium' }}">
@@ -332,16 +383,21 @@
                             <span class="bg-red-500 text-white text-[10px] px-1.5 py-0.5 rounded-full mr-auto">@persian($pendingWithdrawCount)</span>
                         @endif
                     </a>
+                    @endif
+                    @if($_canShipping)
                     <a href="{{ route('admin.shipping-methods.index') }}"
                        class="nav-item flex items-center gap-3 px-3 py-2.5 rounded-xl transition-colors text-sm
                               {{ request()->routeIs('admin.shipping-methods.*') ? 'bg-primary/10 text-primary font-bold' : 'text-gray-600 hover:bg-gray-100 hover:text-gray-900 font-medium' }}">
                         <span class="material-symbols-outlined text-[18px]">local_shipping</span>
                         <span>روش‌های ارسال</span>
                     </a>
+                    @endif
                 </div>
             </div>
+            @endif
 
             {{-- ── پشتیبانی ── --}}
+            @if($_canTickets || $_canComments || $_canNewsletter)
             <div x-data="{ open: {{ $isSupportGroup ? 'true' : 'false' }} }">
                 <button @click="open = !open"
                         class="w-full flex items-center gap-3 px-3 py-2 mt-3 text-xs font-bold text-gray-400 uppercase tracking-wider hover:text-gray-600 transition-colors">
@@ -350,6 +406,7 @@
                     <span class="material-symbols-outlined text-[16px] mr-auto transition-transform" :class="open ? 'rotate-180' : ''">expand_more</span>
                 </button>
                 <div x-show="open" class="space-y-0.5 pr-3">
+                    @if($_canTickets)
                     <a href="{{ route('admin.tickets.index') }}"
                        class="nav-item flex items-center gap-3 px-3 py-2.5 rounded-xl transition-colors text-sm
                               {{ request()->routeIs('admin.tickets.*') ? 'bg-primary/10 text-primary font-bold' : 'text-gray-600 hover:bg-gray-100 hover:text-gray-900 font-medium' }}">
@@ -360,6 +417,8 @@
                             <span class="bg-red-500 text-white text-[10px] px-1.5 py-0.5 rounded-full mr-auto">@persian($openTickets)</span>
                         @endif
                     </a>
+                    @endif
+                    @if($_canComments)
                     <a href="{{ route('admin.comments.index') }}"
                        class="nav-item flex items-center gap-3 px-3 py-2.5 rounded-xl transition-colors text-sm
                               {{ request()->routeIs('admin.comments.*') ? 'bg-primary/10 text-primary font-bold' : 'text-gray-600 hover:bg-gray-100 hover:text-gray-900 font-medium' }}">
@@ -370,16 +429,21 @@
                             <span class="bg-red-500 text-white text-[10px] px-1.5 py-0.5 rounded-full mr-auto">@persian($pendingCommentsCount)</span>
                         @endif
                     </a>
+                    @endif
+                    @if($_canNewsletter)
                     <a href="{{ route('admin.newsletter.index') }}"
                        class="nav-item flex items-center gap-3 px-3 py-2.5 rounded-xl transition-colors text-sm
                               {{ request()->routeIs('admin.newsletter.*') ? 'bg-primary/10 text-primary font-bold' : 'text-gray-600 hover:bg-gray-100 hover:text-gray-900 font-medium' }}">
                         <span class="material-symbols-outlined text-[18px]">mail</span>
                         <span>خبرنامه</span>
                     </a>
+                    @endif
                 </div>
             </div>
+            @endif
 
             {{-- ── تنظیمات ── --}}
+            @if($_canSettings || $_canHomepage || $_canPages || $_canNotifSet || $_canSms || $_canPayments || $_canSitemap)
             <div x-data="{ open: {{ $isSettingsGroup ? 'true' : 'false' }} }">
                 <button @click="open = !open"
                         class="w-full flex items-center gap-3 px-3 py-2 mt-3 text-xs font-bold text-gray-400 uppercase tracking-wider hover:text-gray-600 transition-colors">
@@ -388,6 +452,7 @@
                     <span class="material-symbols-outlined text-[16px] mr-auto transition-transform" :class="open ? 'rotate-180' : ''">expand_more</span>
                 </button>
                 <div x-show="open" class="space-y-0.5 pr-3">
+                    @if($_canSettings)
                     <a href="{{ route('admin.settings.general') }}"
                        class="nav-item flex items-center gap-3 px-3 py-2.5 rounded-xl transition-colors text-sm
                               {{ request()->routeIs('admin.settings.general') ? 'bg-primary/10 text-primary font-bold' : 'text-gray-600 hover:bg-gray-100 hover:text-gray-900 font-medium' }}">
@@ -400,42 +465,55 @@
                         <span class="material-symbols-outlined text-[18px]">manage_history</span>
                         <span>تنظیمات سیستم</span>
                     </a>
+                    @endif
+                    @if($_canHomepage)
                     <a href="{{ route('admin.homepage.index') }}"
                        class="nav-item flex items-center gap-3 px-3 py-2.5 rounded-xl transition-colors text-sm
                               {{ request()->routeIs('admin.homepage.*') ? 'bg-primary/10 text-primary font-bold' : 'text-gray-600 hover:bg-gray-100 hover:text-gray-900 font-medium' }}">
                         <span class="material-symbols-outlined text-[18px]">dashboard_customize</span>
                         <span>صفحه اصلی</span>
                     </a>
+                    @endif
+                    @if($_isAdmin)
                     <a href="{{ route('admin.theme.index') }}"
                        class="nav-item flex items-center gap-3 px-3 py-2.5 rounded-xl transition-colors text-sm
                               {{ request()->routeIs('admin.theme.*') ? 'bg-primary/10 text-primary font-bold' : 'text-gray-600 hover:bg-gray-100 hover:text-gray-900 font-medium' }}">
                         <span class="material-symbols-outlined text-[18px]">style</span>
                         <span>هدر و فوتر</span>
                     </a>
+                    @endif
+                    @if($_canPages)
                     <a href="{{ route('admin.pages.index') }}"
                        class="nav-item flex items-center gap-3 px-3 py-2.5 rounded-xl transition-colors text-sm
                               {{ request()->routeIs('admin.pages.*') ? 'bg-primary/10 text-primary font-bold' : 'text-gray-600 hover:bg-gray-100 hover:text-gray-900 font-medium' }}">
                         <span class="material-symbols-outlined text-[18px]">article</span>
                         <span>مدیریت صفحات</span>
                     </a>
+                    @endif
+                    @if($_canNotifSet)
                     <a href="{{ route('admin.notification-settings.index') }}"
                        class="nav-item flex items-center gap-3 px-3 py-2.5 rounded-xl transition-colors text-sm
                               {{ request()->routeIs('admin.notification-settings.*') ? 'bg-primary/10 text-primary font-bold' : 'text-gray-600 hover:bg-gray-100 hover:text-gray-900 font-medium' }}">
                         <span class="material-symbols-outlined text-[18px]">notifications_active</span>
                         <span>تنظیمات اعلان‌ها</span>
                     </a>
+                    @endif
+                    @if($_canSms)
                     <a href="{{ route('admin.sms-gateways.index') }}"
                        class="nav-item flex items-center gap-3 px-3 py-2.5 rounded-xl transition-colors text-sm
                               {{ request()->routeIs('admin.sms-gateways.*') ? 'bg-primary/10 text-primary font-bold' : 'text-gray-600 hover:bg-gray-100 hover:text-gray-900 font-medium' }}">
                         <span class="material-symbols-outlined text-[18px]">sms</span>
                         <span>درگاه‌های پیامک</span>
                     </a>
+                    @endif
+                    @if($_canPayments)
                     <a href="{{ route('admin.payment-gateways.index') }}"
                        class="nav-item flex items-center gap-3 px-3 py-2.5 rounded-xl transition-colors text-sm
                               {{ request()->routeIs('admin.payment-gateways.*') ? 'bg-primary/10 text-primary font-bold' : 'text-gray-600 hover:bg-gray-100 hover:text-gray-900 font-medium' }}">
                         <span class="material-symbols-outlined text-[18px]">credit_card</span>
                         <span>درگاه‌های پرداخت</span>
                     </a>
+                    @endif
                     @if(Route::has('admin.email-settings.index'))
                     <a href="{{ route('admin.email-settings.index') }}"
                        class="nav-item flex items-center gap-3 px-3 py-2.5 rounded-xl transition-colors text-sm
@@ -444,6 +522,7 @@
                         <span>تنظیمات ایمیل</span>
                     </a>
                     @endif
+                    @if($_isAdmin)
                     <a href="{{ route('admin.update.index') }}"
                        class="nav-item flex items-center gap-3 px-3 py-2.5 rounded-xl transition-colors text-sm
                               {{ request()->routeIs('admin.update.*') ? 'bg-primary/10 text-primary font-bold' : 'text-gray-600 hover:bg-gray-100 hover:text-gray-900 font-medium' }}">
@@ -456,8 +535,18 @@
                         <span class="material-symbols-outlined text-[18px]">schedule</span>
                         <span>راه‌اندازی Cron Job</span>
                     </a>
+                    @endif
+                    @if($_canSitemap)
+                    <a href="{{ route('admin.sitemap.index') }}"
+                       class="nav-item flex items-center gap-3 px-3 py-2.5 rounded-xl transition-colors text-sm
+                              {{ request()->routeIs('admin.sitemap.*') ? 'bg-primary/10 text-primary font-bold' : 'text-gray-600 hover:bg-gray-100 hover:text-gray-900 font-medium' }}">
+                        <span class="material-symbols-outlined text-[18px]">map</span>
+                        <span>نقشه سایت</span>
+                    </a>
+                    @endif
                 </div>
             </div>
+            @endif
 
         </nav>
 

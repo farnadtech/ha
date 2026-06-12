@@ -192,7 +192,7 @@ class UserController extends Controller
 
     public function export(Request $request)
     {
-        $roleLabels = ['admin' => 'مدیر', 'seller' => 'فروشنده', 'buyer' => 'خریدار'];
+        $roleLabels = ['admin' => 'مدیر', 'staff' => 'کارمند', 'seller' => 'فروشنده', 'buyer' => 'خریدار'];
         $query = User::query()->where('is_site_account', false);
         if ($request->filled('role')) $query->where('role', $request->role);
         if ($request->filled('search')) {

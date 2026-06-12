@@ -27,6 +27,9 @@ class Kernel extends ConsoleKernel
         // Process expired suspensions every minute - mark as failed and release deposits
         $schedule->job(new \App\Jobs\ProcessExpiredSuspensions)->everyMinute();
         
+        // Generate sitemap daily
+        $schedule->job(new \App\Jobs\GenerateSitemap)->daily();
+        
         // Release auction payments daily
         //$schedule->command('auction:release-payments')->daily();
         

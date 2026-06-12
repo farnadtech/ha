@@ -96,6 +96,7 @@
                     <option value="">همه</option>
                     <option value="buyer" {{ request('role') === 'buyer' ? 'selected' : '' }}>خریدار</option>
                     <option value="seller" {{ request('role') === 'seller' ? 'selected' : '' }}>فروشنده</option>
+                    <option value="staff" {{ request('role') === 'staff' ? 'selected' : '' }}>کارمند</option>
                     <option value="admin" {{ request('role') === 'admin' ? 'selected' : '' }}>ادمین</option>
                 </select>
             </div>
@@ -151,6 +152,8 @@
                         <td class="px-6 py-4 whitespace-nowrap">
                             @if($user->role === 'admin')
                                 <span class="px-2 py-1 text-xs font-medium rounded-full bg-red-100 text-red-800">ادمین</span>
+                            @elseif($user->role === 'staff')
+                                <span class="px-2 py-1 text-xs font-medium rounded-full bg-purple-100 text-purple-800">کارمند</span>
                             @elseif($user->seller_status === 'active')
                                 <span class="px-2 py-1 text-xs font-medium rounded-full bg-green-100 text-green-800">خریدار-فروشنده</span>
                             @elseif($user->role === 'seller')
