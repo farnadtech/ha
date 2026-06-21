@@ -201,7 +201,7 @@
             $isAuctionGroup   = request()->routeIs('admin.listings.*') || request()->routeIs('admin.categories.*') || request()->routeIs('admin.category-attributes.*') || request()->routeIs('admin.bids.*');
             $isUsersGroup     = request()->routeIs('admin.users.*') || request()->routeIs('admin.sellers.*') || request()->routeIs('admin.store-name-requests.*') || request()->routeIs('admin.seller-reviews.*') || request()->routeIs('admin.staff.*');
             $isOrdersGroup    = request()->routeIs('admin.orders.*') || request()->routeIs('admin.financial-reports.*') || request()->routeIs('admin.withdrawals.*') || request()->routeIs('admin.shipping-methods.*') || request()->routeIs('admin.payment-transactions.*');
-            $isSupportGroup   = request()->routeIs('admin.tickets.*') || request()->routeIs('admin.comments.*') || request()->routeIs('admin.newsletter.*') || request()->routeIs('admin.notifications.*');
+            $isSupportGroup   = request()->routeIs('admin.tickets.*') || request()->routeIs('admin.comments.*') || request()->routeIs('admin.newsletter.*') || request()->routeIs('admin.notifications.*') || request()->routeIs('admin.messages.*');
             $isSettingsGroup  = request()->routeIs('admin.settings.*') || request()->routeIs('admin.homepage.*') || request()->routeIs('admin.theme.*') || request()->routeIs('admin.pages.*') || request()->routeIs('admin.notification-settings.*') || request()->routeIs('admin.sms-gateways.*') || request()->routeIs('admin.payment-gateways.*') || request()->routeIs('admin.sitemap.*');
             // Permission helpers for staff menu visibility
             $_isAdmin = auth()->user()->isAdmin();
@@ -219,6 +219,7 @@
             $_canTickets     = $_has('view_tickets', 'manage_tickets');
             $_canComments    = $_has('manage_comments');
             $_canNewsletter  = $_has('manage_comments'); // newsletter under support
+            $_canMessages    = $_isAdmin; // admin messages
             $_canSettings    = $_has('manage_settings');
             $_canHomepage    = $_has('manage_homepage');
             $_canPages       = $_has('manage_pages');
@@ -397,7 +398,7 @@
             @endif
 
             {{-- ── پشتیبانی ── --}}
-            @if($_canTickets || $_canComments || $_canNewsletter)
+            @if($_canTickets || $_canComments || $_canNewsletter || $_canMessages)
             <div x-data="{ open: {{ $isSupportGroup ? 'true' : 'false' }} }">
                 <button @click="open = !open"
                         class="w-full flex items-center gap-3 px-3 py-2 mt-3 text-xs font-bold text-gray-400 uppercase tracking-wider hover:text-gray-600 transition-colors">
@@ -436,6 +437,14 @@
                               {{ request()->routeIs('admin.newsletter.*') ? 'bg-primary/10 text-primary font-bold' : 'text-gray-600 hover:bg-gray-100 hover:text-gray-900 font-medium' }}">
                         <span class="material-symbols-outlined text-[18px]">mail</span>
                         <span>خبرنامه</span>
+                    </a>
+                    @endif
+                    @if($_canMessages)
+                    <a href="{{ route('admin.messages.index') }}"
+                       class="nav-item flex items-center gap-3 px-3 py-2.5 rounded-xl transition-colors text-sm
+                              {{ request()->routeIs('admin.messages.*') ? 'bg-primary/10 text-primary font-bold' : 'text-gray-600 hover:bg-gray-100 hover:text-gray-900 font-medium' }}">
+                        <span class="material-symbols-outlined text-[18px]">campaign</span>
+                        <span>پیام‌های عمومی</span>
                     </a>
                     @endif
                 </div>

@@ -177,6 +177,16 @@
                     <span class="bg-red-500 text-white text-[10px] px-1.5 py-0.5 rounded-full mr-auto">{{ $buyerDashUnread }}</span>
                 @endif
             </a>
+            <a class="flex items-center gap-3 px-4 py-3 text-gray-600 hover:text-primary hover:bg-gray-50 rounded-xl font-medium transition-colors group" href="{{ route('user.messages.index') }}">
+                <span class="material-symbols-outlined group-hover:text-primary transition-colors">campaign</span>
+                <span>پیام‌های مدیریت</span>
+                @php
+                    $buyerMsgUnread = \App\Models\AdminMessage::active()->forUser(auth()->user())->whereDoesntHave('readers', fn($q) => $q->where('user_id', auth()->id()))->count();
+                @endphp
+                @if($buyerMsgUnread > 0)
+                    <span class="bg-blue-500 text-white text-[10px] px-1.5 py-0.5 rounded-full mr-auto">{{ $buyerMsgUnread }}</span>
+                @endif
+            </a>
             
             <div class="pt-4 mt-4 border-t border-gray-200">
                 <a class="flex items-center gap-3 px-4 py-3 text-gray-600 hover:text-primary hover:bg-gray-50 rounded-xl font-medium transition-colors group" href="{{ route('home') }}">

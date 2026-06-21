@@ -30,9 +30,16 @@
     <!-- Header Section -->
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
         <div>
+            @php
+                $isEffectivelyEnded = $listing->status === 'active' && $listing->ends_at && \Carbon\Carbon::parse($listing->ends_at)->isPast();
+            @endphp
             <h2 class="text-2xl font-black text-gray-900 flex items-center gap-2">
                 {{ $listing->title }}
-                @if($listing->status === 'active')
+                @if($isEffectivelyEnded)
+                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-sm font-medium bg-gray-100 text-gray-800">
+                        پایان یافته (زمان گذشته)
+                    </span>
+                @elseif($listing->status === 'active')
                     <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-sm font-medium bg-green-100 text-green-800">
                         فعال
                     </span>
@@ -107,6 +114,14 @@
             <button onclick="confirmActivate()" class="px-4 py-2 bg-green-50 border border-green-200 text-green-700 rounded-lg hover:bg-green-100 flex items-center gap-2 text-sm font-medium transition-colors">
                 <span class="material-symbols-outlined text-[18px]">check_circle</span>
                 فعال‌سازی مجدد
+            </button>
+            @endif
+
+            {{-- دکمه تمدید مزایده - فقط برای مزایده‌های ناموفق بدون شرکت‌کننده --}}
+            @if($listing->status === 'failed' || ($listing->status === 'ended' && $listing->bids()->count() === 0) || ($isEffectivelyEnded && $listing->bids()->count() === 0))
+            <button onclick="confirmRenew()" class="px-4 py-2 bg-green-500 border border-green-600 text-white rounded-lg hover:bg-green-600 flex items-center gap-2 text-sm font-medium transition-colors">
+                <span class="material-symbols-outlined text-[18px]">autorenew</span>
+                تمدید و انتشار مجدد
             </button>
             @endif
 
@@ -568,7 +583,7 @@
                         <span class="material-symbols-outlined text-primary">tune</span>
                         تنظیمات مزایده
                     </h3>
-                    <button onclick="saveAuctionSettings()" class="text-sm text-primary font-bold hover:underline">
+                    <button onclick="saveAuctionSettings()" class="px-5 py-2 bg-primary text-white text-sm font-bold rounded-xl hover:bg-blue-700 shadow-sm hover:shadow-md transition-all">
                         ذخیره تغییرات
                     </button>
                 </div>
@@ -606,17 +621,20 @@
                             </div>
                         </div>
                         
+                        @if($listing->reserve_price)
                         <div class="space-y-2">
                             <label class="text-xs font-bold text-gray-700">قیمت رزرو (تومان)</label>
                             <div class="relative">
                                 <input type="text" 
                                        name="reserve_price" 
                                        id="reserve_price"
-                                       value="{{ $listing->reserve_price ? number_format($listing->reserve_price) : '' }}"
+                                       value="{{ number_format($listing->reserve_price) }}"
                                        class="w-full bg-gray-50 border-gray-200 rounded-xl text-sm font-bold text-left pl-10 focus:ring-primary focus:border-primary">
                                 <span class="absolute left-3 top-2.5 text-gray-400 text-xs">IRT</span>
                             </div>
+                            <p class="text-[10px] text-gray-400 mt-1">حداقل قیمتی که باید رسید شود تا مزایده موفق باشد</p>
                         </div>
+                        @endif
                         
                         <div class="space-y-2">
                             <label class="text-xs font-bold text-gray-700">گام افزایش (تومان)</label>
@@ -1247,11 +1265,18 @@ function saveAuctionSettings() {
         formData.set('auto_extend', '1');
     }
     
-    // Remove commas from numbers
+    // Remove commas from numbers and handle empty values
     ['starting_price', 'reserve_price', 'bid_increment', 'buy_now_price', 'deposit_amount'].forEach(field => {
         const value = formData.get(field);
         if (value) {
-            formData.set(field, value.replace(/,/g, ''));
+            const cleaned = value.replace(/,/g, '');
+            if (cleaned === '' || cleaned === '0') {
+                formData.delete(field);
+            } else {
+                formData.set(field, cleaned);
+            }
+        } else {
+            formData.delete(field);
         }
     });
     
@@ -1428,6 +1453,81 @@ function confirmDeleteListing() {
             .catch(error => handleFetchError(error, 'خطا در حذف آگهی'));
         }
     );
+}
+
+function confirmRenew() {
+    // Create renewal modal with Persian date picker
+    const modalHtml = `
+        <div id="renewModal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50" style="display: flex;">
+            <div class="bg-white rounded-2xl p-6 max-w-md w-full mx-4 shadow-2xl">
+                <div class="flex items-center gap-3 mb-4">
+                    <div class="w-12 h-12 bg-green-100 rounded-full flex items-center justify-center">
+                        <span class="material-symbols-outlined text-green-600 text-2xl">autorenew</span>
+                    </div>
+                    <h3 class="text-lg font-bold text-gray-900">تمدید و انتشار مجدد آگهی</h3>
+                </div>
+                <p class="text-sm text-gray-600 mb-4">این آگهی پایان یافته و با تمدید آن، وضعیت به فعال تغییر کرده و زمان پایان جدید تنظیم می‌شود.</p>
+                <div class="mb-4">
+                    <label class="block text-sm font-medium text-gray-700 mb-2">زمان پایان جدید</label>
+                    <input type="text" id="renewEndsAt" class="persian-datepicker-input w-full border border-gray-300 rounded-lg p-3 text-sm focus:ring-2 focus:ring-green-500 focus:border-green-500" placeholder="انتخاب تاریخ و زمان" autocomplete="off" required>
+                </div>
+                <div class="flex gap-3">
+                    <button onclick="submitRenew()" class="flex-1 px-4 py-2.5 bg-green-500 text-white rounded-lg hover:bg-green-600 font-medium transition-colors">
+                        تمدید آگهی
+                    </button>
+                    <button onclick="closeRenewModal()" class="flex-1 px-4 py-2.5 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 font-medium transition-colors">
+                        انصراف
+                    </button>
+                </div>
+            </div>
+        </div>
+    `;
+    
+    document.body.insertAdjacentHTML('beforeend', modalHtml);
+    
+    // Initialize Persian date picker
+    const renewInput = document.getElementById('renewEndsAt');
+    if (renewInput) {
+        new PersianDatePicker(renewInput, {
+            minDate: 'today'
+        });
+    }
+}
+
+function closeRenewModal() {
+    const modal = document.getElementById('renewModal');
+    if (modal) modal.remove();
+}
+
+function submitRenew() {
+    const newEndsAt = document.getElementById('renewEndsAt').value;
+    
+    if (!newEndsAt) {
+        showNotification('لطفاً زمان پایان جدید را مشخص کنید', 'error');
+        return;
+    }
+    
+    closeRenewModal();
+    
+    fetch(`{{ route('admin.listings.renew', $listing) }}`, {
+        method: 'POST',
+        headers: {
+            'X-CSRF-TOKEN': '{{ csrf_token() }}',
+            'Content-Type': 'application/json',
+            'Accept': 'application/json'
+        },
+        body: JSON.stringify({ new_ends_at: newEndsAt })
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            showNotification('آگهی با موفقیت تمدید شد', 'success');
+            setTimeout(() => location.reload(), 1500);
+        } else {
+            showNotification(data.message || 'خطا در تمدید آگهی', 'error');
+        }
+    })
+    .catch(error => handleFetchError(error, 'خطا در تمدید آگهی'));
 }
 
 function confirmApprove() {

@@ -21,6 +21,16 @@ class DemoMode
                 return $next($request);
             }
 
+            // عملیات خواندنی مانند علامت‌گذاری پیام‌ها به عنوان خوانده شده مجاز است
+            $allowedRoutes = [
+                'user.messages.mark-all-read',
+                'user.notifications.mark-all-read',
+                'admin.notifications.mark-all-read',
+            ];
+            if ($request->route() && in_array($request->route()->getName(), $allowedRoutes)) {
+                return $next($request);
+            }
+
             if ($request->expectsJson() || $request->ajax()) {
                 return response()->json([
                     'message' => 'در حساب دمو امکان تغییر وجود ندارد.',

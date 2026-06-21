@@ -169,7 +169,12 @@
                             </a>
                         </td>
                         <td class="px-6 py-4 whitespace-nowrap">
-                            @if($listing->status === 'pending' && !$listing->approved_at)
+                            @php
+                                $isEffectivelyEnded = $listing->status === 'active' && $listing->ends_at && \Carbon\Carbon::parse($listing->ends_at)->isPast();
+                            @endphp
+                            @if($isEffectivelyEnded)
+                                <span class="px-2 py-1 text-xs font-medium rounded-full bg-gray-100 text-gray-800">پایان یافته (زمان گذشته)</span>
+                            @elseif($listing->status === 'pending' && !$listing->approved_at)
                                 <span class="px-2 py-1 text-xs font-medium rounded-full bg-yellow-100 text-yellow-800">منتظر تایید ادمین</span>
                             @elseif($listing->status === 'active')
                                 <span class="px-2 py-1 text-xs font-medium rounded-full bg-green-100 text-green-800">فعال</span>

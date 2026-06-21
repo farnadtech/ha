@@ -204,6 +204,11 @@ Route::middleware('auth')->group(function () {
     Route::get('/notifications/{id}/read', [\App\Http\Controllers\NotificationController::class, 'markAsRead'])->name('user.notifications.read');
     Route::post('/notifications/mark-all-read', [\App\Http\Controllers\NotificationController::class, 'markAllAsRead'])->name('user.notifications.mark-all-read');
     
+    // User Admin Messages
+    Route::get('/messages', [\App\Http\Controllers\UserMessageController::class, 'index'])->name('user.messages.index');
+    Route::get('/messages/{message}', [\App\Http\Controllers\UserMessageController::class, 'show'])->name('user.messages.show');
+    Route::post('/messages/mark-all-read', [\App\Http\Controllers\UserMessageController::class, 'markAllRead'])->name('user.messages.mark-all-read');
+    
     // Admin Routes
     Route::prefix('admin')->middleware('admin')->group(function () {
         Route::get('/dashboard', [AdminController::class, 'dashboard'])->name('admin.dashboard');
@@ -296,6 +301,7 @@ Route::middleware('auth')->group(function () {
         Route::get('/listings/{listing}/manage', [AdminListingController::class, 'manage'])->name('admin.listings.manage');
         Route::put('/listings/{listing}/settings', [AdminListingController::class, 'updateSettings'])->name('admin.listings.settings');
         Route::post('/listings/{listing}/end-early', [AdminListingController::class, 'endEarly'])->name('admin.listings.end-early');
+        Route::post('/listings/{listing}/renew', [AdminListingController::class, 'renew'])->name('admin.listings.renew');
         Route::post('/listings/{listing}/suspend', [AdminListingController::class, 'suspend'])->name('admin.listings.suspend');
         Route::post('/listings/{listing}/activate', [AdminListingController::class, 'activate'])->name('admin.listings.activate');
         Route::post('/listings/{listing}/approve', [AdminListingController::class, 'approve'])->name('admin.listings.approve');
@@ -354,6 +360,14 @@ Route::middleware('auth')->group(function () {
         Route::get('/notifications/recent', [\App\Http\Controllers\Admin\NotificationController::class, 'getRecent'])->name('admin.notifications.recent');
         Route::get('/notifications/read/{id}', [\App\Http\Controllers\Admin\NotificationController::class, 'markAsRead'])->name('admin.notifications.read');
         Route::post('/notifications/mark-all-read', [\App\Http\Controllers\Admin\NotificationController::class, 'markAllAsRead'])->name('admin.notifications.mark-all-read');
+        
+        // Admin Messages
+        Route::get('/messages', [\App\Http\Controllers\Admin\AdminMessageController::class, 'index'])->name('admin.messages.index');
+        Route::get('/messages/create', [\App\Http\Controllers\Admin\AdminMessageController::class, 'create'])->name('admin.messages.create');
+        Route::post('/messages', [\App\Http\Controllers\Admin\AdminMessageController::class, 'store'])->name('admin.messages.store');
+        Route::get('/messages/{message}', [\App\Http\Controllers\Admin\AdminMessageController::class, 'show'])->name('admin.messages.show');
+        Route::post('/messages/{message}/toggle', [\App\Http\Controllers\Admin\AdminMessageController::class, 'toggle'])->name('admin.messages.toggle');
+        Route::delete('/messages/{message}', [\App\Http\Controllers\Admin\AdminMessageController::class, 'destroy'])->name('admin.messages.destroy');
         
         // Comments & Questions Management
         Route::get('/comments', [\App\Http\Controllers\Admin\CommentController::class, 'index'])->name('admin.comments.index');

@@ -1040,6 +1040,120 @@ class ListingController extends Controller
         }
     }
 
+    /**
+     * تمدید مزایده پایان یافته ناموفق
+     */
+    public function renew(Listing $listing)
+    {
+        try {
+            // فقط مزایده‌های پایان یافته یا ناموفق یا فعال با زمان گذشته قابل تمدید هستند
+            $isEffectivelyEnded = $listing->status === 'active' && $listing->ends_at && \Carbon\Carbon::parse($listing->ends_at)->isPast();
+            if (!in_array($listing->status, ['ended', 'failed', 'completed']) && !$isEffectivelyEnded) {
+                if (request()->expectsJson()) {
+                    return response()->json([
+                        'success' => false, 
+                        'message' => 'فقط مزایده‌های پایان یافته یا ناموفق قابل تمدید هستند.'
+                    ], 422);
+                }
+                return back()->with('error', 'فقط مزایده‌های پایان یافته یا ناموفق قابل تمدید هستند.');
+            }
+
+            // Convert Persian date to Gregorian before validation
+            $dateFields = ['new_ends_at', 'new_starts_at'];
+            foreach ($dateFields as $field) {
+                if (request()->filled($field)) {
+                    $persianDate = request()->input($field);
+                    if (preg_match('/^(\d{4})\/(\d{1,2})\/(\d{1,2})\s+(\d{1,2}):(\d{1,2})$/', $persianDate, $matches)) {
+                        $jy = (int)$matches[1];
+                        $jm = (int)$matches[2];
+                        $jd = (int)$matches[3];
+                        $hour = (int)$matches[4];
+                        $minute = (int)$matches[5];
+                        $gregorian = \Morilog\Jalali\CalendarUtils::toGregorian($jy, $jm, $jd);
+                        $gregorianDate = sprintf('%04d-%02d-%02d %02d:%02d:00', $gregorian[0], $gregorian[1], $gregorian[2], $hour, $minute);
+                        request()->merge([$field => $gregorianDate]);
+                    }
+                }
+            }
+
+            $validated = request()->validate([
+                'new_ends_at' => 'required|date|after:now',
+                'new_starts_at' => 'nullable|date|before:new_ends_at',
+            ]);
+
+            $newStartsAt = $validated['new_starts_at'] ?? now();
+            $newEndsAt = $validated['new_ends_at'];
+
+            // ریست کردن وضعیت مزایده
+            $listing->update([
+                'status' => 'active',
+                'starts_at' => $newStartsAt,
+                'ends_at' => $newEndsAt,
+                'current_price' => $listing->starting_price,
+                'highest_bidder_id' => null,
+                'current_winner_id' => null,
+                'finalization_deadline' => null,
+            ]);
+
+            // پاک کردن bids قبلی
+            $listing->bids()->delete();
+
+            // پاک کردن participations قبلی و آزاد کردن سپرده‌ها
+            $participations = $listing->participations;
+            foreach ($participations as $participation) {
+                if ($participation->deposit_status === 'paid') {
+                    $this->walletService->releaseDeposit(
+                        $participation->user,
+                        $participation->deposit_amount,
+                        $listing
+                    );
+                }
+            }
+            $listing->participations()->delete();
+
+            \App\Models\AdminActionLog::create([
+                'listing_id' => $listing->id,
+                'admin_id' => auth()->id(),
+                'action' => 'renew',
+                'description' => 'مزایده تمدید شد - پایان جدید: ' . $newEndsAt,
+                'icon' => 'update'
+            ]);
+
+            // ارسال نوتیفیکیشن به فروشنده
+            try {
+                \App\Models\Notification::create([
+                    'user_id' => $listing->seller_id,
+                    'type' => 'listing_renewed',
+                    'title' => 'مزایده شما تمدید شد',
+                    'message' => sprintf('مزایده "%s" توسط مدیریت تمدید شد. زمان پایان جدید: %s', 
+                        $listing->title, 
+                        \App\Services\JalaliDateService::toJalali($newEndsAt, 'Y/m/d H:i')
+                    ),
+                    'icon' => 'update',
+                    'color' => 'blue',
+                    'link' => route('listings.show', $listing),
+                    'is_read' => false,
+                ]);
+            } catch (\Exception $e) {
+                \Log::error('Failed to send renewal notification: ' . $e->getMessage());
+            }
+
+            if (request()->expectsJson()) {
+                return response()->json([
+                    'success' => true, 
+                    'message' => 'مزایده با موفقیت تمدید شد.'
+                ]);
+            }
+
+            return back()->with('success', 'مزایده با موفقیت تمدید شد.');
+        } catch (\Exception $e) {
+            if (request()->expectsJson()) {
+                return response()->json(['success' => false, 'message' => $e->getMessage()], 500);
+            }
+            return back()->with('error', $e->getMessage());
+        }
+    }
+
     public function export(Request $request)
     {
         $statusLabels = [

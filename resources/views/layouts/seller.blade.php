@@ -132,6 +132,16 @@
                     <span class="bg-red-500 text-white text-[10px] px-1.5 py-0.5 rounded-full mr-auto">@persian($unreadTickets)</span>
                 @endif
             </a>
+            <a class="flex items-center gap-3 px-4 py-3 {{ request()->routeIs('user.messages.*') ? 'text-primary bg-primary/5 font-bold' : 'text-gray-600 hover:text-primary hover:bg-gray-50 font-medium' }} rounded-xl transition-colors group" href="{{ route('user.messages.index') }}">
+                <span class="material-symbols-outlined {{ request()->routeIs('user.messages.*') ? '' : 'group-hover:text-primary transition-colors' }}">campaign</span>
+                <span>پیام‌های مدیریت</span>
+                @php
+                    $sellerAdminUnread = \App\Models\AdminMessage::active()->forUser(auth()->user())->whereDoesntHave('readers', fn($q) => $q->where('user_id', auth()->id()))->count();
+                @endphp
+                @if($sellerAdminUnread > 0)
+                    <span class="bg-blue-500 text-white text-[10px] px-1.5 py-0.5 rounded-full mr-auto">@persian($sellerAdminUnread)</span>
+                @endif
+            </a>
             <a class="flex items-center gap-3 px-4 py-3 {{ request()->routeIs('stores.edit') ? 'text-primary bg-primary/5 font-bold' : 'text-gray-600 hover:text-primary hover:bg-gray-50 font-medium' }} rounded-xl transition-colors group" href="{{ route('stores.edit') }}">
                 <span class="material-symbols-outlined {{ request()->routeIs('stores.edit') ? '' : 'group-hover:text-primary transition-colors' }}">store</span>
                 <span>تنظیمات فروشگاه</span>
