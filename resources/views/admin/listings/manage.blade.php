@@ -583,7 +583,7 @@
                         <span class="material-symbols-outlined text-primary">tune</span>
                         تنظیمات مزایده
                     </h3>
-                    <button onclick="saveAuctionSettings()" class="px-5 py-2 bg-primary text-white text-sm font-bold rounded-xl hover:bg-blue-700 shadow-sm hover:shadow-md transition-all">
+                    <button onclick="saveAuctionSettings()" class="px-6 py-2.5 bg-primary text-white text-sm font-bold rounded-xl hover:bg-blue-700 shadow-sm hover:shadow-md transition-all">
                         ذخیره تغییرات
                     </button>
                 </div>
