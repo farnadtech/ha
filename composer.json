@@ -6,6 +6,7 @@
     "license": "MIT",
     "require": {
         "php": "^8.1",
+        "barryvdh/laravel-dompdf": "^3.1",
         "farayaz/larapay": "^1.30",
         "guzzlehttp/guzzle": "^7.2",
         "kavenegar/php": "^1.2",
@@ -15,8 +16,9 @@
         "livewire/livewire": "3.0",
         "melipayamak/laravel": "1.0.0",
         "melipayamak/php": "^1.0",
-        "monolog/monolog": "^2.0",
+        "monolog/monolog": "^3.0",
         "morilog/jalali": "^3.5",
+        "mpdf/mpdf": "^8.3",
         "tzsk/sms": "^9.0"
     },
     "require-dev": {

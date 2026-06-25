@@ -162,6 +162,14 @@ class WalletController extends Controller
     public function withdraw(Request $request)
     {
         $user = auth()->user();
+        
+        // Check if user is buyer and requires KYC Stage 2
+        if ($user->role === 'buyer' && !$user->hasApprovedKyc()) {
+            return redirect()
+                ->route('kyc.show')
+                ->with('error', 'برای ثبت درخواست برداشت، ابتدا باید فرایند احراز هویت مرحله دوم را تکمیل کنید.');
+        }
+        
         $wallet = $user->wallet;
         $minWithdraw = \App\Models\SiteSetting::get('wallet_min_withdraw', 50000);
 

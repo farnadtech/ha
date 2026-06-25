@@ -48,41 +48,46 @@
     .hover\:bg-primary-hover:hover { background-color: var(--color-primary-hover) !important; }
     .focus\:border-primary:focus { border-color: var(--color-primary) !important; }
     .shadow-blue-500\/30 { box-shadow: 0 4px 14px color-mix(in srgb, var(--color-primary) 30%, transparent) !important; }
+    :root { --color-primary-rgb: {{ hexdec(substr($primaryColor, 1, 2)) }}, {{ hexdec(substr($primaryColor, 3, 2)) }}, {{ hexdec(substr($primaryColor, 5, 2)) }}; }
+    .btn-primary-dyn { background: linear-gradient(135deg, var(--color-primary), var(--color-primary-hover)); color: #fff; transition: all 0.2s; }
+    .btn-primary-dyn:hover { box-shadow: 0 4px 15px rgba(var(--color-primary-rgb), 0.35); transform: translateY(-1px); }
+    .link-primary-dyn { color: var(--color-primary); } .link-primary-dyn:hover { color: var(--color-primary-hover); }
+    .focus-ring-primary:focus { outline: none; box-shadow: 0 0 0 3px rgba(var(--color-primary-rgb), 0.2); border-color: var(--color-primary); }
     </style>
 </head>
-<body class="bg-gray-50 text-gray-900 antialiased min-h-screen flex items-center justify-center p-4">
-    <div class="bg-white rounded-3xl shadow-2xl w-full max-w-md p-8 sm:p-12">
+<body class="bg-surface-50 text-surface-800 antialiased min-h-screen flex items-center justify-center p-4">
+    <div class="bg-white/90 backdrop-blur-xl rounded-3xl shadow-xl-premium w-full max-w-md p-8 sm:p-12 border border-surface-200/40">
 
         {{-- لوگو --}}
         <div style="display:flex; flex-direction:row; align-items:center; justify-content:center; gap:12px; margin-bottom:2rem; width:100%; direction:ltr;">
             @if($siteLogo)
                 <img src="{{ rtrim(config('app.url'), '/') . '/storage/' . $siteLogo }}" alt="{{ $siteName }}" class="h-10 w-auto object-contain">
             @else
-                <div class="w-10 h-10 rounded-xl flex items-center justify-center" style="background-color: color-mix(in srgb, var(--color-primary) 10%, transparent);">
-                    <span class="material-symbols-outlined text-2xl" style="color: var(--color-primary);">{{ $siteIcon }}</span>
+                <div class="w-11 h-11 rounded-2xl flex items-center justify-center btn-primary-dyn shadow-lg">
+                    <span class="material-symbols-outlined text-2xl text-white">{{ $siteIcon }}</span>
                 </div>
             @endif
             <h1 class="text-xl font-black tracking-tight" style="color: var(--color-primary);">{{ $siteName }}</h1>
         </div>
 
         <div class="mb-8 text-center">
-            <div class="w-16 h-16 rounded-2xl flex items-center justify-center mx-auto mb-4 bg-primary\/10">
-                <span class="material-symbols-outlined text-4xl text-primary">lock_reset</span>
+            <div class="w-16 h-16 btn-primary-dyn rounded-2xl flex items-center justify-center text-white mx-auto mb-4 shadow-lg">
+                <span class="material-symbols-outlined text-4xl">lock_reset</span>
             </div>
-            <h2 class="text-2xl font-bold text-gray-900 mb-2">فراموشی رمز عبور</h2>
-            <p class="text-sm text-gray-500">شماره موبایل یا ایمیل خود را وارد کنید تا کد تایید ارسال شود</p>
+            <h2 class="text-2xl font-bold text-surface-900 mb-2">فراموشی رمز عبور</h2>
+            <p class="text-sm text-surface-500">شماره موبایل یا ایمیل خود را وارد کنید تا کد تایید ارسال شود</p>
         </div>
 
         @if(session('status'))
-            <div class="bg-green-50 border-r-4 border-green-500 rounded-lg p-4 mb-6">
-                <p class="text-sm text-green-700 font-medium">{{ session('status') }}</p>
+            <div class="bg-emerald-50 border-r-4 border-emerald-400 rounded-2xl p-4 mb-6">
+                <p class="text-sm text-emerald-700 font-medium">{{ session('status') }}</p>
             </div>
         @endif
 
         @if($errors->any())
-            <div class="bg-red-50 border-r-4 border-red-500 rounded-lg p-4 mb-6">
+            <div class="bg-rose-50 border-r-4 border-rose-400 rounded-2xl p-4 mb-6">
                 @foreach($errors->all() as $error)
-                    <p class="text-sm text-red-700 font-medium">{{ $error }}</p>
+                    <p class="text-sm text-rose-700 font-medium">{{ $error }}</p>
                 @endforeach
             </div>
         @endif
@@ -90,34 +95,34 @@
         <form action="{{ route('password.otp.send') }}" method="POST" class="space-y-5">
             @csrf
             <div>
-                <label class="block text-sm font-medium text-gray-700 mb-1">شماره موبایل یا ایمیل</label>
+                <label class="block text-sm font-semibold text-surface-700 mb-1.5">شماره موبایل یا ایمیل</label>
                 <div class="relative">
-                    <input class="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:border-primary transition-colors pl-10"
+                    <input class="w-full px-4 py-3 bg-surface-50 border border-surface-200 rounded-2xl focus-ring-primary transition-colors pl-10"
                            name="identifier"
                            value="{{ old('identifier') }}"
                            placeholder="09123456789 یا example@email.com"
                            type="text"
                            required/>
-                    <span class="material-symbols-outlined absolute left-3 top-3.5 text-gray-400">person</span>
+                    <span class="material-symbols-outlined absolute left-3 top-3.5 text-surface-400">person</span>
                 </div>
             </div>
 
             <button type="submit"
-                    class="w-full bg-primary text-white font-bold py-3.5 rounded-xl shadow-blue-500\/30 transition-all transform active:scale-[0.98] flex items-center justify-center gap-2">
+                    class="w-full btn-primary-dyn font-bold py-3.5 rounded-2xl shadow-lg transition-all transform active:scale-[0.98] flex items-center justify-center gap-2">
                 <span>ارسال کد تایید</span>
                 <span class="material-symbols-outlined text-lg">send</span>
             </button>
         </form>
 
-        <div class="mt-6 pt-6 border-t border-gray-100 text-center">
-            <a href="{{ route('login') }}" class="text-sm font-bold text-primary flex items-center justify-center gap-1">
+        <div class="mt-6 pt-6 border-t border-surface-100 text-center">
+            <a href="{{ route('login') }}" class="text-sm font-bold link-primary-dyn flex items-center justify-center gap-1">
                 <span class="material-symbols-outlined text-base">arrow_back</span>
                 بازگشت به صفحه ورود
             </a>
         </div>
 
         <div class="mt-8 text-center">
-            <p class="text-xs text-gray-400">© {{ date('Y') }} {{ $siteName }} - تمامی حقوق محفوظ است</p>
+            <p class="text-xs text-surface-400">© {{ date('Y') }} {{ $siteName }} - تمامی حقوق محفوظ است</p>
         </div>
     </div>
 </body>

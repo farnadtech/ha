@@ -16,7 +16,7 @@
     $allListings = $listings;
 @endphp
 
-<div class="w-full max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-12">
+<div class="w-full max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-16">
 
 @foreach($blocks as $block)
 @if(!($block['enabled'] ?? true)) @continue @endif
@@ -75,7 +75,7 @@
 @php $showSideBanners = isset($cfg['show_side_banners']) ? (bool)$cfg['show_side_banners'] : true; @endphp
 <section class="grid grid-cols-1 {{ $showSideBanners ? 'lg:grid-cols-12' : '' }} gap-6 h-auto lg:h-[480px]">
     {{-- اسلایدر اصلی --}}
-    <div class="{{ $showSideBanners ? 'lg:col-span-8' : 'col-span-full' }} relative rounded-2xl overflow-hidden"
+    <div class="{{ $showSideBanners ? 'lg:col-span-8' : 'col-span-full' }} relative rounded-3xl overflow-hidden shadow-xl-premium"
          style="background-color: {{ $lBg }}">
 
         @if($heroListings->isNotEmpty())
@@ -118,8 +118,8 @@
                         </span>
                     </div>
                     <a href="{{ route('listings.show', $listing) }}"
-                       style="display:inline-flex; align-items:center; gap:.5rem; background:white; color:#1e40af; padding:.6rem 1.5rem; border-radius:.75rem; font-weight:700; font-size:.95rem; text-decoration:none; transition:transform .2s;"
-                       onmouseover="this.style.transform='scale(1.03)'" onmouseout="this.style.transform='scale(1)'">
+                       style="display:inline-flex; align-items:center; gap:.5rem; background:linear-gradient(135deg, #4f46e5, #7c3aed); color:white; padding:.7rem 1.75rem; border-radius:1rem; font-weight:700; font-size:.95rem; text-decoration:none; transition:all .3s; box-shadow:0 4px 16px -2px rgb(79 70 229 / 0.3);"
+                       onmouseover="this.style.transform='translateY(-2px)';this.style.boxShadow='0 8px 24px -4px rgb(79 70 229 / 0.4)'" onmouseout="this.style.transform='translateY(0)';this.style.boxShadow='0 4px 16px -2px rgb(79 70 229 / 0.3)'">
                         شرکت در مزایده
                         <span class="material-symbols-outlined" style="font-size:18px; transform:scaleX(-1);">arrow_right_alt</span>
                     </a>
@@ -131,14 +131,14 @@
             @if($heroListings->count() > 1)
             <button onclick="slideHero('{{ $sliderId }}', -1)"
                     class="hero-nav-btn hero-nav-prev"
-                    style="position:absolute; top:1rem; left:1rem; z-index:30; background:rgba(255,255,255,.2); backdrop-filter:blur(4px); border:none; color:white; width:44px; height:44px; border-radius:50%; cursor:pointer; display:flex; align-items:center; justify-content:center; transition:background .2s;"
-                    onmouseover="this.style.background='rgba(255,255,255,.4)'" onmouseout="this.style.background='rgba(255,255,255,.2)'">
+                    style="position:absolute; top:1rem; left:1rem; z-index:30; background:rgba(255,255,255,.15); backdrop-filter:blur(12px) saturate(180%); border:1px solid rgba(255,255,255,.2); color:white; width:44px; height:44px; border-radius:50%; cursor:pointer; display:flex; align-items:center; justify-content:center; transition:all .3s;"
+                    onmouseover="this.style.background='rgba(255,255,255,.3)';this.style.transform='scale(1.05)'" onmouseout="this.style.background='rgba(255,255,255,.15)';this.style.transform='scale(1)'">
                 <span class="material-symbols-outlined hero-arrow-icon" style="font-size:22px;">chevron_left</span>
             </button>
             <button onclick="slideHero('{{ $sliderId }}', 1)"
                     class="hero-nav-btn hero-nav-next"
-                    style="position:absolute; top:1rem; left:4rem; z-index:30; background:rgba(255,255,255,.2); backdrop-filter:blur(4px); border:none; color:white; width:44px; height:44px; border-radius:50%; cursor:pointer; display:flex; align-items:center; justify-content:center; transition:background .2s;"
-                    onmouseover="this.style.background='rgba(255,255,255,.4)'" onmouseout="this.style.background='rgba(255,255,255,.2)'">
+                    style="position:absolute; top:1rem; left:4rem; z-index:30; background:rgba(255,255,255,.15); backdrop-filter:blur(12px) saturate(180%); border:1px solid rgba(255,255,255,.2); color:white; width:44px; height:44px; border-radius:50%; cursor:pointer; display:flex; align-items:center; justify-content:center; transition:all .3s;"
+                    onmouseover="this.style.background='rgba(255,255,255,.3)';this.style.transform='scale(1.05)'" onmouseout="this.style.background='rgba(255,255,255,.15)';this.style.transform='scale(1)'">
                 <span class="material-symbols-outlined hero-arrow-icon" style="font-size:22px;">chevron_right</span>
             </button>
 
@@ -154,7 +154,7 @@
 
             {{-- عنوان بخش --}}
             <div style="position:absolute; top:1rem; right:1rem; z-index:30;">
-                <span style="background:rgba(0,0,0,.4); backdrop-filter:blur(4px); color:white; padding:.3rem .8rem; border-radius:.5rem; font-size:.8rem; font-weight:600;">
+                <span style="background:rgba(255,255,255,.15); backdrop-filter:blur(12px) saturate(180%); border:1px solid rgba(255,255,255,.2); color:white; padding:.4rem 1rem; border-radius:.75rem; font-size:.8rem; font-weight:600;">
                     {{ $lTitle }}
                 </span>
             </div>
@@ -185,23 +185,23 @@
         $b2Img   = $cfg['side_banner2_image']  ?? null;
     @endphp
     <div class="lg:col-span-4 flex flex-col gap-6">
-        <a href="{{ $b1Url ?: route('listings.index') }}" class="flex-1 relative rounded-2xl overflow-hidden flex items-center group" style="background-color: {{ $b1Bg }}; min-height:0;">
-            <div class="flex-1 p-5 z-10 min-w-0">
-                <span class="font-bold text-sm block mb-1" style="color: {{ $b1Color }}">{{ $b1Tag }}</span>
-                <h3 class="text-lg font-black text-gray-900 mb-1 leading-tight">{{ $b1Title }}</h3>
+        <a href="{{ $b1Url ?: route('listings.index') }}" class="flex-1 relative rounded-3xl overflow-hidden flex items-center group shadow-soft hover:shadow-medium transition-all duration-300" style="background-color: {{ $b1Bg }}; min-height:0;">
+            <div class="flex-1 p-6 z-10 min-w-0">
+                <span class="font-bold text-sm block mb-1.5" style="color: {{ $b1Color }}">{{ $b1Tag }}</span>
+                <h3 class="text-lg font-black text-gray-900 mb-1.5 leading-tight">{{ $b1Title }}</h3>
                 <p class="text-gray-600 text-sm mb-3 line-clamp-2">{{ $b1Desc }}</p>
-                <span class="font-bold text-sm flex items-center gap-1" style="color: {{ $b1Color }}">مشاهده <span class="material-symbols-outlined text-sm rtl:rotate-180">chevron_right</span></span>
+                <span class="font-bold text-sm flex items-center gap-1 group-hover:gap-2 transition-all" style="color: {{ $b1Color }}">مشاهده <span class="material-symbols-outlined text-sm rtl:rotate-180">chevron_right</span></span>
             </div>
-            @if($b1Img)<div style="width:140px; flex-shrink:0; align-self:stretch; display:flex; align-items:center; justify-content:center; padding:4px; overflow:hidden;"><img src="{{ url('storage/' . $b1Img) }}" alt="{{ $b1Title }}" style="max-width:100%; max-height:100%; width:auto; height:auto; object-fit:contain; display:block;"></div>@endif
+            @if($b1Img)<div style="width:140px; flex-shrink:0; align-self:stretch; display:flex; align-items:center; justify-content:center; padding:4px; overflow:hidden;"><img src="{{ url('storage/' . $b1Img) }}" alt="{{ $b1Title }}" style="max-width:100%; max-height:100%; width:auto; height:auto; object-fit:contain; display:block; transition:transform .5s;" class="group-hover:scale-105"></div>@endif
         </a>
-        <a href="{{ $b2Url ?: route('listings.index') }}" class="flex-1 relative rounded-2xl overflow-hidden flex items-center group" style="background-color: {{ $b2Bg }}; min-height:0;">
-            <div class="flex-1 p-5 z-10 min-w-0">
-                <span class="font-bold text-sm block mb-1" style="color: {{ $b2Color }}">{{ $b2Tag }}</span>
-                <h3 class="text-lg font-black text-gray-900 mb-1 leading-tight">{{ $b2Title }}</h3>
+        <a href="{{ $b2Url ?: route('listings.index') }}" class="flex-1 relative rounded-3xl overflow-hidden flex items-center group shadow-soft hover:shadow-medium transition-all duration-300" style="background-color: {{ $b2Bg }}; min-height:0;">
+            <div class="flex-1 p-6 z-10 min-w-0">
+                <span class="font-bold text-sm block mb-1.5" style="color: {{ $b2Color }}">{{ $b2Tag }}</span>
+                <h3 class="text-lg font-black text-gray-900 mb-1.5 leading-tight">{{ $b2Title }}</h3>
                 <p class="text-gray-600 text-sm mb-3 line-clamp-2">{{ $b2Desc }}</p>
-                <span class="font-bold text-sm flex items-center gap-1" style="color: {{ $b2Color }}">مشاهده <span class="material-symbols-outlined text-sm rtl:rotate-180">chevron_right</span></span>
+                <span class="font-bold text-sm flex items-center gap-1 group-hover:gap-2 transition-all" style="color: {{ $b2Color }}">مشاهده <span class="material-symbols-outlined text-sm rtl:rotate-180">chevron_right</span></span>
             </div>
-            @if($b2Img)<div style="width:140px; flex-shrink:0; align-self:stretch; display:flex; align-items:center; justify-content:center; padding:4px; overflow:hidden;"><img src="{{ url('storage/' . $b2Img) }}" alt="{{ $b2Title }}" style="max-width:100%; max-height:100%; width:auto; height:auto; object-fit:contain; display:block;"></div>@endif
+            @if($b2Img)<div style="width:140px; flex-shrink:0; align-self:stretch; display:flex; align-items:center; justify-content:center; padding:4px; overflow:hidden;"><img src="{{ url('storage/' . $b2Img) }}" alt="{{ $b2Title }}" style="max-width:100%; max-height:100%; width:auto; height:auto; object-fit:contain; display:block; transition:transform .5s;" class="group-hover:scale-105"></div>@endif
         </a>
     </div>
     @endif
@@ -243,7 +243,7 @@
     $heroImageSliderId = 'hero-image-slider-' . $block['id'];
 @endphp
 <section class="grid grid-cols-1 {{ $showSideBanners ? 'lg:grid-cols-12' : '' }} gap-6 h-auto lg:h-[480px]">
-    <div class="{{ $showSideBanners ? 'lg:col-span-8' : 'col-span-full' }} relative rounded-2xl overflow-hidden"
+    <div class="{{ $showSideBanners ? 'lg:col-span-8' : 'col-span-full' }} relative rounded-3xl overflow-hidden shadow-xl-premium"
          style="background-color:#0f172a;">
 
         @if($heroBannerCount > 0)
@@ -324,14 +324,14 @@
             @if($heroBannerCount > 1 && $showArrows)
                 <button type="button" onclick="heroImageSlideMove('{{ $heroImageSliderId }}', -1)"
                         class="hero-image-nav hero-image-prev"
-                        style="position:absolute; top:1rem; left:1rem; z-index:30; background:rgba(255,255,255,.2); backdrop-filter:blur(6px); border:none; color:white; width:44px; height:44px; border-radius:50%; cursor:pointer; display:flex; align-items:center; justify-content:center; transition:background .2s;"
-                        onmouseover="this.style.background='rgba(255,255,255,.4)'" onmouseout="this.style.background='rgba(255,255,255,.2)'">
+                        style="position:absolute; top:1rem; left:1rem; z-index:30; background:rgba(255,255,255,.15); backdrop-filter:blur(12px) saturate(180%); border:1px solid rgba(255,255,255,.2); color:white; width:44px; height:44px; border-radius:50%; cursor:pointer; display:flex; align-items:center; justify-content:center; transition:all .3s;"
+                        onmouseover="this.style.background='rgba(255,255,255,.3)';this.style.transform='scale(1.05)'" onmouseout="this.style.background='rgba(255,255,255,.15)';this.style.transform='scale(1)'">
                     <span class="material-symbols-outlined hero-arrow-icon" style="font-size:22px;">chevron_left</span>
                 </button>
                 <button type="button" onclick="heroImageSlideMove('{{ $heroImageSliderId }}', 1)"
                         class="hero-image-nav hero-image-next"
-                        style="position:absolute; top:1rem; left:4rem; z-index:30; background:rgba(255,255,255,.2); backdrop-filter:blur(6px); border:none; color:white; width:44px; height:44px; border-radius:50%; cursor:pointer; display:flex; align-items:center; justify-content:center; transition:background .2s;"
-                        onmouseover="this.style.background='rgba(255,255,255,.4)'" onmouseout="this.style.background='rgba(255,255,255,.2)'">
+                        style="position:absolute; top:1rem; left:4rem; z-index:30; background:rgba(255,255,255,.15); backdrop-filter:blur(12px) saturate(180%); border:1px solid rgba(255,255,255,.2); color:white; width:44px; height:44px; border-radius:50%; cursor:pointer; display:flex; align-items:center; justify-content:center; transition:all .3s;"
+                        onmouseover="this.style.background='rgba(255,255,255,.3)';this.style.transform='scale(1.05)'" onmouseout="this.style.background='rgba(255,255,255,.15)';this.style.transform='scale(1)'">
                     <span class="material-symbols-outlined hero-arrow-icon" style="font-size:22px;">chevron_right</span>
                 </button>
             @endif
@@ -375,13 +375,13 @@
 
         {{-- بنر کناری ۱ --}}
         <a href="{{ $b1Url ?: route('listings.index') }}"
-           class="flex-1 relative rounded-2xl overflow-hidden flex items-center group"
+           class="flex-1 relative rounded-3xl overflow-hidden flex items-center group shadow-soft hover:shadow-medium transition-all duration-300"
            style="background-color: {{ $b1Bg }}; min-height:0;">
-            <div class="flex-1 p-5 z-10 min-w-0">
-                <span class="font-bold text-sm block mb-1" style="color: {{ $b1Color }}">{{ $b1Tag }}</span>
-                <h3 class="text-lg font-black text-gray-900 mb-1 leading-tight">{{ $b1Title }}</h3>
+            <div class="flex-1 p-6 z-10 min-w-0">
+                <span class="font-bold text-sm block mb-1.5" style="color: {{ $b1Color }}">{{ $b1Tag }}</span>
+                <h3 class="text-lg font-black text-gray-900 mb-1.5 leading-tight">{{ $b1Title }}</h3>
                 <p class="text-gray-600 text-sm mb-3 line-clamp-2">{{ $b1Desc }}</p>
-                <span class="font-bold text-sm flex items-center gap-1" style="color: {{ $b1Color }}">
+                <span class="font-bold text-sm flex items-center gap-1 group-hover:gap-2 transition-all" style="color: {{ $b1Color }}">
                     مشاهده <span class="material-symbols-outlined text-sm rtl:rotate-180">chevron_right</span>
                 </span>
             </div>
@@ -396,13 +396,13 @@
 
         {{-- بنر کناری ۲ --}}
         <a href="{{ $b2Url ?: route('listings.index') }}"
-           class="flex-1 relative rounded-2xl overflow-hidden flex items-center group"
+           class="flex-1 relative rounded-3xl overflow-hidden flex items-center group shadow-soft hover:shadow-medium transition-all duration-300"
            style="background-color: {{ $b2Bg }}; min-height:0;">
-            <div class="flex-1 p-5 z-10 min-w-0">
-                <span class="font-bold text-sm block mb-1" style="color: {{ $b2Color }}">{{ $b2Tag }}</span>
-                <h3 class="text-lg font-black text-gray-900 mb-1 leading-tight">{{ $b2Title }}</h3>
+            <div class="flex-1 p-6 z-10 min-w-0">
+                <span class="font-bold text-sm block mb-1.5" style="color: {{ $b2Color }}">{{ $b2Tag }}</span>
+                <h3 class="text-lg font-black text-gray-900 mb-1.5 leading-tight">{{ $b2Title }}</h3>
                 <p class="text-gray-600 text-sm mb-3 line-clamp-2">{{ $b2Desc }}</p>
-                <span class="font-bold text-sm flex items-center gap-1" style="color: {{ $b2Color }}">
+                <span class="font-bold text-sm flex items-center gap-1 group-hover:gap-2 transition-all" style="color: {{ $b2Color }}">
                     مشاهده <span class="material-symbols-outlined text-sm rtl:rotate-180">chevron_right</span>
                 </span>
             </div>
@@ -443,9 +443,14 @@
     }
 @endphp
 <section>
-    <div class="flex items-center justify-between mb-6">
-        <h2 class="text-2xl font-bold text-gray-900">{{ $cfg['title'] ?? 'دسته‌بندی‌ها' }}</h2>
-        <a class="px-4 py-2 text-sm font-bold transition-all rounded-lg" style="color: {{ $catViewMoreColor }}; background-color: {{ $catViewMoreColor }}10; text-decoration: none;" 
+    <div class="flex items-center justify-between mb-8">
+        <div class="flex items-center gap-3">
+            <div class="w-10 h-10 bg-gradient-to-br from-indigo-50 to-violet-50 rounded-2xl flex items-center justify-center">
+                <span class="material-symbols-outlined text-primary text-xl">category</span>
+            </div>
+            <h2 class="text-2xl font-black text-surface-900">{{ $cfg['title'] ?? 'دسته‌بندی‌ها' }}</h2>
+        </div>
+        <a class="px-5 py-2.5 text-sm font-bold transition-all rounded-2xl hover:shadow-soft" style="color: {{ $catViewMoreColor }}; background-color: {{ $catViewMoreColor }}10; text-decoration: none;" 
            href="{{ route('categories.index') }}"
            onmouseover="this.style.backgroundColor='{{ $catViewMoreColor }}20';"
            onmouseout="this.style.backgroundColor='{{ $catViewMoreColor }}10';">
@@ -589,21 +594,26 @@
 @endphp
 @if($fListings->isNotEmpty())
 @if(!$fScrollMode)
-<section class="rounded-2xl overflow-hidden p-6" style="background-color: {{ $fBg }}">
-    <div class="flex items-center justify-between mb-6">
-        <div>
-            <h2 class="text-2xl font-black {{ $fTextDark ? 'text-gray-900' : 'text-white' }}">{{ $fTitle }}</h2>
-            @if(!empty($cfg['subtitle']))
-                <p class="{{ $fTextDark ? 'text-gray-600' : 'text-white/70' }} text-sm mt-1">{{ $cfg['subtitle'] }}</p>
-            @endif
+<section class="rounded-3xl overflow-hidden p-8 shadow-soft border border-surface-100/60" style="background-color: {{ $fBg }}">
+    <div class="flex items-center justify-between mb-8">
+        <div class="flex items-center gap-3">
+            <div class="w-10 h-10 {{ $fTextDark ? 'bg-gray-900/10' : 'bg-white/20' }} rounded-2xl flex items-center justify-center">
+                <span class="material-symbols-outlined {{ $fTextDark ? 'text-gray-900' : 'text-white' }} text-xl">gavel</span>
+            </div>
+            <div>
+                <h2 class="text-2xl font-black {{ $fTextDark ? 'text-gray-900' : 'text-white' }}">{{ $fTitle }}</h2>
+                @if(!empty($cfg['subtitle']))
+                    <p class="{{ $fTextDark ? 'text-gray-600' : 'text-white/70' }} text-sm mt-0.5">{{ $cfg['subtitle'] }}</p>
+                @endif
+            </div>
         </div>
-        <a href="{{ $viewMoreUrl }}" class="px-4 py-2 text-sm font-bold transition-all rounded-lg mr-auto" style="color: {{ $fViewMoreColor }}; background-color: {{ $fViewMoreColor }}10; text-decoration: none;"
+        <a href="{{ $viewMoreUrl }}" class="px-5 py-2.5 text-sm font-bold transition-all rounded-2xl hover:shadow-soft mr-auto" style="color: {{ $fViewMoreColor }}; background-color: {{ $fViewMoreColor }}10; text-decoration: none;"
            onmouseover="this.style.backgroundColor='{{ $fViewMoreColor }}20';"
            onmouseout="this.style.backgroundColor='{{ $fViewMoreColor }}10';">
             مشاهده همه
         </a>
     </div>
-    <div class="grid {{ $fColsMap[$fCols] ?? 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-3' }} gap-4">
+    <div class="grid {{ $fColsMap[$fCols] ?? 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-3' }} gap-6">
         @foreach($fListings as $listing)
             <x-listing-card :listing="$listing" :card-style="$fCardStyle" />
         @endforeach
@@ -619,26 +629,31 @@
     // از CSS clamp استفاده می‌کنیم: حداقل 260px، حداکثر 1/N عرض container
     $cardWidthStyle = "clamp(260px, calc((100% - " . (($scrollVisible - 1) * 16) . "px) / {$scrollVisible}), 400px)";
 @endphp
-<section class="rounded-2xl overflow-hidden p-6" style="background-color: {{ $fBg }}">
-    <div class="flex items-center justify-between mb-5">
-        <div>
-            <h2 class="text-2xl font-black {{ $fTextDark ? 'text-gray-900' : 'text-white' }}">{{ $fTitle }}</h2>
-            @if(!empty($cfg['subtitle']))
-                <p class="{{ $fTextDark ? 'text-gray-600' : 'text-white/70' }} text-sm mt-1">{{ $cfg['subtitle'] }}</p>
-            @endif
+<section class="rounded-3xl overflow-hidden p-8 shadow-soft border border-surface-100/60" style="background-color: {{ $fBg }}">
+    <div class="flex items-center justify-between mb-6">
+        <div class="flex items-center gap-3">
+            <div class="w-10 h-10 {{ $fTextDark ? 'bg-gray-900/10' : 'bg-white/20' }} rounded-2xl flex items-center justify-center">
+                <span class="material-symbols-outlined {{ $fTextDark ? 'text-gray-900' : 'text-white' }} text-xl">gavel</span>
+            </div>
+            <div>
+                <h2 class="text-2xl font-black {{ $fTextDark ? 'text-gray-900' : 'text-white' }}">{{ $fTitle }}</h2>
+                @if(!empty($cfg['subtitle']))
+                    <p class="{{ $fTextDark ? 'text-gray-600' : 'text-white/70' }} text-sm mt-0.5">{{ $cfg['subtitle'] }}</p>
+                @endif
+            </div>
         </div>
         <div class="flex items-center gap-2 mr-auto">
             <button onclick="hscrollMove('{{ $scrollId }}', 1)"
-                    style="width:36px; height:36px; border-radius:50%; border:none; cursor:pointer; display:flex; align-items:center; justify-content:center; background:rgba(255,255,255,.25); backdrop-filter:blur(4px); color:white; transition:background .2s; flex-shrink:0;"
-                    onmouseover="this.style.background='rgba(255,255,255,.45)'" onmouseout="this.style.background='rgba(255,255,255,.25)'">
+                    style="width:40px; height:40px; border-radius:50%; border:1px solid rgba(255,255,255,.2); cursor:pointer; display:flex; align-items:center; justify-content:center; background:rgba(255,255,255,.15); backdrop-filter:blur(12px) saturate(180%); color:white; transition:all .3s; flex-shrink:0;"
+                    onmouseover="this.style.background='rgba(255,255,255,.3)';this.style.transform='scale(1.05)'" onmouseout="this.style.background='rgba(255,255,255,.15)';this.style.transform='scale(1)'">
                 <span class="material-symbols-outlined" style="font-size:20px;">chevron_right</span>
             </button>
             <button onclick="hscrollMove('{{ $scrollId }}', -1)"
-                    style="width:36px; height:36px; border-radius:50%; border:none; cursor:pointer; display:flex; align-items:center; justify-content:center; background:rgba(255,255,255,.25); backdrop-filter:blur(4px); color:white; transition:background .2s; flex-shrink:0;"
-                    onmouseover="this.style.background='rgba(255,255,255,.45)'" onmouseout="this.style.background='rgba(255,255,255,.25)'">
+                    style="width:40px; height:40px; border-radius:50%; border:1px solid rgba(255,255,255,.2); cursor:pointer; display:flex; align-items:center; justify-content:center; background:rgba(255,255,255,.15); backdrop-filter:blur(12px) saturate(180%); color:white; transition:all .3s; flex-shrink:0;"
+                    onmouseover="this.style.background='rgba(255,255,255,.3)';this.style.transform='scale(1.05)'" onmouseout="this.style.background='rgba(255,255,255,.15)';this.style.transform='scale(1)'">
                 <span class="material-symbols-outlined" style="font-size:20px;">chevron_left</span>
             </button>
-            <a href="{{ $viewMoreUrl }}" class="px-4 py-2 text-sm font-bold transition-all rounded-lg" style="color: {{ $fViewMoreColor }}; background-color: {{ $fViewMoreColor }}10; text-decoration: none;"
+            <a href="{{ $viewMoreUrl }}" class="px-5 py-2.5 text-sm font-bold transition-all rounded-2xl hover:shadow-soft" style="color: {{ $fViewMoreColor }}; background-color: {{ $fViewMoreColor }}10; text-decoration: none;"
                onmouseover="this.style.backgroundColor='{{ $fViewMoreColor }}20';"
                onmouseout="this.style.backgroundColor='{{ $fViewMoreColor }}10';">
                 مشاهده همه
@@ -754,13 +769,13 @@
 <section style="display:grid; grid-template-columns:repeat({{ $badgeCols }}, 1fr); gap:1.5rem; padding:2rem 0; border-top:1px solid #e5e7eb;"
          class="trust-badges-grid">
     @foreach($badges as $badge)
-    <div class="flex items-center gap-4 bg-white p-6 rounded-xl shadow-sm border border-gray-100">
-        <div class="w-12 h-12 bg-blue-50 text-primary rounded-full flex items-center justify-center flex-shrink-0">
+    <div class="flex items-center gap-4 bg-white p-6 rounded-2xl shadow-soft border border-surface-100/80 hover:shadow-medium hover:-translate-y-0.5 transition-all duration-300">
+        <div class="w-14 h-14 bg-gradient-to-br from-indigo-50 to-violet-50 text-primary rounded-2xl flex items-center justify-center flex-shrink-0">
             <span class="material-symbols-outlined text-3xl">{{ $badge['icon'] ?? 'verified' }}</span>
         </div>
         <div>
-            <h3 class="font-bold text-gray-900">{{ $badge['title'] ?? '' }}</h3>
-            <p class="text-xs text-gray-500 mt-1">{{ $badge['desc'] ?? '' }}</p>
+            <h3 class="font-bold text-surface-900">{{ $badge['title'] ?? '' }}</h3>
+            <p class="text-xs text-surface-500 mt-1 leading-relaxed">{{ $badge['desc'] ?? '' }}</p>
         </div>
     </div>
     @endforeach
@@ -779,12 +794,12 @@
 <section style="display:grid; grid-template-columns:repeat({{ $statCols }}, 1fr); gap:1.5rem;"
          class="stats-grid">
     @foreach($statItems as $stat)
-    <div class="bg-white rounded-2xl p-6 text-center shadow-sm border border-gray-100">
-        <div class="w-12 h-12 bg-primary/10 text-primary rounded-full flex items-center justify-center mx-auto mb-3">
+    <div class="bg-white rounded-3xl p-8 text-center shadow-soft border border-surface-100/80 hover:shadow-medium hover:-translate-y-0.5 transition-all duration-300">
+        <div class="w-14 h-14 bg-gradient-to-br from-indigo-50 to-violet-50 text-primary rounded-2xl flex items-center justify-center mx-auto mb-4">
             <span class="material-symbols-outlined text-2xl">{{ $stat['icon'] ?? 'star' }}</span>
         </div>
-        <div class="text-3xl font-black text-gray-900 mb-1">{{ $stat['value'] ?? '' }}</div>
-        <div class="text-sm text-gray-500">{{ $stat['label'] ?? '' }}</div>
+        <div class="text-3xl font-black text-surface-900 mb-1">{{ $stat['value'] ?? '' }}</div>
+        <div class="text-sm text-surface-500">{{ $stat['label'] ?? '' }}</div>
     </div>
     @endforeach
 </section>
@@ -798,22 +813,22 @@
     $nlSubtitle = $cfg['subtitle'] ?? 'از جدیدترین مزایده‌ها باخبر شوید';
     $nlBg = $cfg['bg_color'] ?? '#1e40af';
 @endphp
-<section class="newsletter-section rounded-2xl overflow-hidden" style="background:linear-gradient(135deg, {{ $nlBg }} 0%, {{ $nlBg }}dd 100%);">
-    <div class="grid grid-cols-1 md:grid-cols-2 gap-8 items-center p-8 md:p-12">
+<section class="newsletter-section rounded-3xl overflow-hidden shadow-xl-premium" style="background:linear-gradient(135deg, {{ $nlBg }} 0%, {{ $nlBg }}dd 100%);">
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-8 items-center p-10 md:p-14">
         <div class="text-white">
-            <div class="inline-flex items-center gap-2 bg-white/20 backdrop-blur-sm px-4 py-2 rounded-full mb-4">
+            <div class="inline-flex items-center gap-2 bg-white/15 backdrop-blur-xl border border-white/20 px-4 py-2 rounded-2xl mb-5">
                 <span class="material-symbols-outlined text-lg">mail</span>
                 <span class="text-sm font-semibold">خبرنامه</span>
             </div>
-            <h2 class="text-3xl md:text-4xl font-black mb-3 leading-tight">{{ $nlTitle }}</h2>
-            <p class="text-white/90 text-base md:text-lg">{{ $nlSubtitle }}</p>
+            <h2 class="text-3xl md:text-4xl font-black mb-4 leading-tight">{{ $nlTitle }}</h2>
+            <p class="text-white/85 text-base md:text-lg leading-relaxed">{{ $nlSubtitle }}</p>
         </div>
         <div>
             <form id="newsletter-form-{{ $block['id'] }}" class="flex flex-col sm:flex-row gap-3" onsubmit="subscribeNewsletter(event, '{{ $block['id'] }}')">
                 @csrf
                 <input type="email" name="email" required placeholder="ایمیل شما"
-                       class="flex-1 px-5 py-4 rounded-xl text-gray-900 border-2 border-transparent focus:outline-none focus:border-white/50 shadow-lg">
-                <button type="submit" class="bg-white text-gray-900 font-bold px-8 py-4 rounded-xl hover:shadow-2xl transition-all flex items-center justify-center gap-2 whitespace-nowrap">
+                       class="flex-1 px-6 py-4 rounded-2xl text-gray-900 border-2 border-transparent focus:outline-none focus:border-white/50 shadow-lg text-sm">
+                <button type="submit" class="bg-white text-gray-900 font-bold px-8 py-4 rounded-2xl hover:shadow-2xl transition-all flex items-center justify-center gap-2 whitespace-nowrap hover:-translate-y-0.5">
                     <span>عضویت</span>
                     <span class="material-symbols-outlined text-lg">arrow_left</span>
                 </button>
@@ -860,7 +875,7 @@
         $bnWidth = $bannerCount === 1 ? '100%' : ($bannerCount === 2 ? 'calc(50% - 0.5rem)' : ($bannerCount === 3 ? 'calc(33.333% - 0.667rem)' : 'calc(25% - 0.75rem)'));
     @endphp
     <a href="{{ $bnBtnUrl ?: route('listings.index') }}"
-       class="rounded-2xl overflow-hidden relative flex group cursor-pointer"
+       class="rounded-3xl overflow-hidden relative flex group cursor-pointer shadow-soft hover:shadow-medium transition-all duration-300"
        style="background-color: {{ $bnBg }}; text-decoration:none; width:{{ $bnWidth }}; flex-shrink:0;">
         @if($bnImg)
             @if(!$hasText)
@@ -878,7 +893,7 @@
                 @if($bnSub)<p class="text-white/80">{{ $bnSub }}</p>@endif
             </div>
             @if($bnBtnTxt)
-            <span class="bg-white text-gray-900 font-bold px-6 py-2.5 rounded-xl hover:shadow-lg transition-all flex-shrink-0 mr-4 text-sm whitespace-nowrap">
+            <span class="bg-white text-gray-900 font-bold px-6 py-2.5 rounded-2xl hover:shadow-lg transition-all flex-shrink-0 mr-4 text-sm whitespace-nowrap group-hover:-translate-y-0.5">
                 {{ $bnBtnTxt }}
             </span>
             @endif

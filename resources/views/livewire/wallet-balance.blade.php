@@ -6,7 +6,7 @@
             <p class="text-sm opacity-90 mb-1">موجودی قابل استفاده</p>
             <p class="text-3xl font-bold">
                 @price($available)
-                <span class="text-base mr-2">ریال</span>
+                <span class="text-base mr-2">تومان</span>
             </p>
         </div>
         
@@ -15,7 +15,7 @@
                 <p class="text-sm opacity-90 mb-1">موجودی مسدود شده</p>
                 <p class="text-xl font-bold">
                     @price($frozen)
-                    <span class="text-sm mr-2">ریال</span>
+                    <span class="text-sm mr-2">تومان</span>
                 </p>
             </div>
         @endif

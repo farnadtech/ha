@@ -29,6 +29,12 @@
     .focus\:border-primary:focus { border-color: var(--color-primary) !important; }
     .hover\:bg-primary-hover:hover { background-color: var(--color-primary-hover) !important; }
     .shadow-blue-500\/30 { box-shadow: 0 4px 14px color-mix(in srgb, var(--color-primary) 30%, transparent) !important; }
+    .btn-primary-dyn { background: linear-gradient(135deg, var(--color-primary), var(--color-primary-hover)); color: #fff; transition: all 0.2s; }
+    .btn-primary-dyn:hover { box-shadow: 0 4px 15px rgba(var(--color-primary-rgb), 0.35); transform: translateY(-1px); }
+    .focus-ring-primary:focus { outline: none; box-shadow: 0 0 0 3px rgba(var(--color-primary-rgb), 0.2); border-color: var(--color-primary); }
+    .link-primary-dyn { color: var(--color-primary); } .link-primary-dyn:hover { color: var(--color-primary-hover); }
+    .bg-primary-dyn-8 { background-color: rgba(var(--color-primary-rgb), 0.08); }
+    --color-primary-rgb: {{ hexdec(substr($primaryColor, 1, 2)) }}, {{ hexdec(substr($primaryColor, 3, 2)) }}, {{ hexdec(substr($primaryColor, 5, 2)) }};
 
     /* ورودی کد OTP */
     .otp-input {
@@ -42,8 +48,8 @@
     #resend-timer { transition: opacity 0.3s; }
     </style>
 </head>
-<body class="bg-gray-50 text-gray-900 antialiased min-h-screen flex items-center justify-center p-4">
-    <div class="bg-white rounded-3xl shadow-2xl overflow-hidden w-full max-w-md p-8 sm:p-12">
+<body class="bg-surface-50 text-surface-900 antialiased min-h-screen flex items-center justify-center p-4">
+    <div class="bg-white/95 backdrop-blur-xl rounded-3xl shadow-xl-premium overflow-hidden w-full max-w-md p-8 sm:p-12 border border-white/60">
 
         <x-auth-header />
 
@@ -51,21 +57,21 @@
             <div class="w-16 h-16 bg-green-100 rounded-2xl flex items-center justify-center text-green-600 mx-auto mb-4">
                 <span class="material-symbols-outlined text-4xl">mark_email_read</span>
             </div>
-            <h2 class="text-2xl font-bold text-gray-900 mb-2 text-center">کد تایید را وارد کنید</h2>
-            <p class="text-sm text-gray-500 text-center">
+            <h2 class="text-2xl font-bold text-surface-800 mb-2 text-center">کد تایید را وارد کنید</h2>
+            <p class="text-sm text-surface-500 text-center">
                 کد ۶ رقمی به شماره
-                <span class="font-bold text-gray-700 mx-1" dir="ltr">{{ $phone }}</span>
+                <span class="font-bold text-surface-700 mx-1" dir="ltr">{{ $phone }}</span>
                 ارسال شد
             </p>
         </div>
 
         @if($errors->any())
-            <div class="bg-red-50 border-r-4 border-red-500 rounded-lg p-4 mb-6">
+            <div class="bg-rose-50 border-r-4 border-rose-500 rounded-xl p-4 mb-6">
                 <div class="flex items-start">
-                    <span class="material-symbols-outlined text-red-500 ml-3">error</span>
+                    <span class="material-symbols-outlined text-rose-500 ml-3">error</span>
                     <div class="flex-1">
                         @foreach($errors->all() as $error)
-                            <p class="text-sm text-red-700 font-medium">{{ $error }}</p>
+                            <p class="text-sm text-rose-700 font-medium">{{ $error }}</p>
                         @endforeach
                     </div>
                 </div>
@@ -77,8 +83,8 @@
             <input type="hidden" name="phone" value="{{ $phone }}">
 
             <div>
-                <label class="block text-sm font-medium text-gray-700 mb-2 text-center">کد تایید</label>
-                <input class="otp-input w-full px-4 py-4 bg-gray-50 border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-primary/20 focus:border-primary transition-colors"
+                <label class="block text-sm font-medium text-surface-700 mb-2 text-center">کد تایید</label>
+                <input class="otp-input w-full px-4 py-4 bg-surface-50 border-2 border-surface-200 rounded-xl focus-ring-primary transition-colors"
                        name="code"
                        type="text"
                        inputmode="numeric"
@@ -90,21 +96,21 @@
             </div>
 
             <!-- تایمر -->
-            <div class="text-center text-sm text-gray-500" id="resend-timer">
+            <div class="text-center text-sm text-surface-500" id="resend-timer">
                 ارسال مجدد کد تا
-                <span id="countdown" class="font-bold text-primary">۰۲:۰۰</span>
+                <span id="countdown" class="font-bold link-primary-dyn">۰۲:۰۰</span>
             </div>
 
             <!-- دکمه ارسال مجدد (مخفی تا پایان تایمر) -->
             <div class="text-center hidden" id="resend-btn-wrap">
                 <button type="button" onclick="document.getElementById('resend-form').submit()"
-                        class="text-sm font-bold text-primary hover:text-primary-hover underline">
+                        class="text-sm font-bold link-primary-dyn underline">
                     ارسال مجدد کد
                 </button>
             </div>
 
             <button type="submit"
-                    class="w-full bg-primary hover:bg-primary-hover text-white font-bold py-3.5 rounded-xl shadow-lg shadow-blue-500/30 transition-all transform active:scale-[0.98] flex items-center justify-center gap-2">
+                    class="w-full btn-primary-dyn font-bold py-3.5 rounded-xl transition-all transform active:scale-[0.98] flex items-center justify-center gap-2">
                 <span>تایید و ورود</span>
                 <span class="material-symbols-outlined text-lg">verified</span>
             </button>
@@ -119,14 +125,14 @@
 
         <div class="mt-6 text-center">
             <a href="{{ $purpose === 'login' ? route('otp.login') : route('register') }}"
-               class="text-sm text-gray-500 hover:text-gray-700 flex items-center justify-center gap-1">
+               class="text-sm text-surface-500 hover:text-surface-700 flex items-center justify-center gap-1">
                 <span class="material-symbols-outlined text-base">arrow_back</span>
                 تغییر شماره موبایل
             </a>
         </div>
 
         <div class="mt-8 text-center">
-            <p class="text-xs text-gray-400">© {{ \App\Services\PersianNumberService::toPersian(\Morilog\Jalali\Jalalian::now()->format('Y')) }} تمامی حقوق محفوظ است</p>
+            <p class="text-xs text-surface-400">© {{ \App\Services\PersianNumberService::toPersian(\Morilog\Jalali\Jalalian::now()->format('Y')) }} تمامی حقوق محفوظ است</p>
         </div>
     </div>
 

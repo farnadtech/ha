@@ -12,9 +12,12 @@ use App\Http\Controllers\Admin\{
     AdminController,
     SettingsController,
     FinancialReportController,
+    AccountingController,
     CategoryController,
     StaffController,
-    SitemapController
+    SitemapController,
+    FinancialDocumentController as AdminFinancialDocumentController,
+    CompanySettingsController
 };
 
 /*
@@ -123,6 +126,9 @@ Route::middleware('auth')->group(function () {
     Route::get('/become-seller', [\App\Http\Controllers\SellerRequestController::class, 'create'])->name('seller-request.create');
     Route::post('/become-seller', [\App\Http\Controllers\SellerRequestController::class, 'store'])->name('seller-request.store');
     Route::get('/seller-request/status', [\App\Http\Controllers\SellerRequestController::class, 'status'])->name('seller-request.status');
+    Route::get('/seller-request/verify-otp', [\App\Http\Controllers\SellerRequestController::class, 'verifyOtpForm'])->name('seller-request.verify-otp');
+    Route::post('/seller-request/verify-otp', [\App\Http\Controllers\SellerRequestController::class, 'verifyContract'])->name('seller-request.verify-contract');
+    Route::post('/seller-request/resend-otp', [\App\Http\Controllers\SellerRequestController::class, 'resendOtp'])->name('seller-request.resend-otp');
     
     // Listings (Authenticated) - IMPORTANT: /listings/create must come BEFORE /listings/{listing}
     Route::get('/my-listings', [ListingController::class, 'myListings'])->name('my-listings');
@@ -155,6 +161,11 @@ Route::middleware('auth')->group(function () {
     Route::get('/wallet/export', [WalletController::class, 'export'])->middleware('throttle:60,1')->name('wallet.export');
     Route::any('/wallet/payment/callback', [WalletController::class, 'paymentCallback'])->name('wallet.payment.callback');
 
+    // KYC Stage 2 Verification
+    Route::get('/kyc', [\App\Http\Controllers\KycController::class, 'show'])->name('kyc.show');
+    Route::post('/kyc', [\App\Http\Controllers\KycController::class, 'store'])->name('kyc.store');
+    Route::get('/kyc/status', [\App\Http\Controllers\KycController::class, 'checkStatus'])->name('kyc.status');
+
     // Store
     Route::get('/store/{username}', [StoreController::class, 'show'])->name('stores.show');
     Route::get('/stores/edit', [StoreController::class, 'edit'])->name('stores.edit');
@@ -173,6 +184,12 @@ Route::middleware('auth')->group(function () {
     Route::post('/orders/{order}/confirm-preparation', [OrderController::class, 'confirmPreparation'])->name('orders.confirmPreparation');
     Route::post('/orders/{order}/add-tracking', [OrderController::class, 'addTrackingNumber'])->name('orders.addTracking');
     Route::post('/orders/{order}/cancel-with-penalty', [OrderController::class, 'cancelWithPenalty'])->name('orders.cancelWithPenalty');
+    
+    // Financial Documents (User)
+    Route::get('/financial-documents', [\App\Http\Controllers\UserFinancialDocumentController::class, 'index'])->name('financial-documents.index');
+    Route::get('/financial-documents/{document}', [\App\Http\Controllers\UserFinancialDocumentController::class, 'show'])->name('financial-documents.show');
+    Route::get('/financial-documents/{document}/pdf', [\App\Http\Controllers\UserFinancialDocumentController::class, 'downloadPdf'])->name('financial-documents.pdf');
+    Route::get('/financial-documents/{document}/preview', [\App\Http\Controllers\UserFinancialDocumentController::class, 'previewPdf'])->name('financial-documents.preview');
     
     // Checkout
     Route::get('/checkout/auction/{listing}', [CheckoutController::class, 'auctionCheckout'])->name('checkout.auction');
@@ -264,6 +281,80 @@ Route::middleware('auth')->group(function () {
         Route::delete('/category-commissions/{id}', [\App\Http\Controllers\Admin\CategoryCommissionController::class, 'destroy'])->name('admin.category-commissions.destroy');
 
         
+        // Accounting Panel
+        Route::get('/accounting', [AccountingController::class, 'index'])->name('admin.accounting.index');
+        Route::get('/accounting/export', [AccountingController::class, 'export'])->name('admin.accounting.export');
+
+        // Financial Documents
+        Route::post('/financial-documents/generate', [AdminFinancialDocumentController::class, 'generate'])->name('admin.financial-documents.generate');
+        Route::get('/financial-documents', [AdminFinancialDocumentController::class, 'index'])->name('admin.financial-documents.index');
+        Route::get('/financial-documents/export', [AdminFinancialDocumentController::class, 'export'])->name('admin.financial-documents.export');
+        Route::post('/financial-documents/bulk-download', [AdminFinancialDocumentController::class, 'bulkDownload'])->name('admin.financial-documents.bulk-download');
+        Route::get('/financial-documents/type/{type}', [AdminFinancialDocumentController::class, 'byType'])->name('admin.financial-documents.by-type');
+        Route::get('/financial-documents/{document}', [AdminFinancialDocumentController::class, 'show'])->name('admin.financial-documents.show');
+        Route::get('/financial-documents/{document}/pdf', [AdminFinancialDocumentController::class, 'downloadPdf'])->name('admin.financial-documents.pdf');
+        Route::get('/financial-documents/{document}/preview', [AdminFinancialDocumentController::class, 'previewPdf'])->name('admin.financial-documents.preview');
+        Route::post('/financial-documents/{document}/regenerate-pdf', [AdminFinancialDocumentController::class, 'regeneratePdf'])->name('admin.financial-documents.regenerate-pdf');
+        Route::post('/financial-documents/{document}/void', [AdminFinancialDocumentController::class, 'void'])->name('admin.financial-documents.void');
+
+        // Company Settings & Digital Stamp
+        Route::get('/company-settings', [CompanySettingsController::class, 'companyInfo'])->name('admin.company-settings.index');
+        Route::put('/company-settings', [CompanySettingsController::class, 'updateCompanyInfo'])->name('admin.company-settings.update');
+        Route::get('/stamp-settings', [CompanySettingsController::class, 'stampSettings'])->name('admin.financial-documents.stamp-settings');
+        Route::post('/stamp-settings/upload', [CompanySettingsController::class, 'uploadStamp'])->name('admin.financial-documents.stamp-upload');
+        Route::delete('/stamp-settings/delete', [CompanySettingsController::class, 'deleteStamp'])->name('admin.financial-documents.stamp-delete');
+        Route::put('/stamp-settings', [CompanySettingsController::class, 'updateStampSettings'])->name('admin.financial-documents.stamp-update');
+        Route::get('/stamp-image', [CompanySettingsController::class, 'serveStampImage'])->name('admin.financial-documents.stamp-image');
+
+        // KYC Fields Management
+        Route::prefix('kyc-fields')->name('admin.kyc-fields.')->group(function () {
+            Route::get('/', [\App\Http\Controllers\Admin\KycFieldController::class, 'index'])->name('index');
+            Route::get('/create', [\App\Http\Controllers\Admin\KycFieldController::class, 'create'])->name('create');
+            Route::post('/', [\App\Http\Controllers\Admin\KycFieldController::class, 'store'])->name('store');
+            Route::get('/{kycField}/edit', [\App\Http\Controllers\Admin\KycFieldController::class, 'edit'])->name('edit');
+            Route::put('/{kycField}', [\App\Http\Controllers\Admin\KycFieldController::class, 'update'])->name('update');
+            Route::delete('/{kycField}', [\App\Http\Controllers\Admin\KycFieldController::class, 'destroy'])->name('destroy');
+            Route::patch('/{kycField}/toggle', [\App\Http\Controllers\Admin\KycFieldController::class, 'toggleActive'])->name('toggle');
+            Route::post('/reorder', [\App\Http\Controllers\Admin\KycFieldController::class, 'updateOrder'])->name('reorder');
+        });
+
+        // KYC Requests Review
+        Route::prefix('kyc-requests')->name('admin.kyc-requests.')->group(function () {
+            Route::get('/', [\App\Http\Controllers\Admin\KycRequestController::class, 'index'])->name('index');
+            Route::get('/{kycRequest}', [\App\Http\Controllers\Admin\KycRequestController::class, 'show'])->name('show');
+            Route::post('/{kycRequest}/approve', [\App\Http\Controllers\Admin\KycRequestController::class, 'approve'])->name('approve');
+            Route::post('/{kycRequest}/reject', [\App\Http\Controllers\Admin\KycRequestController::class, 'reject'])->name('reject');
+        });
+
+        // KYC File Downloads
+        Route::prefix('kyc-files')->name('admin.kyc-files.')->group(function () {
+            Route::get('/{file}/download', [\App\Http\Controllers\Admin\KycFileController::class, 'download'])->name('download');
+        });
+
+        // Seller Fields Management
+        Route::prefix('seller-fields')->name('admin.seller-fields.')->group(function () {
+            Route::get('/', [\App\Http\Controllers\Admin\SellerFieldController::class, 'index'])->name('index');
+            Route::get('/create', [\App\Http\Controllers\Admin\SellerFieldController::class, 'create'])->name('create');
+            Route::post('/', [\App\Http\Controllers\Admin\SellerFieldController::class, 'store'])->name('store');
+            Route::get('/{sellerField}/edit', [\App\Http\Controllers\Admin\SellerFieldController::class, 'edit'])->name('edit');
+            Route::put('/{sellerField}', [\App\Http\Controllers\Admin\SellerFieldController::class, 'update'])->name('update');
+            Route::delete('/{sellerField}', [\App\Http\Controllers\Admin\SellerFieldController::class, 'destroy'])->name('destroy');
+            Route::patch('/{sellerField}/toggle', [\App\Http\Controllers\Admin\SellerFieldController::class, 'toggleActive'])->name('toggle');
+            Route::post('/reorder', [\App\Http\Controllers\Admin\SellerFieldController::class, 'updateOrder'])->name('reorder');
+            Route::get('/user/{userId}/submissions', [\App\Http\Controllers\Admin\SellerFieldController::class, 'viewSubmissions'])->name('submissions');
+        });
+
+        // Seller Field File Downloads
+        Route::prefix('seller-field-files')->name('admin.seller-field-files.')->group(function () {
+            Route::get('/{submission}/download', [\App\Http\Controllers\Admin\SellerFieldController::class, 'downloadFile'])->name('download');
+        });
+
+        // Seller Contract Settings
+        Route::prefix('seller-contract')->name('admin.seller-contract.')->group(function () {
+            Route::get('/', [\App\Http\Controllers\Admin\SellerContractController::class, 'index'])->name('index');
+            Route::post('/', [\App\Http\Controllers\Admin\SellerContractController::class, 'update'])->name('update');
+        });
+
         // Financial Reports
         Route::get('/financial-reports', [FinancialReportController::class, 'index'])->name('admin.financial-reports.index');
         Route::get('/financial-reports/commissions', [FinancialReportController::class, 'commissions'])->name('admin.financial-reports.commissions');

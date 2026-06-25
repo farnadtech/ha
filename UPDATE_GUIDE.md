@@ -11,7 +11,7 @@ git add -A ; git commit -m "hide backup/rollback section temporarily" ; git tag 
 .\build-update.ps1 -Version "1.3.42" -FromTag "v1.0.0"
 
 
- .\build-package.ps1 -Version "1.3.59"
+ .\build-package.ps1 -Version "1.4.42"
 
 
 ## گام به گام کامل<form method="GET" action="http://localhost/haraj/public/listings" class="relative w-full" id="searchForm">

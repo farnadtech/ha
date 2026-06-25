@@ -12,27 +12,27 @@
 <div class="max-w-7xl mx-auto py-8 px-4 sm:px-6 lg:px-8">
     <!-- Page Header -->
     <div class="mb-8">
-        <h1 class="text-3xl font-bold text-gray-900">کیف پول من</h1>
-        <p class="text-gray-600 mt-2">مدیریت موجودی و تراکنش‌های مالی</p>
+        <h1 class="text-3xl font-bold text-surface-900">کیف پول من</h1>
+        <p class="text-surface-600 mt-2">مدیریت موجودی و تراکنش‌های مالی</p>
     </div>
 
     <!-- Success/Error Messages -->
     @if(session('success'))
-        <div class="bg-green-100 border border-green-400 text-green-700 px-6 py-4 rounded-xl mb-6 flex items-center gap-3">
+        <div class="bg-emerald-100 border border-green-400 text-emerald-700 px-6 py-4 rounded-xl mb-6 flex items-center gap-3">
             <span class="material-symbols-outlined">check_circle</span>
             <span>{{ session('success') }}</span>
         </div>
     @endif
 
     @if(session('error'))
-        <div class="bg-red-100 border border-red-400 text-red-700 px-6 py-4 rounded-xl mb-6 flex items-center gap-3">
+        <div class="bg-rose-100 border border-rose-400/60 text-rose-700 px-6 py-4 rounded-xl mb-6 flex items-center gap-3">
             <span class="material-symbols-outlined">error</span>
             <span>{{ session('error') }}</span>
         </div>
     @endif
 
     @if($errors->any())
-        <div class="bg-red-100 border border-red-400 text-red-700 px-6 py-4 rounded-xl mb-6">
+        <div class="bg-rose-100 border border-rose-400/60 text-rose-700 px-6 py-4 rounded-xl mb-6">
             <div class="flex items-center gap-3 mb-2">
                 <span class="material-symbols-outlined">error</span>
                 <span class="font-bold">خطاهای اعتبارسنجی:</span>
@@ -48,7 +48,7 @@
     <!-- Balance Cards -->
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
         <!-- Available Balance -->
-        <div class="bg-gradient-to-br from-green-500 to-green-600 text-white rounded-2xl shadow-lg p-6">
+        <div class="bg-gradient-to-br from-emerald-500 to-emerald-600 text-white rounded-3xl shadow-lg p-6">
             <div class="flex items-center justify-between mb-4">
                 <h3 class="text-lg font-medium opacity-90">موجودی قابل استفاده</h3>
                 <span class="material-symbols-outlined text-3xl opacity-80">account_balance_wallet</span>
@@ -60,7 +60,7 @@
         </div>
 
         <!-- Frozen Balance -->
-        <div class="bg-gradient-to-br from-orange-500 to-orange-600 text-white rounded-2xl shadow-lg p-6">
+        <div class="bg-gradient-to-br from-amber-500 to-orange-500 text-white rounded-3xl shadow-lg p-6">
             <div class="flex items-center justify-between mb-4">
                 <h3 class="text-lg font-medium opacity-90">موجودی مسدود شده</h3>
                 <span class="material-symbols-outlined text-3xl opacity-80">lock</span>
@@ -72,7 +72,7 @@
         </div>
 
         <!-- Total Balance -->
-        <div class="bg-gradient-to-br from-blue-500 to-blue-600 text-white rounded-2xl shadow-lg p-6">
+        <div class="bg-gradient-to-br from-blue-500 to-blue-600 text-white rounded-3xl shadow-lg p-6">
             <div class="flex items-center justify-between mb-4">
                 <h3 class="text-lg font-medium opacity-90">مجموع موجودی</h3>
                 <span class="material-symbols-outlined text-3xl opacity-80">savings</span>
@@ -87,72 +87,72 @@
     <!-- Actions -->
     <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
         <!-- Add Funds -->
-        <div class="bg-white rounded-2xl shadow-md p-6">
+        <div class="bg-white/80 backdrop-blur-sm rounded-3xl shadow-md border border-surface-200/60 p-6">
             <div class="flex items-center gap-3 mb-4">
-                <div class="w-12 h-12 bg-green-100 rounded-xl flex items-center justify-center">
-                    <span class="material-symbols-outlined text-green-600 text-2xl">add_circle</span>
+                <div class="w-12 h-12 bg-emerald-100 rounded-xl flex items-center justify-center">
+                    <span class="material-symbols-outlined text-emerald-600 text-2xl">add_circle</span>
                 </div>
-                <h2 class="text-xl font-bold text-gray-900">افزایش موجودی</h2>
+                <h2 class="text-xl font-bold text-surface-900">افزایش موجودی</h2>
             </div>
             <form method="POST" action="{{ route('wallet.add-funds') }}" class="space-y-4" id="addFundsFormSeller">
                 @csrf
                 <div>
-                    <label class="block text-sm font-medium text-gray-700 mb-2">مبلغ شارژ (تومان)</label>
+                    <label class="block text-sm font-medium text-surface-700 mb-2">مبلغ شارژ (تومان)</label>
                     @php
                         $minDeposit = \App\Models\SiteSetting::get('wallet_min_deposit', 10000);
                         $maxDeposit = \App\Models\SiteSetting::get('wallet_max_deposit', 100000000);
                         $taxPercentage = \App\Models\SiteSetting::get('wallet_charge_tax', 0);
                     @endphp
                     <input type="number" name="amount" id="chargeAmountSeller" placeholder="مثال: 100000" required 
-                           class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent"
+                           class="w-full px-4 py-3 border border-surface-300 rounded-xl focus:outline-none focus-ring-primary focus:border-transparent"
                            oninput="calculateChargeTaxSeller()">
-                    <p class="text-xs text-gray-500 mt-1">حداقل: @price($minDeposit) - حداکثر: @price($maxDeposit) تومان</p>
-                    <p id="amountErrorSeller" class="text-xs text-red-600 mt-1" style="display:none;"></p>
+                    <p class="text-xs text-surface-500 mt-1">حداقل: @price($minDeposit) - حداکثر: @price($maxDeposit) تومان</p>
+                    <p id="amountErrorSeller" class="text-xs text-rose-600 mt-1" style="display:none;"></p>
                 </div>
 
                 <!-- Gateway Selection -->
                 @if($gateways->count() > 0)
                 <div>
-                    <label class="block text-sm font-medium text-gray-700 mb-3">انتخاب درگاه پرداخت</label>
+                    <label class="block text-sm font-medium text-surface-700 mb-3">انتخاب درگاه پرداخت</label>
                     <div class="space-y-2">
                         @foreach($gateways as $gateway)
-                        <label class="flex items-center p-4 border-2 border-gray-200 rounded-xl cursor-pointer hover:border-green-500 transition-colors">
+                        <label class="flex items-center p-4 border-2 border-surface-200/60 rounded-xl cursor-pointer hover:border-green-500 transition-colors">
                             <input type="radio" name="gateway" value="{{ $gateway->name }}" required
-                                   class="w-5 h-5 text-green-600 focus:ring-green-500">
+                                   class="w-5 h-5 text-emerald-600 focus:ring-green-500">
                             <div class="mr-3 flex-1">
-                                <span class="font-medium text-gray-900">{{ $gateway->display_name }}</span>
+                                <span class="font-medium text-surface-900">{{ $gateway->display_name }}</span>
                             </div>
-                            <span class="material-symbols-outlined text-gray-400">payment</span>
+                            <span class="material-symbols-outlined text-surface-400">payment</span>
                         </label>
                         @endforeach
                     </div>
                 </div>
                 @else
-                <div class="bg-yellow-50 border border-yellow-200 rounded-xl p-4">
-                    <p class="text-sm text-yellow-800">در حال حاضر درگاه پرداخت فعالی وجود ندارد. لطفا با پشتیبانی تماس بگیرید.</p>
+                <div class="bg-amber-50 border border-amber-200/60 rounded-xl p-4">
+                    <p class="text-sm text-amber-800">در حال حاضر درگاه پرداخت فعالی وجود ندارد. لطفا با پشتیبانی تماس بگیرید.</p>
                 </div>
                 @endif
 
                 @if($taxPercentage > 0)
-                <div class="bg-blue-50 border border-blue-200 rounded-xl p-4" id="taxInfoSeller" style="display: none;">
+                <div class="bg-primary-dyn-8 border border-primary-dyn/15 rounded-xl p-4" id="taxInfoSeller" style="display: none;">
                     <div class="space-y-2 text-sm">
                         <div class="flex justify-between">
-                            <span class="text-gray-700">مبلغ شارژ:</span>
-                            <span class="font-semibold text-gray-900" id="baseAmountSeller">0</span>
+                            <span class="text-surface-700">مبلغ شارژ:</span>
+                            <span class="font-semibold text-surface-900" id="baseAmountSeller">0</span>
                         </div>
                         <div class="flex justify-between">
-                            <span class="text-gray-700">مالیات ({{ \App\Services\PersianNumberService::convertToPersian($taxPercentage) }}%):</span>
-                            <span class="font-semibold text-blue-600" id="taxAmountSeller">0</span>
+                            <span class="text-surface-700">مالیات ({{ \App\Services\PersianNumberService::convertToPersian($taxPercentage) }}%):</span>
+                            <span class="font-semibold text-primary-dyn" id="taxAmountSeller">0</span>
                         </div>
-                        <div class="border-t border-blue-300 pt-2 flex justify-between">
-                            <span class="font-bold text-gray-900">مبلغ قابل پرداخت:</span>
-                            <span class="font-bold text-lg text-blue-700" id="totalAmountSeller">0</span>
+                        <div class="border-t border-primary-dyn/10 pt-2 flex justify-between">
+                            <span class="font-bold text-surface-900">مبلغ قابل پرداخت:</span>
+                            <span class="font-bold text-lg text-primary-dyn" id="totalAmountSeller">0</span>
                         </div>
                     </div>
                 </div>
                 @endif
 
-                <button type="submit" id="submitChargeSeller" class="w-full bg-green-600 text-white px-6 py-3 rounded-xl hover:bg-green-700 transition-colors font-medium flex items-center justify-center gap-2" 
+                <button type="submit" id="submitChargeSeller" class="w-full bg-emerald-500 text-white px-6 py-3 rounded-xl hover:bg-emerald-600 transition-colors font-medium flex items-center justify-center gap-2" 
                         {{ $gateways->count() == 0 ? 'disabled' : '' }}>
                     <span class="material-symbols-outlined">payments</span>
                     <span>پرداخت و شارژ کیف پول</span>
@@ -234,12 +234,12 @@
         </script>
 
         <!-- Withdraw Funds -->
-        <div class="bg-white rounded-2xl shadow-md p-6">
+        <div class="bg-white/80 backdrop-blur-sm rounded-3xl shadow-md border border-surface-200/60 p-6">
             <div class="flex items-center gap-3 mb-4">
-                <div class="w-12 h-12 bg-red-100 rounded-xl flex items-center justify-center">
-                    <span class="material-symbols-outlined text-red-600 text-2xl">remove_circle</span>
+                <div class="w-12 h-12 bg-rose-100 rounded-xl flex items-center justify-center">
+                    <span class="material-symbols-outlined text-rose-600 text-2xl">remove_circle</span>
                 </div>
-                <h2 class="text-xl font-bold text-gray-900">درخواست برداشت</h2>
+                <h2 class="text-xl font-bold text-surface-900">درخواست برداشت</h2>
             </div>
 
             @php
@@ -250,16 +250,16 @@
             @endphp
 
             @if($pendingWithdrawal)
-                <div class="bg-yellow-50 border border-yellow-200 rounded-xl p-4 mb-4">
-                    <div class="flex items-center gap-2 text-yellow-700">
+                <div class="bg-amber-50 border border-amber-200/60 rounded-xl p-4 mb-4">
+                    <div class="flex items-center gap-2 text-amber-700">
                         <span class="material-symbols-outlined">hourglass_top</span>
                         <p class="text-sm font-medium">درخواست برداشت <strong>@price($pendingWithdrawal->amount) تومان</strong> در انتظار بررسی ادمین است.</p>
                     </div>
                 </div>
             @else
                 @if($lastRejected)
-                    <div class="bg-red-50 border border-red-200 rounded-xl p-4 mb-4">
-                        <div class="flex items-start gap-2 text-red-700">
+                    <div class="bg-rose-50 border border-rose-200/60 rounded-xl p-4 mb-4">
+                        <div class="flex items-start gap-2 text-rose-700">
                             <span class="material-symbols-outlined mt-0.5">cancel</span>
                             <div>
                                 <p class="text-sm font-medium">آخرین درخواست رد شد:</p>
@@ -273,47 +273,47 @@
                     @csrf
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <div>
-                            <label class="block text-sm font-medium text-gray-700 mb-1">مبلغ برداشت (تومان) *</label>
+                            <label class="block text-sm font-medium text-surface-700 mb-1">مبلغ برداشت (تومان) *</label>
                             <input type="number" name="amount" id="withdrawAmountSeller"
                                    placeholder="مثال: 500000" required
-                                   class="w-full px-3 py-2.5 border border-gray-300 rounded-xl focus:ring-2 focus:ring-red-500 focus:border-transparent text-sm"
+                                   class="w-full px-3 py-2.5 border border-surface-300 rounded-xl focus-ring-primary focus:border-transparent text-sm"
                                    oninput="validateWithdrawSeller()">
-                            <p class="text-xs text-gray-500 mt-1">حداقل: @price($minWithdraw) — حداکثر: @price($wallet->balance) تومان</p>
-                            <p id="withdrawErrorSeller" class="text-xs text-red-600 mt-1 hidden"></p>
+                            <p class="text-xs text-surface-500 mt-1">حداقل: @price($minWithdraw) — حداکثر: @price($wallet->balance) تومان</p>
+                            <p id="withdrawErrorSeller" class="text-xs text-rose-600 mt-1 hidden"></p>
                         </div>
                         <div>
-                            <label class="block text-sm font-medium text-gray-700 mb-1">نام و نام خانوادگی *</label>
+                            <label class="block text-sm font-medium text-surface-700 mb-1">نام و نام خانوادگی *</label>
                             <input type="text" name="full_name" value="{{ old('full_name') }}" required
                                    placeholder="مطابق کارت ملی"
-                                   class="w-full px-3 py-2.5 border border-gray-300 rounded-xl focus:ring-2 focus:ring-red-500 focus:border-transparent text-sm">
+                                   class="w-full px-3 py-2.5 border border-surface-300 rounded-xl focus-ring-primary focus:border-transparent text-sm">
                         </div>
                         <div>
-                            <label class="block text-sm font-medium text-gray-700 mb-1">نام بانک *</label>
+                            <label class="block text-sm font-medium text-surface-700 mb-1">نام بانک *</label>
                             <input type="text" name="bank_name" value="{{ old('bank_name') }}" required
                                    placeholder="مثال: ملت، صادرات، ملی"
-                                   class="w-full px-3 py-2.5 border border-gray-300 rounded-xl focus:ring-2 focus:ring-red-500 focus:border-transparent text-sm">
+                                   class="w-full px-3 py-2.5 border border-surface-300 rounded-xl focus-ring-primary focus:border-transparent text-sm">
                         </div>
                         <div>
-                            <label class="block text-sm font-medium text-gray-700 mb-1">شماره کارت *</label>
+                            <label class="block text-sm font-medium text-surface-700 mb-1">شماره کارت *</label>
                             <input type="text" name="card_number" value="{{ old('card_number') }}" required
                                    placeholder="16 رقم بدون خط تیره" maxlength="16" dir="ltr"
-                                   class="w-full px-3 py-2.5 border border-gray-300 rounded-xl focus:ring-2 focus:ring-red-500 focus:border-transparent text-sm">
+                                   class="w-full px-3 py-2.5 border border-surface-300 rounded-xl focus-ring-primary focus:border-transparent text-sm">
                         </div>
                         <div>
-                            <label class="block text-sm font-medium text-gray-700 mb-1">شماره شبا *</label>
+                            <label class="block text-sm font-medium text-surface-700 mb-1">شماره شبا *</label>
                             <input type="text" name="sheba_number" value="{{ old('sheba_number') }}" required
                                    placeholder="IR + 22 رقم" maxlength="24" dir="ltr"
-                                   class="w-full px-3 py-2.5 border border-gray-300 rounded-xl focus:ring-2 focus:ring-red-500 focus:border-transparent text-sm">
+                                   class="w-full px-3 py-2.5 border border-surface-300 rounded-xl focus-ring-primary focus:border-transparent text-sm">
                         </div>
                         <div>
-                            <label class="block text-sm font-medium text-gray-700 mb-1">کد ملی *</label>
+                            <label class="block text-sm font-medium text-surface-700 mb-1">کد ملی *</label>
                             <input type="text" name="national_id" value="{{ old('national_id') }}" required
                                    placeholder="10 رقم" maxlength="10" dir="ltr"
-                                   class="w-full px-3 py-2.5 border border-gray-300 rounded-xl focus:ring-2 focus:ring-red-500 focus:border-transparent text-sm">
+                                   class="w-full px-3 py-2.5 border border-surface-300 rounded-xl focus-ring-primary focus:border-transparent text-sm">
                         </div>
                     </div>
                     <button type="submit" id="submitWithdrawSeller"
-                            class="w-full bg-red-600 text-white px-6 py-3 rounded-xl hover:bg-red-700 transition-colors font-medium flex items-center justify-center gap-2">
+                            class="w-full bg-rose-500 text-white px-6 py-3 rounded-xl hover:bg-rose-600 transition-colors font-medium flex items-center justify-center gap-2">
                         <span class="material-symbols-outlined">account_balance</span>
                         <span>ثبت درخواست برداشت</span>
                     </button>
@@ -322,15 +322,15 @@
 
             @php $myWithdrawals = \App\Models\WithdrawalRequest::where('user_id', auth()->id())->latest()->take(5)->get(); @endphp
             @if($myWithdrawals->count() > 0)
-                <div class="mt-5 pt-4 border-t border-gray-100">
-                    <p class="text-xs font-semibold text-gray-500 mb-3">آخرین درخواست‌های برداشت:</p>
+                <div class="mt-5 pt-4 border-t border-surface-100">
+                    <p class="text-xs font-semibold text-surface-500 mb-3">آخرین درخواست‌های برداشت:</p>
                     <div class="space-y-2">
                         @foreach($myWithdrawals as $wr)
-                        <div class="flex items-center justify-between text-xs bg-gray-50 rounded-lg px-3 py-2">
-                            <span class="font-medium text-gray-800">@price($wr->amount) تومان</span>
-                            <span class="text-gray-400">{{ \Morilog\Jalali\Jalalian::fromCarbon($wr->created_at)->format('Y/m/d') }}</span>
-                            <span class="px-2 py-0.5 rounded-full font-medium
-                                {{ $wr->status === 'pending' ? 'bg-yellow-100 text-yellow-700' : ($wr->status === 'approved' ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700') }}">
+                        <div class="flex items-center justify-between text-xs bg-surface-50 rounded-lg px-3 py-2">
+                            <span class="font-medium text-surface-800">@price($wr->amount) تومان</span>
+                            <span class="text-surface-400">{{ \Morilog\Jalali\Jalalian::fromCarbon($wr->created_at)->format('Y/m/d') }}</span>
+                            <span class="px-2 py-0.5 rounded-2xl font-medium
+                                {{ $wr->status === 'pending' ? 'bg-amber-50 text-amber-700' : ($wr->status === 'approved' ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-700') }}">
                                 {{ $wr->status_label }}
                             </span>
                         </div>
@@ -342,16 +342,16 @@
     </div>
 
     <!-- Transaction History -->
-    <div class="bg-white rounded-2xl shadow-md overflow-hidden">
-        <div class="p-6 border-b border-gray-200">
+    <div class="bg-white/80 backdrop-blur-sm rounded-3xl shadow-md border border-surface-200/60 overflow-hidden">
+        <div class="p-6 border-b border-surface-200/60">
             <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
                 <div class="flex items-center gap-3">
-                    <div class="w-12 h-12 bg-blue-100 rounded-xl flex items-center justify-center">
-                        <span class="material-symbols-outlined text-blue-600 text-2xl">receipt_long</span>
+                    <div class="w-12 h-12 bg-primary-dyn-8 rounded-xl flex items-center justify-center">
+                        <span class="material-symbols-outlined text-primary-dyn text-2xl">receipt_long</span>
                     </div>
-                    <h2 class="text-xl font-bold text-gray-900">تاریخچه تراکنش‌ها</h2>
+                    <h2 class="text-xl font-bold text-surface-900">تاریخچه تراکنش‌ها</h2>
                 </div>
-                <a href="{{ route('wallet.export') }}" class="inline-flex items-center gap-2 text-blue-600 hover:text-blue-700 font-medium">
+                <a href="{{ route('wallet.export') }}" class="inline-flex items-center gap-2 text-primary-dyn hover:text-primary-dyn font-medium">
                     <span class="material-symbols-outlined text-xl">download</span>
                     <span>دانلود CSV</span>
                 </a>
@@ -359,26 +359,26 @@
         </div>
 
         <!-- Filters -->
-        <div class="p-6 bg-gray-50 border-b border-gray-200">
+        <div class="p-6 bg-surface-50 border-b border-surface-200/60">
             <form method="GET" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                 <div>
-                    <label class="block text-sm font-medium text-gray-700 mb-2">از تاریخ</label>
+                    <label class="block text-sm font-medium text-surface-700 mb-2">از تاریخ</label>
                     <input type="text" id="from_date" name="from_date" value="{{ request('from_date') }}" 
-                           class="w-full px-4 py-2.5 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                           class="w-full px-4 py-2.5 border border-surface-300 rounded-xl focus:outline-none focus-ring-primary focus:border-transparent"
                            placeholder="انتخاب تاریخ" readonly>
                 </div>
                 <div>
-                    <label class="block text-sm font-medium text-gray-700 mb-2">تا تاریخ</label>
+                    <label class="block text-sm font-medium text-surface-700 mb-2">تا تاریخ</label>
                     <input type="text" id="to_date" name="to_date" value="{{ request('to_date') }}"
-                           class="w-full px-4 py-2.5 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                           class="w-full px-4 py-2.5 border border-surface-300 rounded-xl focus:outline-none focus-ring-primary focus:border-transparent"
                            placeholder="انتخاب تاریخ" readonly>
                 </div>
                 <div class="sm:col-span-2 flex items-end gap-3">
-                    <button type="submit" class="flex-1 bg-blue-600 text-white px-6 py-2.5 rounded-xl hover:bg-blue-700 transition-colors font-medium flex items-center justify-center gap-2">
+                    <button type="submit" class="flex-1 btn-primary-dyn rounded-2xl px-6 py-2.5 transition-colors font-medium flex items-center justify-center gap-2">
                         <span class="material-symbols-outlined">filter_alt</span>
                         <span>اعمال فیلتر</span>
                     </button>
-                    <a href="{{ route('wallet.show') }}" class="px-6 py-2.5 border border-gray-300 text-gray-700 rounded-xl hover:bg-gray-50 transition-colors font-medium">
+                    <a href="{{ route('wallet.show') }}" class="px-6 py-2.5 border border-surface-300 text-surface-700 rounded-xl hover:bg-surface-50 transition-colors font-medium">
                         حذف فیلتر
                     </a>
                 </div>
@@ -388,18 +388,18 @@
         <!-- Table -->
         <div class="overflow-x-auto">
             <table class="w-full">
-                <thead class="bg-gray-50 border-b border-gray-200">
+                <thead class="bg-surface-50 border-b border-surface-200/60">
                     <tr>
-                        <th class="px-6 py-4 text-right text-sm font-semibold text-gray-700">تاریخ</th>
-                        <th class="px-6 py-4 text-right text-sm font-semibold text-gray-700">نوع</th>
-                        <th class="px-6 py-4 text-right text-sm font-semibold text-gray-700">مبلغ</th>
-                        <th class="px-6 py-4 text-right text-sm font-semibold text-gray-700">توضیحات</th>
+                        <th class="px-6 py-4 text-right text-sm font-semibold text-surface-700">تاریخ</th>
+                        <th class="px-6 py-4 text-right text-sm font-semibold text-surface-700">نوع</th>
+                        <th class="px-6 py-4 text-right text-sm font-semibold text-surface-700">مبلغ</th>
+                        <th class="px-6 py-4 text-right text-sm font-semibold text-surface-700">توضیحات</th>
                     </tr>
                 </thead>
-                <tbody class="divide-y divide-gray-200">
+                <tbody class="divide-y divide-surface-100">
                     @forelse($transactions ?? [] as $transaction)
-                        <tr class="hover:bg-gray-50 transition-colors">
-                            <td class="px-6 py-4 text-sm text-gray-900">
+                        <tr class="hover:bg-surface-50 transition-colors">
+                            <td class="px-6 py-4 text-sm text-surface-900">
                                 @php
                                     $jalaliDate = \Morilog\Jalali\Jalalian::fromDateTime($transaction->created_at)->format('Y/m/d H:i');
                                 @endphp
@@ -424,44 +424,44 @@
                                         'unfreeze_refund' => 'بازگشت وجه مسدود شده',
                                     ];
                                     $typeColors = [
-                                        'deposit' => 'bg-green-100 text-green-800',
-                                        'withdrawal' => 'bg-red-100 text-red-800',
-                                        'freeze_deposit' => 'bg-orange-100 text-orange-800',
-                                        'release_deposit' => 'bg-blue-100 text-blue-800',
-                                        'deduct_frozen' => 'bg-red-100 text-red-800',
-                                        'transfer_in' => 'bg-green-100 text-green-800',
-                                        'transfer_out' => 'bg-red-100 text-red-800',
-                                        'forfeit' => 'bg-red-100 text-red-800',
-                                        'purchase' => 'bg-purple-100 text-purple-800',
-                                        'refund' => 'bg-green-100 text-green-800',
-                                        'auction_payment' => 'bg-blue-100 text-blue-800',
-                                        'order_cancellation_penalty' => 'bg-red-100 text-red-800',
-                                        'order_cancellation_penalty_revenue' => 'bg-green-100 text-green-800',
-                                        'unfreeze_refund' => 'bg-green-100 text-green-800',
+                                        'deposit' => 'bg-emerald-50 text-emerald-700',
+                                        'withdrawal' => 'bg-rose-50 text-rose-700',
+                                        'freeze_deposit' => 'bg-amber-50 text-amber-700',
+                                        'release_deposit' => 'bg-primary-dyn-8 text-primary-dyn',
+                                        'deduct_frozen' => 'bg-rose-50 text-rose-700',
+                                        'transfer_in' => 'bg-emerald-50 text-emerald-700',
+                                        'transfer_out' => 'bg-rose-50 text-rose-700',
+                                        'forfeit' => 'bg-rose-50 text-rose-700',
+                                        'purchase' => 'bg-violet-50 text-violet-700',
+                                        'refund' => 'bg-emerald-50 text-emerald-700',
+                                        'auction_payment' => 'bg-primary-dyn-8 text-primary-dyn',
+                                        'order_cancellation_penalty' => 'bg-rose-50 text-rose-700',
+                                        'order_cancellation_penalty_revenue' => 'bg-emerald-50 text-emerald-700',
+                                        'unfreeze_refund' => 'bg-emerald-50 text-emerald-700',
                                     ];
                                     
                                     $label = $typeLabels[$transaction->type] ?? $transaction->type;
-                                    $color = $typeColors[$transaction->type] ?? 'bg-gray-100 text-gray-800';
+                                    $color = $typeColors[$transaction->type] ?? 'bg-surface-100 text-surface-800';
                                 @endphp
-                                <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium {{ $color }}">
+                                <span class="inline-flex items-center px-3 py-1 rounded-2xl text-xs font-medium {{ $color }}">
                                     {{ $label }}
                                 </span>
                             </td>
                             <td class="px-6 py-4">
-                                <span class="text-sm font-bold {{ in_array($transaction->type, ['deposit', 'release_deposit', 'refund', 'transfer_in', 'unfreeze_refund', 'order_cancellation_penalty_revenue']) ? 'text-green-600' : 'text-red-600' }}">
+                                <span class="text-sm font-bold {{ in_array($transaction->type, ['deposit', 'release_deposit', 'refund', 'transfer_in', 'unfreeze_refund', 'order_cancellation_penalty_revenue']) ? 'text-emerald-600' : 'text-rose-600' }}">
                                     {{ in_array($transaction->type, ['deposit', 'release_deposit', 'refund', 'transfer_in', 'unfreeze_refund', 'order_cancellation_penalty_revenue']) ? '+' : '-' }}
                                     @price($transaction->amount)
                                 </span>
                             </td>
-                            <td class="px-6 py-4 text-sm text-gray-600">
+                            <td class="px-6 py-4 text-sm text-surface-600">
                                 {{ $transaction->description ?? '-' }}
                             </td>
                         </tr>
                     @empty
                         <tr>
                             <td colspan="4" class="px-6 py-12 text-center">
-                                <span class="material-symbols-outlined text-gray-300 text-6xl mb-3 block">receipt_long</span>
-                                <p class="text-gray-500 font-medium">هیچ تراکنشی یافت نشد</p>
+                                <span class="material-symbols-outlined text-surface-300 text-6xl mb-3 block">receipt_long</span>
+                                <p class="text-surface-500 font-medium">هیچ تراکنشی یافت نشد</p>
                             </td>
                         </tr>
                     @endforelse
@@ -470,7 +470,7 @@
         </div>
 
         @if(isset($transactions) && $transactions->hasPages())
-            <div class="p-6 border-t border-gray-200">
+            <div class="p-6 border-t border-surface-200/60">
                 {{ $transactions->links() }}
             </div>
         @endif

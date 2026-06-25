@@ -205,6 +205,13 @@ class NotificationSetting extends Model
                 'smsir_pattern'       => 'فروشنده گرامی، خریدار حراجی #listing_title# پرداخت را تکمیل نکرد و سپرده #amount# تومان ضبط شد.',
                 'sms_vars'            => ['listing_title' => 'نام محصول', 'amount' => 'مبلغ سپرده'],
             ],
+            'seller_contract_verification' => [
+                'label'               => 'تایید قرارداد فروشندگی (کاربر)',
+                'recipient'           => 'buyer',
+                'melipayamak_pattern' => 'کاربر گرامی، کد تایید قرارداد فروشندگی شما: {0}. اعتبار: {1} دقیقه.',
+                'smsir_pattern'       => 'کاربر گرامی، کد تایید قرارداد فروشندگی شما: #code#. اعتبار: #expiration_minutes# دقیقه.',
+                'sms_vars'            => ['code' => 'کد تایید', 'expiration_minutes' => 'مدت اعتبار (دقیقه)'],
+            ],
         ];
     }
 

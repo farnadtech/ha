@@ -11,7 +11,7 @@
     </div>
 
     {{-- Toast Notification --}}
-    <div id="toast" class="hidden fixed top-6 left-1/2 -translate-x-1/2 z-50 min-w-[320px] max-w-md px-5 py-4 rounded-2xl shadow-2xl flex items-center gap-3 transition-all duration-300">
+    <div id="toast" class="hidden fixed top-6 left-1/2 -translate-x-1/2 min-w-[320px] max-w-md px-5 py-4 rounded-2xl shadow-2xl flex items-center gap-3 transition-all duration-300" style="z-index: 99999;">
         <span id="toast-icon" class="material-symbols-outlined text-2xl flex-shrink-0"></span>
         <div class="flex-1">
             <p id="toast-msg" class="text-sm font-medium"></p>

@@ -149,6 +149,39 @@
                     <p class="text-gray-500">اطلاعات درخواست موجود نیست</p>
                 @endif
             </div>
+
+            <!-- فیلدهای پویای فروشندگی -->
+            @php $hasSubmissions = \App\Models\SellerFieldSubmission::where('user_id', $seller->id)->exists(); @endphp
+            @if($hasSubmissions)
+            <div class="bg-white rounded-lg border border-gray-200 p-6">
+                <div class="flex items-center justify-between mb-4">
+                    <h2 class="text-lg font-bold text-gray-900 flex items-center gap-2">
+                        <span class="material-symbols-outlined text-blue-500">dynamic_form</span>
+                        فیلدهای پویا
+                    </h2>
+                    <a href="{{ route('admin.seller-fields.submissions', $seller->id) }}" 
+                       class="text-blue-600 hover:text-blue-800 text-sm font-medium flex items-center gap-1">
+                        <span class="material-symbols-outlined text-sm">visibility</span>
+                        مشاهده پاسخ‌ها
+                    </a>
+                </div>
+                <div class="space-y-2">
+                    @foreach(\App\Models\SellerFieldSubmission::where('user_id', $seller->id)->with('field')->get() as $submission)
+                        <div class="flex justify-between py-2 border-b border-gray-100">
+                            <span class="text-gray-600 text-sm">{{ $submission->field->label ?? 'نامشخص' }}</span>
+                            @if($submission->field && in_array($submission->field->field_type, ['file', 'image']) && $submission->file_path)
+                                <a href="{{ $submission->file_url }}" class="text-blue-600 hover:text-blue-800 text-sm flex items-center gap-1">
+                                    <span class="material-symbols-outlined text-xs">download</span>
+                                    فایل
+                                </a>
+                            @else
+                                <span class="font-medium text-sm text-gray-900">{{ \Str::limit($submission->field_value, 50) }}</span>
+                            @endif
+                        </div>
+                    @endforeach
+                </div>
+            </div>
+            @endif
         </div>
 
         <!-- ستون سمت راست -->

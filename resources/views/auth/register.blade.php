@@ -48,36 +48,41 @@
     .bg-primary\/10 { background-color: color-mix(in srgb, var(--color-primary) 10%, transparent) !important; }
     .focus\:border-primary:focus { border-color: var(--color-primary) !important; }
     .hover\:bg-primary-hover:hover { background-color: var(--color-primary-hover) !important; }
+    :root { --color-primary-rgb: {{ hexdec(substr($primaryColor, 1, 2)) }}, {{ hexdec(substr($primaryColor, 3, 2)) }}, {{ hexdec(substr($primaryColor, 5, 2)) }}; }
+    .btn-primary-dyn { background: linear-gradient(135deg, var(--color-primary), var(--color-primary-hover)); color: #fff; transition: all 0.2s; }
+    .btn-primary-dyn:hover { box-shadow: 0 4px 15px rgba(var(--color-primary-rgb), 0.35); transform: translateY(-1px); }
+    .link-primary-dyn { color: var(--color-primary); } .link-primary-dyn:hover { color: var(--color-primary-hover); }
+    .focus-ring-primary:focus { outline: none; box-shadow: 0 0 0 3px rgba(var(--color-primary-rgb), 0.2); border-color: var(--color-primary); }
     </style>
 </head>
-<body class="bg-gray-50 text-gray-900 antialiased min-h-screen flex items-center justify-center p-4">
-    <div class="bg-white rounded-3xl shadow-2xl overflow-hidden w-full max-w-md p-8 sm:p-12">
+<body class="bg-surface-50 text-surface-800 antialiased min-h-screen flex items-center justify-center p-4">
+    <div class="bg-white/90 backdrop-blur-xl rounded-3xl shadow-xl-premium overflow-hidden w-full max-w-md p-8 sm:p-12 border border-surface-200/40">
         <div style="display:flex; flex-direction:row; align-items:center; justify-content:center; gap:12px; margin-bottom:2rem; width:100%; direction:ltr;">
             @if($siteLogo)
                 <img src="{{ url('storage/' . $siteLogo) }}" alt="{{ $siteName }}" class="h-10 w-auto object-contain">
             @else
-                <div class="w-10 h-10 rounded-xl flex items-center justify-center" style="background-color: color-mix(in srgb, var(--color-primary) 10%, transparent);">
-                    <span class="material-symbols-outlined text-2xl" style="color: var(--color-primary);">{{ $siteIcon }}</span>
+                <div class="w-11 h-11 rounded-2xl flex items-center justify-center btn-primary-dyn shadow-lg">
+                    <span class="material-symbols-outlined text-2xl text-white">{{ $siteIcon }}</span>
                 </div>
             @endif
             <h1 class="text-xl font-black tracking-tight" style="color: var(--color-primary);">{{ $siteName }}</h1>
         </div>
         
         <div class="mb-8">
-            <div class="w-16 h-16 bg-primary/10 rounded-2xl flex items-center justify-center text-primary mx-auto mb-4">
+            <div class="w-16 h-16 btn-primary-dyn rounded-2xl flex items-center justify-center text-white mx-auto mb-4 shadow-lg">
                 <span class="material-symbols-outlined text-4xl">person_add</span>
             </div>
-            <h2 class="text-2xl font-bold text-gray-900 mb-2 text-center">ساخت حساب جدید</h2>
-            <p class="text-sm text-gray-500 text-center">به بزرگترین پلتفرم حراجی آنلاین ایران بپیوندید</p>
+            <h2 class="text-2xl font-bold text-surface-900 mb-2 text-center">ساخت حساب جدید</h2>
+            <p class="text-sm text-surface-500 text-center">به بزرگترین پلتفرم حراجی آنلاین ایران بپیوندید</p>
         </div>
         
         @if($errors->any())
-            <div class="bg-red-50 border-r-4 border-red-500 rounded-lg p-4 mb-6">
+            <div class="bg-rose-50 border-r-4 border-rose-400 rounded-2xl p-4 mb-6">
                 <div class="flex items-start">
-                    <span class="material-symbols-outlined text-red-500 ml-3">error</span>
+                    <span class="material-symbols-outlined text-rose-500 ml-3">error</span>
                     <div class="flex-1">
                         @foreach($errors->all() as $error)
-                            <p class="text-sm text-red-700 font-medium">{{ $error }}</p>
+                            <p class="text-sm text-rose-700 font-medium">{{ $error }}</p>
                         @endforeach
                     </div>
                 </div>
@@ -85,23 +90,23 @@
         @endif
         
         <!-- OTP Modal -->
-        <div id="otpModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 backdrop-blur-sm">
-            <div class="bg-white rounded-3xl shadow-2xl p-8 w-full max-w-sm mx-4">
+        <div id="otpModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-surface-900/40 backdrop-blur-sm">
+            <div class="bg-white/95 backdrop-blur-xl rounded-3xl shadow-xl-premium p-8 w-full max-w-sm mx-4 border border-surface-200/60">
                 <div class="text-center mb-6">
-                    <div class="w-16 h-16 bg-green-100 rounded-2xl flex items-center justify-center text-green-600 mx-auto mb-4">
+                    <div class="w-16 h-16 bg-gradient-to-br from-emerald-500 to-green-500 rounded-2xl flex items-center justify-center text-white mx-auto mb-4 shadow-lg">
                         <span class="material-symbols-outlined text-4xl">sms</span>
                     </div>
-                    <h3 class="text-xl font-bold text-gray-900 mb-1">تایید شماره موبایل</h3>
-                    <p class="text-sm text-gray-500">کد ۶ رقمی ارسال شده به <span id="otpPhoneDisplay" class="font-bold text-gray-700 dir-ltr"></span> را وارد کنید</p>
+                    <h3 class="text-xl font-bold text-surface-900 mb-1">تایید شماره موبایل</h3>
+                    <p class="text-sm text-surface-500">کد ۶ رقمی ارسال شده به <span id="otpPhoneDisplay" class="font-bold text-surface-700 dir-ltr"></span> را وارد کنید</p>
                 </div>
 
-                <div id="otpModalError" class="hidden bg-red-50 border-r-4 border-red-500 rounded-lg p-3 mb-4">
-                    <p class="text-sm text-red-700 font-medium" id="otpModalErrorText"></p>
+                <div id="otpModalError" class="hidden bg-rose-50 border-r-4 border-rose-400 rounded-2xl p-3 mb-4">
+                    <p class="text-sm text-rose-700 font-medium" id="otpModalErrorText"></p>
                 </div>
 
                 <div class="relative mb-4">
                     <input id="otpCodeInput"
-                           class="w-full px-4 py-4 bg-gray-50 border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-primary/20 focus:border-primary transition-colors text-center text-2xl font-bold tracking-widest"
+                           class="w-full px-4 py-4 bg-surface-50 border-2 border-surface-200 rounded-2xl focus-ring-primary transition-colors text-center text-2xl font-bold tracking-widest"
                            placeholder="● ● ● ● ● ●"
                            type="text"
                            inputmode="numeric"
@@ -110,19 +115,19 @@
                 </div>
 
                 <button type="button" id="confirmOtpBtn"
-                        class="w-full bg-primary hover:bg-primary-hover text-white font-bold py-3.5 rounded-xl transition-all flex items-center justify-center gap-2 mb-3">
+                        class="w-full btn-primary-dyn font-bold py-3.5 rounded-2xl transition-all flex items-center justify-center gap-2 mb-3">
                     <span>تایید و ثبت‌نام</span>
                     <span class="material-symbols-outlined text-lg">check_circle</span>
                 </button>
 
                 <div class="flex items-center justify-between text-sm">
-                    <button type="button" id="resendOtpBtn" class="text-primary hover:underline font-medium disabled:text-gray-400 disabled:no-underline" disabled>
+                    <button type="button" id="resendOtpBtn" class="link-primary-dyn hover:underline font-medium disabled:text-surface-400 disabled:no-underline" disabled>
                         ارسال مجدد کد
                     </button>
-                    <span id="otpTimer" class="text-gray-500 font-medium"></span>
+                    <span id="otpTimer" class="text-surface-500 font-medium"></span>
                 </div>
 
-                <button type="button" id="closeOtpModal" class="mt-4 w-full text-sm text-gray-500 hover:text-gray-700 transition-colors">
+                <button type="button" id="closeOtpModal" class="mt-4 w-full text-sm text-surface-500 hover:text-surface-700 transition-colors">
                     بازگشت به فرم
                 </button>
             </div>
@@ -133,22 +138,22 @@
             <input type="hidden" name="otp_code" id="otpCodeHidden"/>
 
             <div>
-                <label class="block text-sm font-medium text-gray-700 mb-1">نام و نام خانوادگی <span class="text-red-500">*</span></label>
+                <label class="block text-sm font-semibold text-surface-700 mb-1.5">نام و نام خانوادگی <span class="text-rose-500">*</span></label>
                 <div class="relative">
-                    <input class="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-primary/20 focus:border-primary transition-colors pl-10" 
+                    <input class="w-full px-4 py-3 bg-surface-50 border border-surface-200 rounded-2xl focus-ring-primary transition-colors pl-10"
                            name="name" 
                            value="{{ old('name') }}"
                            placeholder="نام کامل خود را وارد کنید" 
                            type="text"
                            required/>
-                    <span class="material-symbols-outlined absolute left-3 top-3.5 text-gray-400">badge</span>
+                    <span class="material-symbols-outlined absolute left-3 top-3.5 text-surface-400">badge</span>
                 </div>
             </div>
             
             <div>
-                <label class="block text-sm font-medium text-gray-700 mb-1">شماره تلفن <span class="text-red-500">*</span></label>
+                <label class="block text-sm font-semibold text-surface-700 mb-1.5">شماره تلفن <span class="text-rose-500">*</span></label>
                 <div class="relative">
-                    <input class="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-primary/20 focus:border-primary transition-colors pl-10" 
+                    <input class="w-full px-4 py-3 bg-surface-50 border border-surface-200 rounded-2xl focus-ring-primary transition-colors pl-10"
                            id="phone"
                            name="phone" 
                            value="{{ old('phone') }}"
@@ -158,73 +163,73 @@
                            maxlength="11"
                            required
                            oninput="validatePhone(this)"/>
-                    <span class="material-symbols-outlined absolute left-3 top-3.5 text-gray-400">phone</span>
+                    <span class="material-symbols-outlined absolute left-3 top-3.5 text-surface-400">phone</span>
                 </div>
-                <p class="text-xs text-gray-500 mt-1">شماره موبایل باید 11 رقمی و با 09 شروع شود</p>
-                <p id="phoneError" class="text-xs text-red-600 mt-1 hidden">شماره تلفن باید 11 رقمی و با 09 شروع شود</p>
+                <p class="text-xs text-surface-500 mt-1">شماره موبایل باید 11 رقمی و با 09 شروع شود</p>
+                <p id="phoneError" class="text-xs text-rose-600 mt-1 hidden">شماره تلفن باید 11 رقمی و با 09 شروع شود</p>
             </div>
             
             <div>
-                <label class="block text-sm font-medium text-gray-700 mb-1">ایمیل <span class="text-red-500">*</span></label>
+                <label class="block text-sm font-semibold text-surface-700 mb-1.5">ایمیل <span class="text-rose-500">*</span></label>
                 <div class="relative">
-                    <input class="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-primary/20 focus:border-primary transition-colors pl-10" 
+                    <input class="w-full px-4 py-3 bg-surface-50 border border-surface-200 rounded-2xl focus-ring-primary transition-colors pl-10"
                            name="email" 
                            value="{{ old('email') }}"
                            placeholder="example@email.com" 
                            type="email"
                            required/>
-                    <span class="material-symbols-outlined absolute left-3 top-3.5 text-gray-400">mail</span>
+                    <span class="material-symbols-outlined absolute left-3 top-3.5 text-surface-400">mail</span>
                 </div>
             </div>
             
             <div>
-                <label class="block text-sm font-medium text-gray-700 mb-1">رمز عبور <span class="text-red-500">*</span></label>
+                <label class="block text-sm font-semibold text-surface-700 mb-1.5">رمز عبور <span class="text-rose-500">*</span></label>
                 <div class="relative">
-                    <input class="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-primary/20 focus:border-primary transition-colors pl-10" 
+                    <input class="w-full px-4 py-3 bg-surface-50 border border-surface-200 rounded-2xl focus-ring-primary transition-colors pl-10"
                            name="password" 
                            placeholder="حداقل ۸ کاراکتر" 
                            type="password"
                            required/>
-                    <span class="material-symbols-outlined absolute left-3 top-3.5 text-gray-400">lock</span>
+                    <span class="material-symbols-outlined absolute left-3 top-3.5 text-surface-400">lock</span>
                 </div>
             </div>
             
             <div>
-                <label class="block text-sm font-medium text-gray-700 mb-1">تکرار رمز عبور <span class="text-red-500">*</span></label>
+                <label class="block text-sm font-semibold text-surface-700 mb-1.5">تکرار رمز عبور <span class="text-rose-500">*</span></label>
                 <div class="relative">
-                    <input class="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-primary/20 focus:border-primary transition-colors pl-10" 
+                    <input class="w-full px-4 py-3 bg-surface-50 border border-surface-200 rounded-2xl focus-ring-primary transition-colors pl-10"
                            name="password_confirmation" 
                            placeholder="تکرار رمز عبور" 
                            type="password"
                            required/>
-                    <span class="material-symbols-outlined absolute left-3 top-3.5 text-gray-400">lock</span>
+                    <span class="material-symbols-outlined absolute left-3 top-3.5 text-surface-400">lock</span>
                 </div>
-                <p id="passwordMatchError" class="text-xs text-red-600 mt-1 hidden">رمز عبور و تکرار آن یکسان نیستند</p>
+                <p id="passwordMatchError" class="text-xs text-rose-600 mt-1 hidden">رمز عبور و تکرار آن یکسان نیستند</p>
             </div>
             
             <div class="flex items-start pt-2">
                 <input id="terms" name="terms" type="checkbox" required
-                       class="h-4 w-4 text-primary focus:ring-primary border-gray-300 rounded mt-1">
-                <label for="terms" class="mr-2 block text-sm text-gray-700">
-                    با <a href="{{ route('pages.show', 'terms') }}" target="_blank" class="text-primary hover:text-primary-hover font-medium underline">قوانین و مقررات</a> موافقم <span class="text-red-500">*</span>
+                       class="h-4 w-4 text-primary focus-ring-primary border-surface-300 rounded mt-1">
+                <label for="terms" class="mr-2 block text-sm text-surface-700">
+                    با <a href="{{ route('pages.show', 'terms') }}" target="_blank" class="text-indigo-600 hover:text-indigo-700 font-medium underline">قوانین و مقررات</a> موافقم <span class="text-rose-500">*</span>
                 </label>
             </div>
             
-            <button class="w-full bg-primary hover:bg-primary-hover text-white font-bold py-3.5 rounded-xl shadow-lg shadow-blue-500/30 transition-all transform active:scale-[0.98] flex items-center justify-center gap-2" type="submit">
+            <button class="w-full btn-primary-dyn font-bold py-3.5 rounded-2xl shadow-lg transition-all transform active:scale-[0.98] flex items-center justify-center gap-2" type="submit">
                 <span>ایجاد حساب کاربری</span>
                 <span class="material-symbols-outlined text-lg">arrow_forward</span>
             </button>
         </form>
         
         <div class="mt-6 text-center">
-            <span class="text-sm text-gray-600">قبلاً ثبت‌نام کرده‌اید؟</span>
-            <a class="text-sm font-bold text-primary hover:text-primary-hover mr-1" href="{{ route('login') }}">
+            <span class="text-sm text-surface-600">قبلاً ثبت‌نام کرده‌اید؟</span>
+            <a class="text-sm font-bold link-primary-dyn mr-1" href="{{ route('login') }}">
                 وارد شوید
             </a>
         </div>
         
         <div class="mt-8 text-center">
-            <p class="text-xs text-gray-400">© {{ \App\Services\PersianNumberService::toPersian(\Morilog\Jalali\Jalalian::now()->format('Y')) }} تمامی حقوق محفوظ است</p>
+            <p class="text-xs text-surface-400">© {{ \App\Services\PersianNumberService::toPersian(\Morilog\Jalali\Jalalian::now()->format('Y')) }} تمامی حقوق محفوظ است</p>
         </div>
     </div>
 

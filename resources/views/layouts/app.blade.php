@@ -34,10 +34,25 @@
     :root {
         --color-primary: {{ $colorPrimary }};
         --color-primary-hover: {{ $colorPrimaryHover }};
+        --color-primary-rgb: {{ hexdec(substr($colorPrimary, 1, 2)) }}, {{ hexdec(substr($colorPrimary, 3, 2)) }}, {{ hexdec(substr($colorPrimary, 5, 2)) }};
         --color-secondary: {{ $colorSecondary }};
         --color-bg: {{ $colorBg }};
         --color-text: {{ $colorText }};
     }
+    /* Dynamic utility classes */
+    .btn-primary-dyn { background: linear-gradient(135deg, var(--color-primary), var(--color-primary-hover)); color: #fff; transition: all 0.2s; }
+    .btn-primary-dyn:hover { box-shadow: 0 4px 15px rgba(var(--color-primary-rgb), 0.35); transform: translateY(-1px); }
+    .focus-ring-primary:focus { outline: none; box-shadow: 0 0 0 3px rgba(var(--color-primary-rgb), 0.2); border-color: var(--color-primary); }
+    .link-primary-dyn { color: var(--color-primary); } .link-primary-dyn:hover { color: var(--color-primary-hover); }
+    .bg-primary-dyn-8 { background-color: rgba(var(--color-primary-rgb), 0.08); }
+    .bg-primary-dyn-10 { background-color: rgba(var(--color-primary-rgb), 0.10); }
+    .border-primary-dyn-15 { border-color: rgba(var(--color-primary-rgb), 0.15); }
+    .text-primary-dyn { color: var(--color-primary); }
+    .text-primary-dyn-hover:hover { color: var(--color-primary-hover); }
+    .nav-active-dyn { background: linear-gradient(135deg, var(--color-primary), var(--color-primary-hover)); color: #fff; }
+    .nav-hover-dyn:hover { background-color: rgba(var(--color-primary-rgb), 0.08); color: var(--color-primary); }
+    .nav-icon-dyn { color: var(--color-primary); }
+    .border-primary-dyn { border-color: var(--color-primary) !important; }
     .text-primary { color: var(--color-primary) !important; }
     .bg-primary { background-color: var(--color-primary) !important; }
     .border-primary { border-color: var(--color-primary) !important; }
@@ -61,6 +76,47 @@
     .shadow-blue-500\/30 { box-shadow: 0 4px 14px color-mix(in srgb, var(--color-primary) 30%, transparent) !important; }
     body { color: var(--color-text); }
     .bg-background-light { background-color: var(--color-bg) !important; }
+    [x-cloak] { display: none !important; }
+    /* Premium scrollbar */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+    /* Premium header glass effect */
+    .premium-header {
+        backdrop-filter: blur(20px) saturate(180%);
+        -webkit-backdrop-filter: blur(20px) saturate(180%);
+    }
+    
+    /* Pulse animation for discount icon */
+    @keyframes pulse {
+        0%, 100% { opacity: 1; transform: scale(1); }
+        50% { opacity: 0.8; transform: scale(1.1); }
+    }
+    
+    /* Nav pill hover effects */
+    .nav-pill {
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .nav-pill:hover {
+        box-shadow: 0 8px 24px rgba(var(--color-primary-rgb), 0.35);
+        transform: translateY(-2px) scale(1.02);
+    }
+    .nav-pill:active {
+        transform: translateY(0) scale(0.98);
+    }
+    
+    /* Dropdown item hover effects */
+    .nav-dropdown-item {
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .nav-dropdown-item:hover {
+        box-shadow: 0 4px 16px rgba(var(--color-primary-rgb), 0.28);
+        transform: translateX(-2px) scale(1.01);
+    }
+    .nav-dropdown-item:active {
+        transform: translateX(0) scale(0.99);
+    }
     </style>
     
     <style>
@@ -140,7 +196,7 @@
     </style>
     @stack('styles')
 </head>
-<body class="bg-background-light text-[#0d121b] antialiased min-h-[100dvh] flex flex-col">
+<body class="bg-surface-50 text-surface-800 antialiased min-h-[100dvh] flex flex-col">
     @php
         $thBg     = \App\Models\SiteSetting::get('theme_header_bg', '#ffffff');
         $thHeight = \App\Models\SiteSetting::get('theme_header_height', '80');
@@ -159,20 +215,20 @@
         $thTextColor = \App\Models\SiteSetting::get('theme_header_text_color', '#0d121b');
     @endphp
     <!-- Sticky Header -->
-    <header class="{{ $thSticky ? 'sticky top-0' : '' }} z-50 border-b border-[#e7ebf3] shadow-sm" style="background:{{ $thBg }}; color:{{ $thTextColor }};">
+    <header class="{{ $thSticky ? 'sticky top-0' : '' }} premium-header border-b border-white/40 shadow-soft" style="background:{{ str_contains($thBg, 'fff') || $thBg === '#ffffff' ? 'rgba(255,255,255,0.75)' : $thBg }}; color:{{ $thTextColor }}; z-index: 99998;">
         <div class="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8">
             <div class="flex items-center justify-between gap-4" style="height:{{ $thHeight }}px;">
                 <!-- Right Side: Logo -->
                 <div class="flex items-center gap-3 shrink-0">
-                    <a href="{{ route('listings.index') }}" class="flex items-center gap-3">
+                    <a href="{{ route('listings.index') }}" class="flex items-center gap-3 group">
                         @if($thLogo)
                             <img src="{{ rtrim(config('app.url'), '/') . '/storage/' . $thLogo }}" style="height:{{ $thLogoSz }}px;width:auto;object-fit:contain;" alt="{{ $thText }}">
                         @else
-                            <div style="width:{{ $thLogoSz }}px;height:{{ $thLogoSz }}px;" class="bg-primary/10 rounded-xl flex items-center justify-center text-primary">
+                            <div style="width:{{ $thLogoSz }}px;height:{{ $thLogoSz }}px;" class="bg-primary-dyn-8 rounded-2xl flex items-center justify-center text-primary shadow-soft group-hover:shadow-medium transition-shadow duration-300">
                                 <span class="material-symbols-outlined" style="font-size:{{ round($thLogoSz*0.6) }}px;">{{ $thIcon }}</span>
                             </div>
                         @endif
-                        <h1 class="text-2xl font-black tracking-tight" style="color:{{ $thTextColor }}">{{ $thText }}</h1>
+                        <h1 class="text-2xl font-black tracking-tight bg-clip-text text-transparent bg-gradient-to-r from-indigo-600 to-violet-600" style="color:{{ $thTextColor }};">{{ $thText }}</h1>
                     </a>
                 </div>
                 
@@ -182,19 +238,19 @@
                     <div class="relative w-full group">
                         <form method="GET" action="{{ route('listings.index') }}" class="relative w-full" id="searchForm">
                             <input name="search" value="{{ request('search') }}" 
-                                   class="block w-full h-12 pr-4 pl-12 bg-[#f1f3f7] border-transparent rounded-xl focus:bg-white focus:border-primary focus:ring-primary sm:text-sm transition-all duration-200" 
+                                   class="block w-full h-12 pr-5 pl-14 bg-surface-100/80 border-2 border-transparent rounded-2xl focus:bg-white focus:border-primary/30 focus:shadow-medium focus:ring-0 sm:text-sm transition-all duration-300 text-surface-800 placeholder:text-surface-400" 
                                    placeholder="جستجو در بین هزاران کالا..." 
                                    type="text"
                                    autocomplete="off"
                                    id="searchInput"/>
-                            <button type="submit" class="absolute inset-y-1 left-1 bg-primary text-white px-4 rounded-lg text-sm font-medium hover:bg-blue-700 transition-colors flex items-center gap-1">
+                            <button type="submit" class="absolute inset-y-1.5 left-1.5 btn-primary-dyn text-white px-5 rounded-xl text-sm font-semibold hover:shadow-medium transition-all duration-200 flex items-center gap-1.5 active:scale-95">
                                 <span class="material-symbols-outlined text-lg">search</span>
                                 <span class="hidden lg:inline">جستجو</span>
                             </button>
                         </form>
                         
                         <!-- Search Suggestions Dropdown -->
-                        <div id="searchSuggestions" class="hidden absolute left-0 right-0 mt-1 bg-white rounded-xl shadow-lg z-50 border border-gray-200 overflow-hidden">
+                        <div id="searchSuggestions" class="hidden absolute left-0 right-0 mt-2 bg-white/95 backdrop-blur-xl rounded-3xl shadow-xl-premium z-50 border border-surface-100 overflow-hidden animate-scale-in">
                             <div id="suggestionsList" class="max-h-96 overflow-y-auto">
                                 <!-- Suggestions will be populated here -->
                             </div>
@@ -412,7 +468,7 @@
                 <div class="flex items-center gap-2 sm:gap-4 shrink-0">
                     @if($thSearch)
                     {{-- Mobile Search Button - فقط موبایل --}}
-                    <button onclick="toggleMobileSearch()" style="display:none;" id="mobileSearchBtn" class="p-2 text-gray-500 hover:text-primary rounded-lg transition-colors" aria-label="جستجو">
+                    <button onclick="toggleMobileSearch()" style="display:none;" id="mobileSearchBtn" class="p-2.5 text-surface-500 hover:text-primary hover:bg-primary/5 rounded-xl transition-all duration-200" aria-label="جستجو">
                         <span class="material-symbols-outlined">search</span>
                     </button>
                     <style>@media(max-width:767px){#mobileSearchBtn{display:flex!important;}}</style>
@@ -420,15 +476,15 @@
                     @auth
                         <!-- Notifications Dropdown -->
                         <div class="relative" id="notificationDropdown">
-                            <button onclick="toggleNotifications()" class="relative p-2 text-gray-500 hover:text-primary hover:bg-primary/5 rounded-full transition-colors">
+                            <button onclick="toggleNotifications()" class="relative p-2.5 text-surface-500 hover:text-primary hover:bg-primary/5 rounded-xl transition-all duration-200">
                                 <span class="material-symbols-outlined">notifications</span>
-                                <span id="notificationBadge" class="hidden absolute top-1 right-1 w-2 h-2 bg-red-500 rounded-full"></span>
+                                <span id="notificationBadge" class="hidden absolute top-1.5 right-1.5 w-2.5 h-2.5 bg-rose-500 rounded-full ring-2 ring-white"></span>
                             </button>
                             
-                            <div id="notificationMenu" class="hidden bg-white rounded-xl shadow-xl z-50 border border-gray-100 overflow-hidden"
+                            <div id="notificationMenu" class="hidden bg-white/95 backdrop-blur-xl rounded-3xl shadow-xl-premium z-50 border border-surface-100 overflow-hidden animate-scale-in"
                                  style="position:absolute; top:calc(100% + 8px); left:0; width:320px; max-height:480px;">
-                                <div class="px-4 py-3 border-b border-gray-100 flex items-center justify-between">
-                                    <h3 class="font-bold text-gray-900">اعلان‌ها</h3>
+                                <div class="px-5 py-4 border-b border-surface-100/80 flex items-center justify-between">
+                                    <h3 class="font-bold text-surface-900">اعلان‌ها</h3>
                                     <a href="{{ route('user.notifications.index') }}" class="text-xs text-primary hover:text-blue-700">مشاهده همه</a>
                                 </div>
                                 <div id="notificationList" class="max-h-96 overflow-y-auto">
@@ -568,10 +624,10 @@
                         });
                         </script>
                     @endauth
-                    <div class="h-8 w-[1px] bg-gray-200 mx-1 hidden sm:block"></div>
+                    <div class="h-8 w-[1px] bg-surface-200/60 mx-1 hidden sm:block"></div>
                     @auth
                         <div class="relative" x-data="{ open: false }">
-                            <button @click="open = !open" class="hidden sm:flex items-center gap-2 px-3 py-2 text-sm font-bold text-primary bg-primary/10 hover:bg-primary/20 rounded-xl transition-colors">
+                            <button @click="open = !open" class="hidden sm:flex items-center gap-2.5 px-4 py-2 text-sm font-bold text-primary bg-gradient-to-r from-indigo-50 to-violet-50 hover:from-indigo-100 hover:to-violet-100 rounded-2xl transition-all duration-200 border border-indigo-100/50 shadow-soft hover:shadow-medium">
                                 @if(auth()->user()->avatar)
                                     <img src="{{ url('storage/'.auth()->user()->avatar) }}"
                                          style="width:32px;height:32px;min-width:32px;min-height:32px;"
@@ -583,9 +639,9 @@
                                 <span>{{ auth()->user()->name }}</span>
                                 <span class="material-symbols-outlined text-[18px]" :class="open ? 'rotate-180' : ''">expand_more</span>
                             </button>
-                            <div x-show="open" @click.away="open = false" class="absolute left-0 mt-2 w-52 bg-white rounded-lg shadow-xl z-50 border border-gray-100">
+                            <div x-show="open" x-cloak @click.away="open = false" x-transition class="fixed mt-2 w-56 bg-white/95 backdrop-blur-xl rounded-3xl shadow-xl-premium border border-surface-100 overflow-hidden" style="z-index: 99999;" :style="'top: ' + $el.previousElementSibling.getBoundingClientRect().bottom + 'px; left: ' + $el.previousElementSibling.getBoundingClientRect().left + 'px;'">
                                 {{-- Profile header --}}
-                                <a href="{{ route('profile.edit') }}" class="flex items-center gap-3 px-4 py-3 hover:bg-gray-50 rounded-t-lg border-b border-gray-100">
+                                <a href="{{ route('profile.edit') }}" class="flex items-center gap-3 px-5 py-4 hover:bg-surface-50 rounded-t-3xl border-b border-surface-100/80 transition-colors">
                                     @if(auth()->user()->avatar)
                                         <img src="{{ url('storage/'.auth()->user()->avatar) }}"
                                              style="width:32px;height:32px;min-width:32px;min-height:32px;"
@@ -600,33 +656,38 @@
                                         <p class="text-xs text-primary">ویرایش پروفایل</p>
                                     </div>
                                 </a>
-                                <a href="{{ route('dashboard') }}" class="block px-4 py-2 text-gray-700 hover:bg-gray-100">داشبورد</a>
-                                <a href="{{ route('wallet.show') }}" class="block px-4 py-2 text-gray-700 hover:bg-gray-100">کیف پول</a>
-                                <a href="{{ route('tickets.index') }}" class="flex items-center justify-between px-4 py-2 text-gray-700 hover:bg-gray-100">
-                                    <span>تیکت‌های پشتیبانی</span>
+                                <a href="{{ route('dashboard') }}" class="flex items-center gap-3 px-5 py-3 text-surface-700 hover:bg-surface-50 transition-colors">
+                                    <span class="material-symbols-outlined text-surface-400 text-[18px]">dashboard</span>داشبورد</a>
+                                <a href="{{ route('wallet.show') }}" class="flex items-center gap-3 px-5 py-3 text-surface-700 hover:bg-surface-50 transition-colors">
+                                    <span class="material-symbols-outlined text-surface-400 text-[18px]">account_balance_wallet</span>کیف پول</a>
+                                <a href="{{ route('tickets.index') }}" class="flex items-center justify-between px-5 py-3 text-surface-700 hover:bg-surface-50 transition-colors">
+                                    <span class="flex items-center gap-3"><span class="material-symbols-outlined text-surface-400 text-[18px]">confirmation_number</span>تیکت‌های پشتیبانی</span>
                                     @php
                                         $buyerUnread = \App\Models\Ticket::where(function($q){ $q->where('creator_id', auth()->id())->orWhere('recipient_id', auth()->id()); })->whereHas('messages', fn($q) => $q->where('user_id', '!=', auth()->id())->where('is_read', false))->count();
                                     @endphp
                                     @if($buyerUnread > 0)
-                                        <span class="bg-red-500 text-white text-[10px] px-1.5 py-0.5 rounded-full">{{ $buyerUnread }}</span>
+                                        <span class="bg-rose-500 text-white text-[10px] px-2 py-0.5 rounded-full font-bold">{{ $buyerUnread }}</span>
                                     @endif
                                 </a>
                                 @if(auth()->user()->role === 'seller')
-                                    <a href="{{ route('listings.create') }}" class="block px-4 py-2 text-gray-700 hover:bg-gray-100">ایجاد آگهی</a>
+                                    <a href="{{ route('listings.create') }}" class="flex items-center gap-3 px-5 py-3 text-surface-700 hover:bg-surface-50 transition-colors">
+                                        <span class="material-symbols-outlined text-surface-400 text-[18px]">add_circle</span>ایجاد آگهی</a>
                                 @endif
                                 <form method="POST" action="{{ route('logout') }}">
                                     @csrf
-                                    <button type="submit" class="w-full text-right px-4 py-2 text-gray-700 hover:bg-gray-100 rounded-b-lg">خروج</button>
+                                    <button type="submit" class="w-full flex items-center gap-3 px-5 py-3 text-rose-600 hover:bg-rose-50 rounded-b-3xl transition-colors">
+                                        <span class="material-symbols-outlined text-[18px]">logout</span>خروج
+                                    </button>
                                 </form>
                             </div>
                         </div>
                     @else
-                        <a href="{{ route('login') }}" class="hidden sm:flex items-center gap-2 px-4 py-2 text-sm font-bold text-primary bg-primary/10 hover:bg-primary/20 rounded-xl transition-colors">
+                        <a href="{{ route('login') }}" class="hidden sm:flex items-center gap-2 px-5 py-2.5 text-sm font-bold text-primary bg-gradient-to-r from-indigo-50 to-violet-50 hover:from-indigo-100 hover:to-violet-100 rounded-2xl transition-all duration-200 border border-indigo-100/50 shadow-soft hover:shadow-medium">
                             <span class="material-symbols-outlined text-[20px]">person</span>
                             <span>ورود / ثبت نام</span>
                         </a>
                     @endauth
-                    <button onclick="toggleMobileMenu()" class="sm:hidden p-2 text-gray-500 rounded-full hover:bg-gray-100 transition-colors">
+                    <button onclick="toggleMobileMenu()" class="sm:hidden p-2.5 text-surface-500 hover:text-primary hover:bg-surface-100 rounded-xl transition-all duration-200">
                         <span class="material-symbols-outlined">menu</span>
                     </button>
                 </div>
@@ -634,17 +695,17 @@
         </div>
 
         <!-- Mobile Menu Drawer -->
-        <div id="mobileMenuOverlay" onclick="toggleMobileMenu()" class="hidden fixed inset-0 bg-black/50 z-40 sm:hidden"></div>
-        <div id="mobileMenuDrawer" style="display:none" class="fixed top-0 right-0 h-full w-72 bg-white z-50 shadow-2xl transition-transform duration-300 sm:hidden overflow-y-auto">
-            <div class="flex items-center justify-between p-4 border-b border-gray-100">
-                <span class="font-bold text-gray-800">منو</span>
-                <button onclick="toggleMobileMenu()" class="p-1.5 text-gray-500 hover:bg-gray-100 rounded-lg">
+        <div id="mobileMenuOverlay" onclick="toggleMobileMenu()" class="hidden fixed inset-0 bg-surface-900/30 backdrop-blur-sm z-40 sm:hidden"></div>
+        <div id="mobileMenuDrawer" style="display:none" class="fixed top-0 right-0 h-full w-80 bg-white z-50 shadow-xl-premium transition-transform duration-300 sm:hidden overflow-y-auto premium-scrollbar">
+            <div class="flex items-center justify-between p-5 border-b border-surface-100/80">
+                <span class="font-bold text-surface-900 text-lg">منو</span>
+                <button onclick="toggleMobileMenu()" class="p-2 text-surface-400 hover:text-surface-600 hover:bg-surface-100 rounded-xl transition-all duration-200">
                     <span class="material-symbols-outlined">close</span>
                 </button>
             </div>
-            <nav class="p-4 space-y-1">
+            <nav class="p-4 space-y-0.5">
                 @auth
-                    <div class="flex items-center gap-3 px-3 py-3 mb-3 bg-primary/5 rounded-xl">
+                    <div class="flex items-center gap-3 px-4 py-4 mb-3 bg-gradient-to-r from-indigo-50 to-violet-50 rounded-2xl border border-indigo-100/50">
                         @if(auth()->user()->avatar)
                             <img src="{{ url('storage/'.auth()->user()->avatar) }}" class="w-10 h-10 rounded-full object-cover border border-primary/30 flex-shrink-0" alt="{{ auth()->user()->name }}">
                         @else
@@ -653,31 +714,31 @@
                             </div>
                         @endif
                         <div>
-                            <p class="font-bold text-gray-800 text-sm">{{ auth()->user()->name }}</p>
-                            <p class="text-xs text-primary">{{ auth()->user()->email }}</p>
+                            <p class="font-bold text-surface-900 text-sm">{{ auth()->user()->name }}</p>
+                            <p class="text-xs text-primary mt-0.5">{{ auth()->user()->email }}</p>
                         </div>
                     </div>
-                    <a href="{{ route('dashboard') }}" class="flex items-center gap-3 px-3 py-2.5 text-gray-700 hover:bg-gray-50 rounded-xl transition-colors">
-                        <span class="material-symbols-outlined text-gray-400">dashboard</span>داشبورد
+                    <a href="{{ route('dashboard') }}" class="flex items-center gap-3 px-4 py-3 text-surface-700 hover:bg-surface-50 rounded-2xl transition-all duration-200">
+                        <span class="material-symbols-outlined text-surface-400">dashboard</span>داشبورد
                     </a>
-                    <a href="{{ route('wallet.show') }}" class="flex items-center gap-3 px-3 py-2.5 text-gray-700 hover:bg-gray-50 rounded-xl transition-colors">
-                        <span class="material-symbols-outlined text-gray-400">account_balance_wallet</span>کیف پول
+                    <a href="{{ route('wallet.show') }}" class="flex items-center gap-3 px-4 py-3 text-surface-700 hover:bg-surface-50 rounded-2xl transition-all duration-200">
+                        <span class="material-symbols-outlined text-surface-400">account_balance_wallet</span>کیف پول
                     </a>
-                    <a href="{{ route('tickets.index') }}" class="flex items-center gap-3 px-3 py-2.5 text-gray-700 hover:bg-gray-50 rounded-xl transition-colors">
-                        <span class="material-symbols-outlined text-gray-400">confirmation_number</span>تیکت‌های پشتیبانی
+                    <a href="{{ route('tickets.index') }}" class="flex items-center gap-3 px-4 py-3 text-surface-700 hover:bg-surface-50 rounded-2xl transition-all duration-200">
+                        <span class="material-symbols-outlined text-surface-400">confirmation_number</span>تیکت‌های پشتیبانی
                     </a>
                     @if(auth()->user()->role === 'seller')
-                        <a href="{{ route('listings.create') }}" class="flex items-center gap-3 px-3 py-2.5 text-gray-700 hover:bg-gray-50 rounded-xl transition-colors">
-                            <span class="material-symbols-outlined text-gray-400">add_circle</span>ایجاد آگهی
+                        <a href="{{ route('listings.create') }}" class="flex items-center gap-3 px-4 py-3 text-surface-700 hover:bg-surface-50 rounded-2xl transition-all duration-200">
+                            <span class="material-symbols-outlined text-surface-400">add_circle</span>ایجاد آگهی
                         </a>
                     @endif
                 @else
-                    <a href="{{ route('login') }}" class="flex items-center gap-3 px-3 py-2.5 text-primary font-bold hover:bg-primary/5 rounded-xl transition-colors">
+                    <a href="{{ route('login') }}" class="flex items-center gap-3 px-4 py-3 text-primary font-bold hover:bg-indigo-50 rounded-2xl transition-all duration-200">
                         <span class="material-symbols-outlined">person</span>ورود / ثبت نام
                     </a>
                 @endauth
                 @if($thCats || count($thNav) > 0)
-                    <div class="border-t border-gray-100 my-2"></div>
+                    <div class="border-t border-surface-100/80 my-3"></div>
                     @foreach($thNav as $navLink)
                         @if(!empty($navLink['children']))
                         {{-- موبایل: لینک با زیرمنو accordion --}}
@@ -755,8 +816,8 @@
                     @endif
                 @endif
                 @if($thCats)
-                    <div class="border-t border-gray-100 my-2"></div>
-                    <p class="px-3 py-1 text-xs font-bold text-gray-400 uppercase">دسته‌بندی‌ها</p>
+                    <div class="border-t border-surface-100/80 my-3"></div>
+                    <p class="px-4 py-2 text-xs font-bold text-surface-400 uppercase tracking-wider">دسته‌بندی‌ها</p>
                     @php
                         $mobileCategories = \App\Models\Category::with(['children.children'])
                             ->where('is_active', true)
@@ -819,10 +880,10 @@
                     @endforeach
                 @endif
                 @auth
-                <div class="border-t border-gray-100 my-2"></div>
+                <div class="border-t border-surface-100/80 my-3"></div>
                 <form method="POST" action="{{ route('logout') }}">
                     @csrf
-                    <button type="submit" class="w-full flex items-center gap-3 px-3 py-2.5 text-red-600 hover:bg-red-50 rounded-xl transition-colors text-right">
+                    <button type="submit" class="w-full flex items-center gap-3 px-4 py-3 text-rose-600 hover:bg-rose-50 rounded-2xl transition-all duration-200">
                         <span class="material-symbols-outlined">logout</span>خروج
                     </button>
                 </form>
@@ -846,7 +907,7 @@
         
         <!-- Mega Menu (Categories) -->
         @if($thCats || count($thNav) > 0)
-        <div class="border-t border-[#e7ebf3] hidden md:block" style="background:{{ $thBg }};">
+        <div class="border-t border-white/40 hidden md:block" style="background:{{ str_contains($thBg, 'fff') || $thBg === '#ffffff' ? 'rgba(255,255,255,0.5)' : $thBg }};">
             <div class="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8">
                 <nav class="flex items-center gap-4 h-12">
                     @if($thCats)<x-category-megamenu />@endif
@@ -855,58 +916,105 @@
                     {{-- لینک با dropdown - JS-based --}}
                     <div class="relative h-full flex items-center nav-dropdown-parent">
                         <a href="{{ $navLink['url'] ?? '#' }}"
-                           class="flex items-center gap-1 text-sm hover:text-primary transition-colors px-2 h-full whitespace-nowrap"
-                           style="color:{{ $thTextColor }};">
-                            @if(!empty($navLink['icon']))<span class="material-symbols-outlined text-base">{{ $navLink['icon'] }}</span>@endif
-                            {{ $navLink['label'] ?? '' }}
-                            <span class="material-symbols-outlined text-sm">expand_more</span>
+                           class="nav-pill flex items-center gap-2 text-sm font-bold px-4 py-2 rounded-2xl whitespace-nowrap relative overflow-hidden group"
+                           style="color: var(--color-primary);
+                                  background: rgba(255,255,255,0.6);
+                                  border: 2px solid transparent;
+                                  backdrop-filter: blur(12px);
+                                  box-shadow: 0 2px 12px rgba(var(--color-primary-rgb), 0.12);">
+                            <span class="nav-pill-bg absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300" 
+                                  style="background: linear-gradient(135deg, var(--color-primary), var(--color-primary-hover));"></span>
+                            @if(!empty($navLink['icon']))
+                            <span class="material-symbols-outlined text-[18px] relative z-10 group-hover:text-white transition-colors duration-300">{{ $navLink['icon'] }}</span>
+                            @endif
+                            <span class="relative z-10 group-hover:text-white transition-colors duration-300">{{ $navLink['label'] ?? '' }}</span>
                         </a>
                         {{-- Dropdown سطح ۱ — position:relative تا سطح ۲ نسبت به این قرار بگیره --}}
-                        <div class="nav-dropdown absolute top-full right-0 min-w-[200px] bg-white border border-gray-200 rounded-xl shadow-lg z-50 py-1 hidden" style="position:absolute;">
+                        <div class="nav-dropdown absolute top-full right-0 min-w-[220px] bg-white/95 backdrop-blur-xl border border-white/40 rounded-2xl shadow-xl-premium z-50 py-2 hidden" style="position:absolute;">
                             @foreach($navLink['children'] as $child)
                             @if(!empty($child['children']))
                             {{-- آیتم با زیرمنو سطح ۲ --}}
-                            <div class="nav-dropdown-parent-sub" style="position:relative;">
+                            <div class="nav-dropdown-parent-sub px-2" style="position:relative;">
                                 <a href="{{ $child['url'] ?? '#' }}"
-                                   class="flex items-center justify-between gap-2 px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 hover:text-primary transition-colors">
-                                    <span class="flex items-center gap-2">
-                                        @if(!empty($child['icon']))<span class="material-symbols-outlined text-base">{{ $child['icon'] }}</span>@endif
-                                        {{ $child['label'] ?? '' }}
+                                   class="nav-dropdown-item flex items-center justify-between gap-2 px-4 py-2.5 text-sm font-semibold rounded-xl whitespace-nowrap relative overflow-hidden group"
+                                   style="color: var(--color-primary);
+                                          background: rgba(255,255,255,0.4);
+                                          border: 1.5px solid transparent;
+                                          backdrop-filter: blur(8px);
+                                          box-shadow: 0 1px 6px rgba(var(--color-primary-rgb), 0.08);">
+                                    <span class="nav-dropdown-item-bg absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300" 
+                                          style="background: linear-gradient(135deg, var(--color-primary), var(--color-primary-hover));"></span>
+                                    <span class="flex items-center gap-2 relative z-10">
+                                        @if(!empty($child['icon']))<span class="material-symbols-outlined text-[18px] group-hover:text-white transition-colors duration-300">{{ $child['icon'] }}</span>@endif
+                                        <span class="group-hover:text-white transition-colors duration-300">{{ $child['label'] ?? '' }}</span>
                                     </span>
-                                    <span class="material-symbols-outlined text-sm">chevron_left</span>
+                                    <span class="material-symbols-outlined text-[16px] relative z-10 group-hover:text-white transition-all duration-300 group-hover:-translate-x-1">chevron_left</span>
                                 </a>
                                 {{-- Dropdown سطح ۲ — right:100% نسبت به parent-sub --}}
-                                <div class="nav-dropdown-sub hidden" style="position:absolute; top:0; right:100%; min-width:180px; background:#fff; border:1px solid #e5e7eb; border-radius:12px; box-shadow:0 10px 25px rgba(0,0,0,.1); z-index:60; padding:4px 0; margin-right:2px;">
+                                <div class="nav-dropdown-sub hidden" style="position:absolute; top:0; right:100%; min-width:200px; background:rgba(255,255,255,0.95); backdrop-filter:blur(12px); border:1px solid rgba(255,255,255,0.4); border-radius:16px; box-shadow:0 12px 32px rgba(0,0,0,.12); z-index:60; padding:8px; margin-right:4px;">
                                     @foreach($child['children'] as $grand)
                                     <a href="{{ $grand['url'] ?? '#' }}"
-                                       class="flex items-center gap-2 px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 hover:text-primary transition-colors">
-                                        @if(!empty($grand['icon']))<span class="material-symbols-outlined text-base">{{ $grand['icon'] }}</span>@endif
-                                        {{ $grand['label'] ?? '' }}
+                                       class="nav-dropdown-item flex items-center gap-2 px-4 py-2.5 text-sm font-semibold rounded-xl whitespace-nowrap relative overflow-hidden group mb-1"
+                                       style="color: var(--color-primary);
+                                              background: rgba(255,255,255,0.4);
+                                              border: 1.5px solid transparent;
+                                              backdrop-filter: blur(8px);
+                                              box-shadow: 0 1px 6px rgba(var(--color-primary-rgb), 0.08);">
+                                        <span class="nav-dropdown-item-bg absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300" 
+                                              style="background: linear-gradient(135deg, var(--color-primary), var(--color-primary-hover));"></span>
+                                        @if(!empty($grand['icon']))<span class="material-symbols-outlined text-[18px] relative z-10 group-hover:text-white transition-colors duration-300">{{ $grand['icon'] }}</span>@endif
+                                        <span class="relative z-10 group-hover:text-white transition-colors duration-300">{{ $grand['label'] ?? '' }}</span>
                                     </a>
                                     @endforeach
                                 </div>
                             </div>
                             @else
-                            <a href="{{ $child['url'] ?? '#' }}"
-                               class="flex items-center gap-2 px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 hover:text-primary transition-colors">
-                                @if(!empty($child['icon']))<span class="material-symbols-outlined text-base">{{ $child['icon'] }}</span>@endif
-                                {{ $child['label'] ?? '' }}
-                            </a>
+                            <div class="px-2">
+                                <a href="{{ $child['url'] ?? '#' }}"
+                                   class="nav-dropdown-item flex items-center gap-2 px-4 py-2.5 text-sm font-semibold rounded-xl whitespace-nowrap relative overflow-hidden group mb-1"
+                                   style="color: var(--color-primary);
+                                          background: rgba(255,255,255,0.4);
+                                          border: 1.5px solid transparent;
+                                          backdrop-filter: blur(8px);
+                                          box-shadow: 0 1px 6px rgba(var(--color-primary-rgb), 0.08);">
+                                    <span class="nav-dropdown-item-bg absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300" 
+                                          style="background: linear-gradient(135deg, var(--color-primary), var(--color-primary-hover));"></span>
+                                    @if(!empty($child['icon']))<span class="material-symbols-outlined text-[18px] relative z-10 group-hover:text-white transition-colors duration-300">{{ $child['icon'] }}</span>@endif
+                                    <span class="relative z-10 group-hover:text-white transition-colors duration-300">{{ $child['label'] ?? '' }}</span>
+                                </a>
+                            </div>
                             @endif
                             @endforeach
                         </div>
                     </div>
                     @else
                     {{-- لینک ساده --}}
-                    <a href="{{ $navLink['url'] ?? '#' }}" class="flex items-center gap-1 text-sm hover:text-primary transition-colors px-2 h-full whitespace-nowrap" style="color:{{ $thTextColor }};">
-                        @if(!empty($navLink['icon']))<span class="material-symbols-outlined text-base">{{ $navLink['icon'] }}</span>@endif
-                        {{ $navLink['label'] ?? '' }}
+                    <a href="{{ $navLink['url'] ?? '#' }}" 
+                       class="nav-pill flex items-center gap-2 text-sm font-bold px-4 py-2 rounded-2xl whitespace-nowrap relative overflow-hidden group"
+                       style="color: var(--color-primary);
+                              background: rgba(255,255,255,0.6);
+                              border: 2px solid transparent;
+                              backdrop-filter: blur(12px);
+                              box-shadow: 0 2px 12px rgba(var(--color-primary-rgb), 0.12);">
+                        <span class="nav-pill-bg absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300" 
+                              style="background: linear-gradient(135deg, var(--color-primary), var(--color-primary-hover));"></span>
+                        @if(!empty($navLink['icon']))
+                        <span class="material-symbols-outlined text-[18px] relative z-10 group-hover:text-white transition-colors duration-300">{{ $navLink['icon'] }}</span>
+                        @endif
+                        <span class="relative z-10 group-hover:text-white transition-colors duration-300">{{ $navLink['label'] ?? '' }}</span>
                     </a>
                     @endif
                     @endforeach
                     @if($thDiscount)
-                    <a class="text-red-500 hover:bg-red-50 whitespace-nowrap h-full flex items-center gap-1 px-4 rounded-lg transition-colors mr-auto" href="{{ $thDiscountUrl }}">
-                        <span class="material-symbols-outlined text-[18px]">local_offer</span>
+                    <a class="whitespace-nowrap flex items-center gap-2 px-4 py-1.5 rounded-xl transition-all duration-300 font-semibold text-sm mr-auto hover:shadow-medium hover:-translate-y-0.5 active:scale-95" 
+                       href="{{ $thDiscountUrl }}"
+                       style="background: linear-gradient(135deg, rgba(239, 68, 68, 0.08), rgba(248, 113, 113, 0.06)); 
+                              color: #dc2626; 
+                              border: 1px solid rgba(239, 68, 68, 0.15);
+                              backdrop-filter: blur(8px);"
+                       onmouseenter="this.style.background='linear-gradient(135deg, rgba(239, 68, 68, 0.15), rgba(248, 113, 113, 0.12))'; this.style.borderColor='rgba(239, 68, 68, 0.3)';"
+                       onmouseleave="this.style.background='linear-gradient(135deg, rgba(239, 68, 68, 0.08), rgba(248, 113, 113, 0.06))'; this.style.borderColor='rgba(239, 68, 68, 0.15)';">
+                        <span class="material-symbols-outlined text-[16px]" style="animation: pulse 2s infinite;">local_offer</span>
                         <span>{{ $thDiscountText }}</span>
                     </a>
                     @endif
@@ -957,30 +1065,30 @@
         $tfSoc    = is_array($tfSocRaw) ? $tfSocRaw : (json_decode($tfSocRaw, true) ?? []);
     @endphp
     @if($tfShow)
-    <footer class="border-t border-[#e7ebf3] pt-12 pb-8 mt-auto" style="background:{{ $tfBg }}; padding-bottom: max(2rem, env(safe-area-inset-bottom, 2rem));">
+    <footer class="border-t border-surface-100/80 pt-16 pb-8 mt-auto" style="background:{{ $tfBg }}; padding-bottom: max(2rem, env(safe-area-inset-bottom, 2rem));">
         <div class="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 mb-8" style="text-align: right;">
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10 mb-10" style="text-align: right;">
                 {{-- Brand column --}}
                 <div style="text-align: right;">
-                    <a href="{{ route('listings.index') }}" class="inline-flex items-center gap-3 mb-4 group">
+                    <a href="{{ route('listings.index') }}" class="inline-flex items-center gap-3 mb-5 group">
                         @if($tfLogo)
                             <img src="{{ url('storage/'.$tfLogo) }}" style="height:{{ $tfLogoSz }}px;width:auto;object-fit:contain;" alt="{{ $tfText }}">
                         @else
-                            <div style="width:{{ $tfLogoSz }}px;height:{{ $tfLogoSz }}px;" class="bg-primary/10 rounded-lg flex items-center justify-center text-primary flex-shrink-0">
+                            <div style="width:{{ $tfLogoSz }}px;height:{{ $tfLogoSz }}px;" class="bg-gradient-to-br from-indigo-50 to-violet-50 rounded-2xl flex items-center justify-center text-primary shadow-soft flex-shrink-0">
                                 <span class="material-symbols-outlined">{{ $tfIcon }}</span>
                             </div>
                         @endif
-                        <h2 class="text-xl font-black text-[#0d121b]">{{ $tfText }}</h2>
+                        <h2 class="text-xl font-black bg-clip-text text-transparent bg-gradient-to-r from-indigo-600 to-violet-600">{{ $tfText }}</h2>
                     </a>
-                    <p class="text-sm leading-relaxed mb-4" style="color:{{ $tfColor }};">{{ $tfDesc }}</p>
+                    <p class="text-sm leading-relaxed mb-5" style="color:{{ $tfColor }};">{{ $tfDesc }}</p>
 
                     {{-- Social links --}}
                     @if(count($tfSoc) > 0)
-                    <div class="flex gap-3 flex-wrap">
+                    <div class="flex gap-2.5 flex-wrap">
                         @foreach($tfSoc as $soc)
                         <a href="{{ $soc['url'] ?? '#' }}" target="_blank" rel="noopener"
                            title="{{ $soc['label'] ?? '' }}"
-                           class="w-8 h-8 rounded-full bg-gray-100 flex items-center justify-center hover:bg-gray-200 transition-colors overflow-hidden flex-shrink-0">
+                           class="w-9 h-9 rounded-xl bg-surface-100 flex items-center justify-center hover:bg-primary hover:text-white hover:shadow-medium transition-all duration-200 overflow-hidden flex-shrink-0">
                             @if(!empty($soc['image']))
                                 <img src="{{ url('storage/'.$soc['image']) }}"
                                      class="w-5 h-5 object-contain"
@@ -992,11 +1100,11 @@
                         @endforeach
                     </div>
                     @else
-                    <div class="flex gap-3">
-                        <a class="w-8 h-8 rounded-full bg-gray-100 flex items-center justify-center text-gray-600 hover:bg-primary hover:text-white transition-colors" href="#">
+                    <div class="flex gap-2.5">
+                        <a class="w-9 h-9 rounded-xl bg-surface-100 flex items-center justify-center text-surface-500 hover:bg-primary hover:text-white hover:shadow-medium transition-all duration-200" href="#">
                             <span class="material-symbols-outlined text-sm">alternate_email</span>
                         </a>
-                        <a class="w-8 h-8 rounded-full bg-gray-100 flex items-center justify-center text-gray-600 hover:bg-primary hover:text-white transition-colors" href="#">
+                        <a class="w-9 h-9 rounded-xl bg-surface-100 flex items-center justify-center text-surface-500 hover:bg-primary hover:text-white hover:shadow-medium transition-all duration-200" href="#">
                             <span class="material-symbols-outlined text-sm">public</span>
                         </a>
                     </div>
@@ -1007,44 +1115,44 @@
                 @if(count($tfCols) > 0)
                     @foreach($tfCols as $col)
                     <div>
-                        <h3 class="font-bold text-gray-900 mb-4">{{ $col['title'] ?? '' }}</h3>
-                        <ul class="space-y-2 text-sm" style="color:{{ $tfColor }};">
+                        <h3 class="font-bold text-surface-900 mb-5">{{ $col['title'] ?? '' }}</h3>
+                        <ul class="space-y-3 text-sm" style="color:{{ $tfColor }};">
                             @foreach($col['links'] ?? [] as $link)
-                            <li><a class="hover:text-primary transition-colors" href="{{ $link['url'] ?? '#' }}">{{ $link['label'] ?? '' }}</a></li>
+                            <li><a class="hover:text-primary transition-colors duration-200" href="{{ $link['url'] ?? '#' }}">{{ $link['label'] ?? '' }}</a></li>
                             @endforeach
                         </ul>
                     </div>
                     @endforeach
                 @else
                 <div>
-                    <h3 class="font-bold text-gray-900 mb-4">راهنمای مشتریان</h3>
-                    <ul class="space-y-2 text-sm" style="color:{{ $tfColor }};">
-                        <li><a class="hover:text-primary transition-colors" href="#">قوانین و مقررات</a></li>
-                        <li><a class="hover:text-primary transition-colors" href="#">رویه‌های ارسال سفارش</a></li>
-                        <li><a class="hover:text-primary transition-colors" href="#">شیوه‌های پرداخت</a></li>
-                        <li><a class="hover:text-primary transition-colors" href="#">پرسش‌های متداول</a></li>
+                    <h3 class="font-bold text-surface-900 mb-5">راهنمای مشتریان</h3>
+                    <ul class="space-y-3 text-sm" style="color:{{ $tfColor }};">
+                        <li><a class="hover:text-primary transition-colors duration-200" href="#">قوانین و مقررات</a></li>
+                        <li><a class="hover:text-primary transition-colors duration-200" href="#">رویه‌های ارسال سفارش</a></li>
+                        <li><a class="hover:text-primary transition-colors duration-200" href="#">شیوه‌های پرداخت</a></li>
+                        <li><a class="hover:text-primary transition-colors duration-200" href="#">پرسش‌های متداول</a></li>
                     </ul>
                 </div>
                 @endif
 
                 {{-- Trust Badge --}}
                 <div>
-                    <h3 class="font-bold text-gray-900 mb-4">نماد اعتماد</h3>
+                    <h3 class="font-bold text-surface-900 mb-5">نماد اعتماد</h3>
                     @if($tfTrustHtml)
-                        <div class="bg-gray-50 p-3 rounded-xl border border-dashed border-gray-200 inline-block">
+                        <div class="bg-surface-50 p-4 rounded-2xl border border-surface-100 inline-block shadow-soft">
                             {!! $tfTrustHtml !!}
                         </div>
                     @elseif($tfTrustImg)
-                        <div class="bg-gray-50 p-3 rounded-xl border border-dashed border-gray-200 inline-block">
+                        <div class="bg-surface-50 p-4 rounded-2xl border border-surface-100 inline-block shadow-soft">
                             <img src="{{ url('storage/'.$tfTrustImg) }}"
                                  class="max-h-20 w-auto object-contain block"
                                  alt="نماد اعتماد">
                         </div>
                     @else
-                        <div class="bg-gray-50 p-4 rounded-xl border border-dashed border-gray-200 text-center">
-                            <p class="text-xs text-gray-400 mb-2">محل قرارگیری نماد اعتماد الکترونیک</p>
-                            <div class="w-16 h-16 bg-gray-200 rounded-lg mx-auto flex items-center justify-center">
-                                <span class="material-symbols-outlined text-gray-400">verified</span>
+                        <div class="bg-surface-50 p-5 rounded-2xl border border-surface-100 text-center shadow-soft">
+                            <p class="text-xs text-surface-400 mb-3">محل قرارگیری نماد اعتماد الکترونیک</p>
+                            <div class="w-16 h-16 bg-surface-100 rounded-2xl mx-auto flex items-center justify-center">
+                                <span class="material-symbols-outlined text-surface-400">verified</span>
                             </div>
                         </div>
                     @endif
@@ -1053,7 +1161,7 @@
             </div>
 
             {{-- Bottom bar --}}
-            <div class="border-t border-gray-100 pt-6 text-sm flex flex-col items-center md:flex-row md:justify-between gap-4 text-center md:text-right" style="color:{{ $tfColor }};">
+            <div class="border-t border-surface-100/80 pt-8 text-sm flex flex-col items-center md:flex-row md:justify-between gap-4 text-center md:text-right" style="color:{{ $tfColor }};">
                 <p>{{ $tfCopy }}</p>
                 @if(count($tfBtmLinks) > 0)
                 <div class="flex gap-6 justify-center flex-wrap">

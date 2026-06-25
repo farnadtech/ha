@@ -76,10 +76,19 @@ class MelipayamakDriver implements SmsDriverInterface
             ini_set('soap.wsdl_cache_enabled', '0');
             $client = new \SoapClient(self::SOAP_WSDL, ['exceptions' => true]);
             
+            $textParams = implode(',', $params);
+            
+            Log::info('MelipayamakDriver::sendByPattern - Before sending', [
+                'phone' => $phone,
+                'patternId' => $patternId,
+                'params' => $params,
+                'textParams' => $textParams,
+            ]);
+            
             $result = $client->SendByBaseNumber2([
                 'username' => $this->config['username'],
                 'password' => $this->getAuthPassword(),
-                'text' => implode(',', $params),
+                'text' => $textParams,
                 'to' => $phone,
                 'bodyId' => (int)$patternId,
             ]);

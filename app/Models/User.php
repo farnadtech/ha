@@ -34,6 +34,7 @@ class User extends Authenticatable
             'manage_orders'        => 'مدیریت سفارشات',
             'view_transactions'    => 'مشاهده تراکنش‌ها',
             'view_reports'         => 'مشاهده گزارشات مالی',
+            'view_financial_documents' => 'مشاهده اسناد مالی',
             'manage_withdrawals'   => 'مدیریت برداشت‌ها',
             'manage_shipping'      => 'مدیریت روش‌های ارسال',
         ],
@@ -163,6 +164,38 @@ class User extends Authenticatable
     public function buyerReviews(): HasMany
     {
         return $this->hasMany(SellerReview::class, 'buyer_id');
+    }
+
+    /**
+     * Get KYC requests submitted by this user
+     */
+    public function kycRequests(): HasMany
+    {
+        return $this->hasMany(KycRequest::class);
+    }
+
+    /**
+     * Get seller field submissions by this user
+     */
+    public function sellerFieldSubmissions(): HasMany
+    {
+        return $this->hasMany(SellerFieldSubmission::class);
+    }
+
+    /**
+     * Check if user has an approved KYC Stage 2 verification
+     */
+    public function hasApprovedKyc(): bool
+    {
+        return $this->kycRequests()->approved()->exists();
+    }
+
+    /**
+     * Get the latest KYC request for this user
+     */
+    public function getLatestKycRequest(): ?KycRequest
+    {
+        return $this->kycRequests()->latestPerUser()->first();
     }
 
     /**
