@@ -1,7 +1,7 @@
 
 -- ============================================================
 -- Harajino - Complete Database Schema
--- Updated: 2026-04-30 | All migrations included
+-- Updated: 2026-06-25 | All migrations included
 -- ============================================================
 
 SET FOREIGN_KEY_CHECKS=0;
@@ -873,7 +873,8 @@ INSERT INTO `notification_settings` (`event_key`, `event_label`, `recipient`, `v
 ('seller_rejected','رد درخواست فروشندگی (کاربر)','buyer',1,0,0,NULL,NULL,NULL,NULL,NULL,NULL),
 ('seller_request_admin','درخواست فروشندگی جدید (ادمین)','admin',1,0,0,NULL,NULL,NULL,NULL,NULL,NULL),
 ('auction_deposit_forfeited_buyer','ضبط سپرده حراجی (خریدار)','buyer',1,0,0,NULL,NULL,NULL,NULL,NULL,NULL),
-('auction_deposit_forfeited_seller','ضبط سپرده حراجی (فروشنده)','seller',1,0,0,NULL,NULL,NULL,NULL,NULL,NULL);
+('auction_deposit_forfeited_seller','ضبط سپرده حراجی (فروشنده)','seller',1,0,0,NULL,NULL,NULL,NULL,NULL,NULL),
+('seller_contract_verification','تایید قرارداد فروشندگی (کاربر)','buyer',0,1,0,NULL,NULL,NULL,NULL,NULL,NULL);
 UNLOCK TABLES;
 
 -- -----------------------------------------------------------
@@ -889,6 +890,161 @@ CREATE TABLE `sms_providers` (
   `created_at` timestamp NULL DEFAULT NULL,
   `updated_at` timestamp NULL DEFAULT NULL,
   PRIMARY KEY (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- -----------------------------------------------------------
+-- financial_logs
+-- -----------------------------------------------------------
+CREATE TABLE `financial_logs` (
+  `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+  `user_id` bigint(20) unsigned DEFAULT NULL,
+  `action` varchar(255) NOT NULL,
+  `amount` bigint(20) DEFAULT NULL,
+  `details` longtext CHARACTER SET utf8mb4 COLLATE utf8mb4_bin DEFAULT NULL CHECK (json_valid(`details`)),
+  `ip_address` varchar(45) DEFAULT NULL,
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  KEY `financial_logs_user_id_index` (`user_id`),
+  KEY `financial_logs_action_index` (`action`),
+  KEY `financial_logs_created_at_index` (`created_at`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- -----------------------------------------------------------
+-- financial_documents
+-- -----------------------------------------------------------
+CREATE TABLE `financial_documents` (
+  `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+  `document_number` varchar(255) NOT NULL,
+  `document_type` varchar(255) NOT NULL,
+  `status` varchar(255) NOT NULL DEFAULT 'issued',
+  `user_id` bigint(20) unsigned DEFAULT NULL,
+  `buyer_id` bigint(20) unsigned DEFAULT NULL,
+  `seller_id` bigint(20) unsigned DEFAULT NULL,
+  `order_id` bigint(20) unsigned DEFAULT NULL,
+  `auction_id` bigint(20) unsigned DEFAULT NULL,
+  `listing_id` bigint(20) unsigned DEFAULT NULL,
+  `wallet_transaction_id` bigint(20) unsigned DEFAULT NULL,
+  `payment_transaction_id` bigint(20) unsigned DEFAULT NULL,
+  `settlement_id` bigint(20) unsigned DEFAULT NULL,
+  `subtotal_amount` bigint(20) NOT NULL DEFAULT 0,
+  `commission_amount` bigint(20) NOT NULL DEFAULT 0,
+  `vat_amount` bigint(20) NOT NULL DEFAULT 0,
+  `shipping_amount` bigint(20) NOT NULL DEFAULT 0,
+  `penalty_amount` bigint(20) NOT NULL DEFAULT 0,
+  `total_amount` bigint(20) NOT NULL DEFAULT 0,
+  `currency` varchar(10) NOT NULL DEFAULT 'IRR',
+  `issued_at` timestamp NULL DEFAULT NULL,
+  `voided_at` timestamp NULL DEFAULT NULL,
+  `corrected_from_id` bigint(20) unsigned DEFAULT NULL,
+  `pdf_path` varchar(255) DEFAULT NULL,
+  `metadata` longtext CHARACTER SET utf8mb4 COLLATE utf8mb4_bin DEFAULT NULL CHECK (json_valid(`metadata`)),
+  `created_by` bigint(20) unsigned DEFAULT NULL,
+  `updated_by` bigint(20) unsigned DEFAULT NULL,
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `financial_documents_document_number_unique` (`document_number`),
+  KEY `financial_documents_document_type_status_index` (`document_type`,`status`),
+  KEY `financial_documents_user_id_document_type_index` (`user_id`,`document_type`),
+  KEY `financial_documents_order_id_index` (`order_id`),
+  KEY `financial_documents_buyer_id_index` (`buyer_id`),
+  KEY `financial_documents_seller_id_index` (`seller_id`),
+  KEY `financial_documents_issued_at_index` (`issued_at`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- -----------------------------------------------------------
+-- kyc_fields
+-- -----------------------------------------------------------
+CREATE TABLE `kyc_fields` (
+  `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+  `label` varchar(255) NOT NULL,
+  `field_key` varchar(255) NOT NULL,
+  `field_type` enum('text','number','textarea','file','image','date') NOT NULL,
+  `is_required` tinyint(1) NOT NULL DEFAULT 0,
+  `description` text DEFAULT NULL,
+  `validation_rules` varchar(255) DEFAULT NULL,
+  `sort_order` int(11) NOT NULL DEFAULT 0,
+  `is_active` tinyint(1) NOT NULL DEFAULT 1,
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `kyc_fields_field_key_unique` (`field_key`),
+  KEY `kyc_fields_is_active_sort_order_index` (`is_active`,`sort_order`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- -----------------------------------------------------------
+-- kyc_requests
+-- -----------------------------------------------------------
+CREATE TABLE `kyc_requests` (
+  `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+  `user_id` bigint(20) unsigned NOT NULL,
+  `status` enum('pending','approved','rejected') NOT NULL DEFAULT 'pending',
+  `submitted_data` longtext CHARACTER SET utf8mb4 COLLATE utf8mb4_bin DEFAULT NULL CHECK (json_valid(`submitted_data`)),
+  `reject_reason` text DEFAULT NULL,
+  `reviewed_by` bigint(20) unsigned DEFAULT NULL,
+  `reviewed_at` timestamp NULL DEFAULT NULL,
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  KEY `kyc_requests_user_id_status_index` (`user_id`,`status`),
+  KEY `kyc_requests_status_created_at_index` (`status`,`created_at`),
+  KEY `kyc_requests_reviewed_by_foreign` (`reviewed_by`),
+  CONSTRAINT `kyc_requests_user_id_foreign` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE,
+  CONSTRAINT `kyc_requests_reviewed_by_foreign` FOREIGN KEY (`reviewed_by`) REFERENCES `users` (`id`) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- -----------------------------------------------------------
+-- kyc_files
+-- -----------------------------------------------------------
+CREATE TABLE `kyc_files` (
+  `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+  `kyc_request_id` bigint(20) unsigned NOT NULL,
+  `field_key` varchar(255) NOT NULL,
+  `file_path` varchar(255) NOT NULL,
+  `original_filename` varchar(255) NOT NULL,
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  KEY `kyc_files_kyc_request_id_index` (`kyc_request_id`),
+  CONSTRAINT `kyc_files_kyc_request_id_foreign` FOREIGN KEY (`kyc_request_id`) REFERENCES `kyc_requests` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- -----------------------------------------------------------
+-- seller_fields
+-- -----------------------------------------------------------
+CREATE TABLE `seller_fields` (
+  `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+  `label` varchar(255) NOT NULL,
+  `field_key` varchar(255) NOT NULL,
+  `field_type` enum('text','number','textarea','file','image','date') NOT NULL,
+  `is_required` tinyint(1) NOT NULL DEFAULT 0,
+  `description` text DEFAULT NULL,
+  `validation_rules` varchar(255) DEFAULT NULL,
+  `sort_order` int(11) NOT NULL DEFAULT 0,
+  `is_active` tinyint(1) NOT NULL DEFAULT 1,
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `seller_fields_field_key_unique` (`field_key`),
+  KEY `seller_fields_is_active_sort_order_index` (`is_active`,`sort_order`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- -----------------------------------------------------------
+-- seller_field_submissions
+-- -----------------------------------------------------------
+CREATE TABLE `seller_field_submissions` (
+  `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+  `user_id` bigint(20) unsigned NOT NULL,
+  `field_id` bigint(20) unsigned NOT NULL,
+  `field_value` text DEFAULT NULL,
+  `file_path` varchar(255) DEFAULT NULL,
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  KEY `seller_field_submissions_user_id_field_id_index` (`user_id`,`field_id`),
+  CONSTRAINT `seller_field_submissions_user_id_foreign` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE,
+  CONSTRAINT `seller_field_submissions_field_id_foreign` FOREIGN KEY (`field_id`) REFERENCES `seller_fields` (`id`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- -----------------------------------------------------------
